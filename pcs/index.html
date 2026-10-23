@@ -124,7 +124,6 @@
       <strong>3 года</strong>
       <span>гарантия</span>
     </div>
-    </div>
   </div>
   </div>
   <div class="hero-3d" id="hero3d">
@@ -173,30 +172,6 @@
         <span style="top:10%;left:10%;--dur:2.2s"></span>
         <span style="top:95%;left:80%;--dur:3.9s"></span>
       </div>
-      <!-- Saturn 3D — Three.js -->
-      <style>
-.saturn-3d { position:relative; width:100%; height:100%; min-height:600px; overflow:hidden; }
-#saturn-canvas { width:100% !important; height:100% !important; display:block; cursor:grab; }
-@media (max-width:1024px) { .saturn-3d { display:none; } }
-      </style>
-      <div class="saturn-3d" id="saturnContainer">
-        <canvas id="saturn-canvas"></canvas>
-      </div>
-
-      <div class="saturn-promo-side">
-      <div class="promo-box">
-        <div class="promo-label">Промкод на скидку</div>
-        <div class="promo-code">PAYK</div>
-        <div class="promo-desc">Скидка до 5% на любую сборку</div>
-        <button class="promo-copy-btn" onclick="copyPromo(this)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          Скопировать
-        </button>
-      </div>
-    </div>
-  </div>
 </section>
 
 <!-- ========== RIGS ========== -->
@@ -1132,19 +1107,8 @@
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="saturn-3d.js"></script>
 <script src="script.js"></script>
-<script>
-// Copy promo
-function copyPromo(btn) {
-  navigator.clipboard.writeText('PAYK').then(() => {
-    btn.classList.add('copied');
-    btn.innerHTML = '✓ Скопировано';
-    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Скопировать'; }, 2000);
-  });
-}
-</script>
+
 </body>
 </html>
 <!-- timestamp 202610191200 -->
