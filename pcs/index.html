@@ -173,65 +173,155 @@
         <span style="top:10%;left:10%;--dur:2.2s"></span>
         <span style="top:95%;left:80%;--dur:3.9s"></span>
       </div>
-      <!-- Saturn 3D — INLINE STYLES -->
+      <!-- Saturn 3D — Three.js -->
       <style>
-.saturn-3d { position:relative; width:550px; height:550px; flex-shrink:0; overflow:visible !important; perspective:1500px; }
-.saturn-3d .scene { position:relative; width:100%; height:100%; transform-style:preserve-3d; animation:saturnSpin 30s linear infinite; }
-@keyframes saturnSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
-.saturn-planet { position:absolute; top:50%; left:50%; width:160px; height:160px; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff8e1 0%,#ffe082 40%,#d4941c 70%,#3d2e10 100%); box-shadow:inset -8px -8px 20px rgba(20,15,5,0.5),inset 5px 5px 15px rgba(255,248,225,0.3),0 0 40px rgba(255,200,50,0.4),0 0 80px rgba(255,180,30,0.2); z-index:10; }
-/* 3D Rings with volume */
-.saturn-ring { position:absolute; top:50%;left:50%;width:460px;height:460px;transform:translate(-50%,-50%) rotateX(15deg); transform-style:preserve-3d; }
-.saturn-ring::before { content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at center,transparent 48%,rgba(10,10,16,0.9) 51%,rgba(10,10,16,0.9) 53%,transparent 56%,transparent 60%,rgba(10,10,16,0.7) 63%,rgba(10,10,16,0.7) 65%,transparent 68%,transparent 100%);z-index:1; }
-.saturn-ring .ring-outer { position:absolute;inset:0;border-radius:50%;border:26px solid transparent;border-image:linear-gradient(0deg,rgba(200,140,0,0.3),rgba(255,180,0,0.7),rgba(255,215,0,0.9),rgba(255,180,0,0.7),rgba(200,140,0,0.3)) 1;box-shadow:0 0 25px rgba(255,200,50,0.4),inset 0 0 20px rgba(255,200,50,0.2),0 0 50px rgba(255,180,30,0.15),0 8px 20px rgba(255,200,50,0.2);z-index:2; }
-.saturn-ring .ring-mid { position:absolute;inset:11%;border-radius:50%;border:16px solid transparent;border-image:linear-gradient(0deg,rgba(255,200,30,0.2),rgba(255,225,50,0.8),rgba(255,225,50,1),rgba(255,225,50,0.8),rgba(255,200,30,0.2)) 1;box-shadow:0 0 20px rgba(255,225,50,0.5),inset 0 0 15px rgba(255,225,50,0.3),0 0 40px rgba(255,200,50,0.1),0 5px 15px rgba(255,225,50,0.3);z-index:3; }
-.saturn-ring .ring-inner { position:absolute;inset:24%;border-radius:50%;border:8px solid transparent;border-image:linear-gradient(0deg,rgba(255,215,0,0.4),rgba(255,215,0,0.8),rgba(255,215,0,0.4)) 1;box-shadow:0 0 15px rgba(255,215,0,0.6),inset 0 0 10px rgba(255,215,0,0.4),0 0 30px rgba(255,215,0,0.1),0 3px 10px rgba(255,215,0,0.4);z-index:4; }
-.saturn-ring .cassini { position:absolute;inset:18%;border-radius:50%;border:5px solid rgba(10,10,16,0.95);z-index:5; }
-.saturn-particles { position:absolute;top:50%;left:50%;width:500px;height:500px;transform:translate(-50%,-50%) rotateX(15deg); }
-.saturn-particles span { position:absolute;width:3px;height:3px;background:#ffd700;border-radius:50%;box-shadow:0 0 5px rgba(255,215,0,0.7);animation:particleOrbit var(--dur,20s) linear infinite;animation-delay:var(--delay,0s); }
-@keyframes particleOrbit { from { transform:rotate(0deg) translateX(var(--r,180px)) rotate(0deg); } to { transform:rotate(360deg) translateX(var(--r,180px)) rotate(-360deg); } }
-.saturn-particles span:nth-child(odd) { width:4px;height:4px;background:#ffcc00;box-shadow:0 0 8px rgba(255,204,0,0.9); }
-.saturn-glow { position:absolute;top:50%;left:50%;width:300px;height:300px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,200,50,0.25) 0%,rgba(255,180,30,0.12) 25%,transparent 65%);z-index:0;animation:glowPulse 4s ease-in-out infinite alternate; }
-@keyframes glowPulse { 0% { opacity:0.7;transform:translate(-50%,-50%) scale(0.95); } 100% { opacity:1;transform:translate(-50%,-50%) scale(1.08); } }
-.saturn-stars { position:absolute;inset:0;overflow:hidden; }
-.saturn-stars span { position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle var(--dur,3s) ease-in-out infinite alternate; }
-@keyframes twinkle { from { opacity:0.3; } to { opacity:1; } }
-@media (max-width:768px) { .saturn-3d { width:380px;height:380px; } .saturn-planet { width:120px;height:120px; } .saturn-ring { width:320px;height:320px; } .saturn-ring .ring-outer { border-width:18px; } .saturn-ring .ring-mid { border-width:12px; } .saturn-ring .ring-inner { border-width:6px; } .saturn-ring .cassini { border-width:4px; } .saturn-particles { width:360px;height:360px; } }
+.saturn-3d { position:relative; width:100%; height:100%; min-height:600px; overflow:hidden; }
+#saturn-canvas { width:100% !important; height:100% !important; display:block; cursor:grab; }
+@media (max-width:1024px) { .saturn-3d { display:none; } }
       </style>
-      <div class="saturn-3d">
-        <div class="saturn-glow"></div>
-        <div class="scene">
-          <div class="saturn-planet"></div>
-          <div class="saturn-ring">
-            <div class="ring-outer"></div>
-            <div class="ring-mid"></div>
-            <div class="ring-inner"></div>
-            <div class="cassini"></div>
-          </div>
-          <div class="saturn-particles">
-            <span style="--dur:25s;--delay:0s;--r:200px;top:50%;left:50%"></span>
-            <span style="--dur:22s;--delay:-3s;--r:210px;top:50%;left:50%"></span>
-            <span style="--dur:28s;--delay:-7s;--r:190px;top:50%;left:50%"></span>
-            <span style="--dur:20s;--delay:-12s;--r:220px;top:50%;left:50%"></span>
-            <span style="--dur:30s;--delay:-5s;--r:185px;top:50%;left:50%"></span>
-            <span style="--dur:24s;--delay:-15s;--r:215px;top:50%;left:50%"></span>
-            <span style="--dur:26s;--delay:-2s;--r:195px;top:50%;left:50%"></span>
-            <span style="--dur:21s;--delay:-10s;--r:205px;top:50%;left:50%"></span>
-            <span style="--dur:27s;--delay:-8s;--r:188px;top:50%;left:50%"></span>
-            <span style="--dur:23s;--delay:-18s;--r:208px;top:50%;left:50%"></span>
-            <span style="--dur:29s;--delay:-6s;--r:192px;top:50%;left:50%"></span>
-            <span style="--dur:19s;--delay:-14s;--r:225px;top:50%;left:50%"></span>
-            <span style="--dur:31s;--delay:-4s;--r:182px;top:50%;left:50%"></span>
-            <span style="--dur:25s;--delay:-11s;--r:218px;top:50%;left:50%"></span>
-            <span style="--dur:22s;--delay:-16s;--r:198px;top:50%;left:50%"></span>
-            <span style="--dur:28s;--delay:-9s;--r:212px;top:50%;left:50%"></span>
-            <span style="--dur:24s;--delay:-20s;--r:186px;top:50%;left:50%"></span>
-            <span style="--dur:20s;--delay:-1s;--r:222px;top:50%;left:50%"></span>
-            <span style="--dur:30s;--delay:-13s;--r:194px;top:50%;left:50%"></span>
-            <span style="--dur:26s;--delay:-19s;--r:206px;top:50%;left:50%"></span>
-          </div>
-        </div>
+      <div class="saturn-3d" id="saturnContainer">
+        <canvas id="saturn-canvas"></canvas>
       </div>
-    </div>
+      
+      <script>
+// Saturn 3D — Three.js (работает только на desktop >1024px)
+(function() {
+  if (typeof THREE === 'undefined') {
+    setTimeout(arguments.callee, 100);
+    return;
+  }
+  
+  const container = document.getElementById('saturnContainer');
+  if (!container) return;
+  
+  const width = container.clientWidth || 800;
+  const height = container.clientHeight || 600;
+  
+  // Scene
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0a1a);
+  
+  // Camera
+  const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+  camera.position.set(0, 0, 3.5);
+  
+  // Renderer
+  const canvas = document.getElementById('saturn-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  
+  // Lights
+  const ambient = new THREE.AmbientLight(0x404060, 0.8);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+  dirLight.position.set(5, 3, 5);
+  const pointLight = new THREE.PointLight(0xffd700, 0.8, 10);
+  pointLight.position.set(-3, 2, 3);
+  scene.add(ambient, dirLight, pointLight);
+  
+  // Saturn planet
+  const planetGeo = new THREE.SphereGeometry(0.6, 64, 64);
+  const planetMat = new THREE.MeshPhongMaterial({
+    color: 0xc4a44a,
+    emissive: 0x3d2e10,
+    specular: 0x555555,
+    shininess: 30,
+    transparent: true,
+    opacity: 0.95
+  });
+  const planet = new THREE.Mesh(planetGeo, planetMat);
+  scene.add(planet);
+  
+  // Saturn rings — multiple bands
+  const ringBands = [
+    { inner: 0.8, outer: 1.0, color: 0xb8940a, opacity: 0.6 },
+    { inner: 1.0, outer: 1.15, color: 0xffd700, opacity: 0.8 },
+    { inner: 1.15, outer: 1.25, color: 0xffcc00, opacity: 0.9 },
+    { inner: 1.25, outer: 1.35, color: 0xb8940a, opacity: 0.7 },
+    { inner: 1.35, outer: 1.5, color: 0xffd700, opacity: 0.85 },
+    { inner: 1.5, outer: 1.6, color: 0xc4a44a, opacity: 0.6 }
+  ];
+  
+  const ringGroup = new THREE.Group();
+  ringBands.forEach(band => {
+    const ringGeo = new THREE.RingGeometry(band.inner, band.outer, 128);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: band.color,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: band.opacity
+    });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI * 0.42;
+    ringGroup.add(ring);
+  });
+  scene.add(ringGroup);
+  
+  // Particles around rings
+  const particleCount = 500;
+  const particlesGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 0.8 + Math.random() * 0.8;
+    positions[i * 3] = Math.cos(angle) * radius;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 0.05;
+    positions[i * 3 + 2] = Math.sin(angle) * radius;
+  }
+  particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const particlesMat = new THREE.PointsMaterial({
+    color: 0xffd700,
+    size: 0.02,
+    transparent: true,
+    opacity: 0.8,
+    blending: THREE.AdditiveBlending
+  });
+  const particles = new THREE.Points(particlesGeo, particlesMat);
+  particles.rotation.x = Math.PI * 0.42;
+  scene.add(particles);
+  
+  // Mouse drag to rotate
+  let isDragging = false;
+  let previousMousePosition = { x: 0, y: 0 };
+  canvas.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    previousMousePosition = { x: e.clientX, y: e.clientY };
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const deltaX = e.clientX - previousMousePosition.x;
+    const deltaY = e.clientY - previousMousePosition.y;
+    planet.rotation.y += deltaX * 0.01;
+    ringGroup.rotation.z += deltaX * 0.005;
+    previousMousePosition = { x: e.clientX, y: e.clientY };
+  });
+  canvas.addEventListener('mouseup', () => { isDragging = false; });
+  canvas.addEventListener('mouseleave', () => { isDragging = false; });
+  
+  // Animation
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!isDragging) {
+      planet.rotation.y += 0.002;
+      ringGroup.rotation.z += 0.001;
+      particles.rotation.z += 0.001;
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+  
+  // Resize
+  window.addEventListener('resize', () => {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  });
+})();
+</script>
     <div class="saturn-promo-side">
       <div class="promo-box">
         <div class="promo-label">Промкод на скидку</div>
