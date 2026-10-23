@@ -182,147 +182,8 @@
       <div class="saturn-3d" id="saturnContainer">
         <canvas id="saturn-canvas"></canvas>
       </div>
-      
-      <script>
-// Saturn 3D — Three.js (работает только на desktop >1024px)
-(function() {
-  if (typeof THREE === 'undefined') {
-    setTimeout(arguments.callee, 100);
-    return;
-  }
-  
-  const container = document.getElementById('saturnContainer');
-  if (!container) return;
-  
-  const width = container.clientWidth || 800;
-  const height = container.clientHeight || 600;
-  
-  // Scene
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0a0a1a);
-  
-  // Camera
-  const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-  camera.position.set(0, 0, 3.5);
-  
-  // Renderer
-  const canvas = document.getElementById('saturn-canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setSize(width, height);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
-  
-  // Lights
-  const ambient = new THREE.AmbientLight(0x404060, 0.8);
-  const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
-  dirLight.position.set(5, 3, 5);
-  const pointLight = new THREE.PointLight(0xffd700, 0.8, 10);
-  pointLight.position.set(-3, 2, 3);
-  scene.add(ambient, dirLight, pointLight);
-  
-  // Saturn planet
-  const planetGeo = new THREE.SphereGeometry(0.6, 64, 64);
-  const planetMat = new THREE.MeshPhongMaterial({
-    color: 0xc4a44a,
-    emissive: 0x3d2e10,
-    specular: 0x555555,
-    shininess: 30,
-    transparent: true,
-    opacity: 0.95
-  });
-  const planet = new THREE.Mesh(planetGeo, planetMat);
-  scene.add(planet);
-  
-  // Saturn rings — multiple bands
-  const ringBands = [
-    { inner: 0.8, outer: 1.0, color: 0xb8940a, opacity: 0.6 },
-    { inner: 1.0, outer: 1.15, color: 0xffd700, opacity: 0.8 },
-    { inner: 1.15, outer: 1.25, color: 0xffcc00, opacity: 0.9 },
-    { inner: 1.25, outer: 1.35, color: 0xb8940a, opacity: 0.7 },
-    { inner: 1.35, outer: 1.5, color: 0xffd700, opacity: 0.85 },
-    { inner: 1.5, outer: 1.6, color: 0xc4a44a, opacity: 0.6 }
-  ];
-  
-  const ringGroup = new THREE.Group();
-  ringBands.forEach(band => {
-    const ringGeo = new THREE.RingGeometry(band.inner, band.outer, 128);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: band.color,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: band.opacity
-    });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = Math.PI * 0.42;
-    ringGroup.add(ring);
-  });
-  scene.add(ringGroup);
-  
-  // Particles around rings
-  const particleCount = 500;
-  const particlesGeo = new THREE.BufferGeometry();
-  const positions = new Float32Array(particleCount * 3);
-  for (let i = 0; i < particleCount; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const radius = 0.8 + Math.random() * 0.8;
-    positions[i * 3] = Math.cos(angle) * radius;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 0.05;
-    positions[i * 3 + 2] = Math.sin(angle) * radius;
-  }
-  particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const particlesMat = new THREE.PointsMaterial({
-    color: 0xffd700,
-    size: 0.02,
-    transparent: true,
-    opacity: 0.8,
-    blending: THREE.AdditiveBlending
-  });
-  const particles = new THREE.Points(particlesGeo, particlesMat);
-  particles.rotation.x = Math.PI * 0.42;
-  scene.add(particles);
-  
-  // Mouse drag to rotate
-  let isDragging = false;
-  let previousMousePosition = { x: 0, y: 0 };
-  canvas.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    previousMousePosition = { x: e.clientX, y: e.clientY };
-  });
-  canvas.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
-    const deltaX = e.clientX - previousMousePosition.x;
-    const deltaY = e.clientY - previousMousePosition.y;
-    planet.rotation.y += deltaX * 0.01;
-    ringGroup.rotation.z += deltaX * 0.005;
-    previousMousePosition = { x: e.clientX, y: e.clientY };
-  });
-  canvas.addEventListener('mouseup', () => { isDragging = false; });
-  canvas.addEventListener('mouseleave', () => { isDragging = false; });
-  
-  // Animation
-  function animate() {
-    requestAnimationFrame(animate);
-    if (!isDragging) {
-      planet.rotation.y += 0.002;
-      ringGroup.rotation.z += 0.001;
-      particles.rotation.z += 0.001;
-    }
-    renderer.render(scene, camera);
-  }
-  animate();
-  
-  // Resize
-  window.addEventListener('resize', () => {
-    const w = container.clientWidth;
-    const h = container.clientHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  });
-})();
-</script>
-    <div class="saturn-promo-side">
+
+      <div class="saturn-promo-side">
       <div class="promo-box">
         <div class="promo-label">Промкод на скидку</div>
         <div class="promo-code">PAYK</div>
@@ -1271,6 +1132,8 @@
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="saturn-3d.js"></script>
 <script src="script.js"></script>
 <script>
 // Copy promo
@@ -1281,8 +1144,7 @@ function copyPromo(btn) {
     setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Скопировать'; }, 2000);
   });
 }
-
-// Saturn handled by saturn.js
+</script>
 </body>
 </html>
 <!-- timestamp 202610191200 -->
