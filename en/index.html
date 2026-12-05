@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay4ook — hand-built websites for small businesses</title>
+<meta name="description" content="Web developer Pay4ook. Landing pages and small multi-page sites, built end to end: structure, copy, responsive layout, forms and publishing. Three learning demo projects.">
+<link rel="canonical" href="https://pay4ook.github.io/en/">
+<link rel="alternate" hreflang="ru" href="https://pay4ook.github.io/">
+<link rel="alternate" hreflang="en" href="https://pay4ook.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://pay4ook.github.io/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pay4ook">
+<meta property="og:url" content="https://pay4ook.github.io/en/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:title" content="Pay4ook — hand-built websites for small businesses">
+<meta property="og:description" content="Landing pages and small multi-page sites: structure, copy, responsive build, forms, publishing. Three learning demo projects.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://pay4ook.github.io/#me",
+      "name": "Pay4ook",
+      "url": "https://pay4ook.github.io/",
+      "jobTitle": "Web developer",
+      "description": "I hand-build landing pages and small multi-page websites: structure, copy, layout, forms and publishing.",
+      "knowsAbout": ["HTML", "CSS", "JavaScript", "Responsive layout", "Enquiry forms", "Schema.org markup"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://pay4ook.github.io/#site",
+      "url": "https://pay4ook.github.io/",
+      "name": "Pay4ook — portfolio",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Service",
+      "name": "End-to-end website development",
+      "provider": { "@id": "https://pay4ook.github.io/#me" },
+      "areaServed": "RU",
+      "description": "A landing page or a small multi-page website: structure, copy, responsive layout, enquiry form and publishing.",
+      "offers": {
+        "@type": "AggregateOffer",
+        "lowPrice": "7000",
+        "highPrice": "18000",
+        "priceCurrency": "RUB",
+        "offerCount": "2"
+      }
+    }
+  ]
+}
+</script>
+
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/vendor/three.min.js" defer></script>
+<script src="/js/hero-scene.js" defer></script>
+<script src="/js/site.js" defer></script>
+<noscript><style>.scene-controls{display:none}</style></noscript>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/en/">
+      <span class="brand-mark" aria-hidden="true">P4</span>
+      <span>Pay4ook<small>Web development</small></span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <ul class="nav-links">
+        <li><a class="nav-link" href="#services">Services</a></li>
+        <li><a class="nav-link" href="#works">Projects</a></li>
+        <li><a class="nav-link" href="#process">Process</a></li>
+        <li><a class="nav-link" href="#pricing">Pricing</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang" role="group" aria-label="Site language">
+        <a href="/" hreflang="ru" lang="ru" data-lang="ru">RU</a>
+        <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
+      </div>
+      <a class="btn header-cta" href="#contact">Discuss a project</a>
+
+      <details class="mobile-nav">
+        <summary aria-label="Open menu"></summary>
+        <div class="mobile-panel">
+          <ul>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#works">Projects</a></li>
+            <li><a href="#process">Process</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+          </ul>
+          <a class="btn" href="#contact">Discuss a project</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="lang-hint" id="langHint" data-other-lang="ru" hidden lang="ru">Похоже, ваш браузер на русском. <a href="/" hreflang="ru" data-lang="ru">Открыть русскую версию →</a></p>
+        <p class="eyebrow">Web development · one developer</p>
+        <h1 id="hero-title">I build websites by hand — <span class="accent">from structure to launch</span></h1>
+        <p class="lead">
+          Landing pages and small multi-page sites for local businesses.
+          I plan the structure, write the copy, build responsive layouts,
+          wire up enquiries and publish. No page builders, no templates.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#contact">Discuss a project</a>
+          <a class="btn btn--ghost" href="#works">View projects</a>
+        </div>
+        <ul class="hero-meta">
+          <li>HTML, CSS, JavaScript</li>
+          <li>Responsive from 360 px</li>
+          <li>Two rounds of revisions</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="scene-card" id="sceneCard"
+             data-status-spread="Layers separated — ready to assemble"
+             data-status-building="Assembling the layers…"
+             data-status-done="Done — the interface is assembled"
+             data-status-reset="Taking it back apart…"
+             data-status-fallback="3D unavailable — showing a static diagram">
+          <div class="scene-head">
+            <b>How a site comes together</b>
+            <span>Layer by layer</span>
+          </div>
+
+          <div class="scene-stage" id="sceneStage" tabindex="0"
+               role="group" aria-label="3D diagram of a website being assembled"
+               aria-describedby="sceneDesc">
+            <canvas id="heroScene" aria-hidden="true"></canvas>
+
+            <div class="scene-fallback" aria-hidden="true">
+              <div class="fsheet fsheet--1"></div>
+              <div class="fsheet fsheet--2"></div>
+              <div class="fsheet fsheet--3">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="fsheet fsheet--4"></div>
+              <span class="scene-fallback__label">Layer diagram</span>
+            </div>
+          </div>
+
+          <p class="visually-hidden" id="sceneDesc">
+            An interactive diagram: four layers — idea, structure, interface and launch —
+            assemble into a website layout. Drag the scene or use the arrow keys to rotate it.
+            Assemble folds the layers together; Reset takes them apart. Enter toggles the state.
+          </p>
+
+          <ol class="scene-stages" id="sceneStages">
+            <li><span>01</span> Idea</li>
+            <li><span>02</span> Structure</li>
+            <li><span>03</span> Interface</li>
+            <li><span>04</span> Launch</li>
+          </ol>
+
+          <div class="scene-controls">
+            <button class="btn" type="button" data-scene-build>Assemble</button>
+            <button class="btn btn--ghost" type="button" data-scene-reset>Reset</button>
+            <span class="scene-status" id="sceneStatus" role="status" aria-live="polite">Layers separated — ready to assemble</span>
+          </div>
+          <p class="scene-hint">Drag the scene to rotate it. Arrow keys work too.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">What I do</p>
+          <h2 id="services-title">Not just a page — a working tool</h2>
+        </div>
+        <p class="section-head__aside">
+          Three formats for different tasks. If you are not sure what you need,
+          we start with a brief and define the scope.
+        </p>
+      </div>
+
+      <div class="services">
+        <article class="service-row reveal">
+          <span class="num">01</span>
+          <h3>Landing page</h3>
+          <p>
+            One page built around a single action: an enquiry, a booking, a call.
+            Structure, copy, layout, responsive build, form and publishing.
+          </p>
+          <span class="tag">from 7,000 ₽</span>
+        </article>
+
+        <article class="service-row reveal">
+          <span class="num">02</span>
+          <h3>Multi-page site</h3>
+          <p>
+            Catalogue, services, pricing, contacts. For when one page is not enough
+            and the site needs clear navigation between sections.
+          </p>
+          <span class="tag">from 18,000 ₽</span>
+        </article>
+
+        <article class="service-row reveal">
+          <span class="num">03</span>
+          <h3>Improvements</h3>
+          <p>
+            I rebuild problem areas, fix the mobile version and speed up loading.
+            Scope and price are estimated after reviewing the current site.
+          </p>
+          <span class="tag">quoted per scope</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="works" aria-labelledby="works-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">Projects</p>
+          <h2 id="works-title">Three sites built from scratch</h2>
+        </div>
+        <p class="section-head__aside">
+          Different businesses and different visual directions — to test the approach,
+          not to show identical cards.
+        </p>
+      </div>
+
+      <div class="works">
+        <a class="work-card reveal" href="/pcs/" target="_blank" rel="noopener">
+          <div class="work-media">
+            <img src="/img/previews/pcs.jpg" width="1280" height="896" loading="lazy" decoding="async"
+                 alt="PCMASTER home screen: a dark custom PC showcase with a gold accent">
+          </div>
+          <div class="work-body">
+            <div class="work-kicker"><span>Custom PC store</span><span class="dot" aria-hidden="true"></span></div>
+            <h3>PCMASTER</h3>
+            <p>
+              A catalogue of ready-made builds, a price calculator across five component
+              groups, a 3D case showcase and copyable build summaries.
+            </p>
+            <ul class="work-tags">
+              <li>Calculator</li>
+              <li>3D showcase</li>
+              <li>Copy config</li>
+              <li>RU / EN</li>
+            </ul>
+            <span class="work-link">Open demo
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="work-card reveal" href="/fitness/" target="_blank" rel="noopener">
+          <div class="work-media">
+            <img src="/img/previews/fitness.jpg" width="1280" height="896" loading="lazy" decoding="async"
+                 alt="IRONFORGE home screen: a dark fitness landing page with a large headline and lime accent">
+          </div>
+          <div class="work-body">
+            <div class="work-kicker"><span>Fitness club</span><span class="dot" aria-hidden="true"></span></div>
+            <h3>IRONFORGE</h3>
+            <p>
+              Training programmes, trainer profiles, memberships, schedule, gallery
+              and a booking block. Dark theme and a rotating 3D dumbbell.
+            </p>
+            <ul class="work-tags">
+              <li>Schedule</li>
+              <li>Memberships</li>
+              <li>Booking</li>
+              <li>3D</li>
+            </ul>
+            <span class="work-link">Open demo
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="work-card reveal" href="/zerna/" target="_blank" rel="noopener">
+          <div class="work-media">
+            <img src="/img/previews/zerna.jpg" width="1280" height="896" loading="lazy" decoding="async"
+                 alt="Zerna home screen: a warm beige landing page for a coffee shop and pizzeria">
+          </div>
+          <div class="work-body">
+            <div class="work-kicker"><span>Coffee shop &amp; pizzeria</span><span class="dot" aria-hidden="true"></span></div>
+            <h3>Zerna</h3>
+            <p>
+              Menu, three locations, delivery, an order form and Schema.org markup
+              for a local business. Warm palette and handwritten accents.
+            </p>
+            <ul class="work-tags">
+              <li>Menu</li>
+              <li>Delivery</li>
+              <li>Schema.org</li>
+              <li>Form</li>
+            </ul>
+            <span class="work-link">Open demo
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <p class="works-note">
+        All three projects are learning demos I built myself to test the approach across
+        different businesses. Their forms are demonstrative and do not send data to a server.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="process" aria-labelledby="process-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">Process</p>
+          <h2 id="process-title">Clear stages, no surprises</h2>
+        </div>
+        <p class="section-head__aside">
+          You always know what is happening now and what comes next.
+          Scope, timeline and price are fixed before the build starts.
+        </p>
+      </div>
+
+      <div class="process">
+        <article class="process-step reveal">
+          <span class="num">01</span>
+          <h3>Brief</h3>
+          <p>You tell me about the business and the task. I ask questions and write down the outcome.</p>
+        </article>
+        <article class="process-step reveal">
+          <span class="num">02</span>
+          <h3>Structure &amp; style</h3>
+          <p>I show the page structure and visual direction. We fix the scope, timeline and price.</p>
+        </article>
+        <article class="process-step reveal">
+          <span class="num">03</span>
+          <h3>Build</h3>
+          <p>Copy, layout, responsive behaviour, forms. I show the work in progress on phone and desktop.</p>
+        </article>
+        <article class="process-step reveal">
+          <span class="num">04</span>
+          <h3>Check &amp; launch</h3>
+          <p>I test links, keyboard access and mobile widths. I publish the site and hand over access.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">Pricing</p>
+          <h2 id="pricing-title">The price is agreed before we start</h2>
+        </div>
+        <p class="section-head__aside">
+          I quote after the brief and keep that figure in our agreement.
+          Payment and process are discussed beforehand — nothing is paid on this site.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card reveal">
+          <div class="price-top">
+            <h3>Landing page</h3>
+            <p class="price-value">from 7,000 ₽</p>
+          </div>
+          <p>One page for one task.</p>
+          <ul class="price-list">
+            <li>Structure and page copy</li>
+            <li>Responsive phone and tablet layout</li>
+            <li>Enquiry or booking form</li>
+            <li>Publishing</li>
+            <li>Two rounds of revisions</li>
+          </ul>
+        </article>
+
+        <article class="price-card price-card--featured reveal">
+          <div class="price-top">
+            <h3>Multi-page site</h3>
+            <p class="price-value">from 18,000 ₽</p>
+          </div>
+          <p>When you need more than one page.</p>
+          <ul class="price-list">
+            <li>Section structure and navigation</li>
+            <li>Catalogue or services section</li>
+            <li>Search engine markup</li>
+            <li>Publishing</li>
+            <li>Two rounds of revisions</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="pricing-note">
+        <b>What affects the price:</b> the number of pages, forms and sections, whether
+        copy and assets are ready, and whether old content needs migrating. I give the
+        exact figure after a short brief.
+      </p>
+    </div>
+  </section>
+
+  <section class="contact-section" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="contact">
+        <p class="eyebrow">Contact</p>
+        <h2 id="contact-title">Tell me what you need</h2>
+
+        <div class="contact-grid">
+          <div class="contact-copy">
+            <p>
+              Message me on Telegram: what the business does, what the site should achieve
+              and what assets you already have. I will reply with scope, timeline and price.
+            </p>
+            <div class="contact-actions">
+              <a class="btn btn--light" href="https://t.me/Pay4o0k333" target="_blank" rel="noopener">
+                Message on Telegram
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <p class="contact-note">
+              No upfront payment: we discuss the task and fix the scope first.
+              There is no enquiry form on this site — just a direct conversation on Telegram.
+            </p>
+          </div>
+
+          <div class="brief">
+            <h3>Short brief</h3>
+            <p>Copy the template and send it on Telegram — it saves a round of questions.</p>
+            <button class="btn btn--outline-light" type="button" id="copyBrief"
+                    data-copied="Brief copied. Paste it into Telegram."
+                    data-failed="Could not copy automatically. Select the text below and copy it manually.">
+              Copy the brief
+            </button>
+            <p class="brief-status" id="briefStatus" role="status" aria-live="polite"></p>
+
+            <div class="brief-fallback" id="briefFallback" hidden>
+              <textarea id="briefSource" readonly>Hi! I would like to discuss a website.
+
+What the business does:
+What the site should achieve:
+What I already have (copy, photos, logo):
+Timeline:
+Budget:
+
+Best way to reach me:</textarea>
+              <small>If copying is unavailable, you can select the text and copy it manually.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <span class="footer-brand">Pay4ook</span>
+      <div class="footer-meta">
+        <span>Websites for small businesses</span>
+        <span>HTML, CSS, JavaScript</span>
+        <span>© <span data-year>2026</span></span>
+      </div>
+    </div>
+    <p class="footer-note">
+      All portfolio projects are learning demos built from scratch.
+      This site is hand-coded, without page builders or a CMS.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
