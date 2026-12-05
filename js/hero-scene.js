@@ -54,27 +54,24 @@
   function fallback(reason) {
     card.classList.remove("is-live");
     card.classList.add("is-fallback");
-    setStatus(copy.statusFallback || "3D unavailable");
+    setStatus(copy.statusFallback || "Static diagram shown");
     if (buildBtn) buildBtn.disabled = true;
     if (resetBtn) resetBtn.disabled = true;
     if (reason && window.console) console.warn("Hero scene:", reason);
   }
 
-  function isWebGLAvailable() {
-    try {
-      var probe = document.createElement("canvas");
-      return !!(
-        window.WebGLRenderingContext &&
-        (probe.getContext("webgl") || probe.getContext("experimental-webgl"))
-      );
-    } catch (error) {
+  function tryBuildScene() {
+    if (!THREE) {
+      fallback("three.js not loaded");
       return false;
     }
-  }
-
-  if (!THREE || !isWebGLAvailable()) {
-    fallback(!THREE ? "three.js not loaded" : "WebGL not available");
-    return;
+    try {
+      buildScene();
+      return true;
+    } catch (error) {
+      fallback(error && error.message ? error.message : "renderer failed");
+      return false;
+    }
   }
 
   /* ---------- geometry helpers ---------- */
@@ -263,7 +260,6 @@
       canvas: canvas,
       alpha: true,
       antialias: true,
-      powerPreference: "low-power",
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -572,12 +568,18 @@
 
   /* ---------- boot ---------- */
 
-  try {
-    buildScene();
-  } catch (error) {
-    fallback(error && error.message ? error.message : "renderer failed");
-    return;
+  var bootAttempts = 0;
+  var maxBootAttempts = 5;
+
+  function attemptBoot() {
+    bootAttempts++;
+    if (tryBuildScene()) return;
+    if (bootAttempts < maxBootAttempts) {
+      window.setTimeout(attemptBoot, bootAttempts * 100);
+    }
   }
+
+  attemptBoot();
 
   syncButtons();
   stage.addEventListener("pointerdown", onPointerDown);
