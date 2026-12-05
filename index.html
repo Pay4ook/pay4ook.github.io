@@ -65,7 +65,14 @@
 </script>
 
 <link rel="stylesheet" href="/assets/site.css">
-<script src="/vendor/three.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  if (!window.THREE) {
+    var s = document.createElement("script");
+    s.src = "/vendor/three.min.js";
+    document.head.appendChild(s);
+  }
+</script>
 <script src="/js/hero-scene.js" defer></script>
 <script src="/js/site.js" defer></script>
 <script src="/js/notebook.js" defer></script>
