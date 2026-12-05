@@ -147,7 +147,9 @@
   // Configurator
   const basePrice = 25000;
   const groups = ['gpu', 'cpu', 'ram', 'ssd', 'cool'];
-  const labels = { gpu: 'Видеокарта', cpu: 'Процессор', ram: 'Память', ssd: 'Накопитель', cool: 'Охлаждение' };
+  const groupKeys = { gpu: 'groupGpu', cpu: 'groupCpu', ram: 'groupRam', ssd: 'groupSsd', cool: 'groupCool' };
+  const i18n = window.PCMasterI18n;
+  const tr = (key, params) => (i18n ? i18n.t(key, params) : key);
   const totalEl = $('#configTotal');
   const listEl = $('#summaryList');
   const countEl = $('#summaryCount');
@@ -156,32 +158,24 @@
   const statusEl = $('#copyStatus');
   const fallbackEl = $('#copyFallback');
   const copyTextEl = $('#copyText');
-  const copyLabel = copyBtn ? copyBtn.textContent : '';
+  let copyLabel = tr('copyButton');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const fmt = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
-  let currentItems = [{ label: 'База: корпус, плата, БП, сборка', price: basePrice }];
+  const fmt = (n) => (i18n ? i18n.fmtPrice(n) : new Intl.NumberFormat('ru-RU').format(n) + ' ₽');
+  let currentItems = [{ label: tr('baseItem'), price: basePrice }];
   let currentTotal = basePrice;
   let lastTotal = null;
   let statusTimer = 0;
   let copyBtnTimer = 0;
 
-  const plural = (n) => {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return 'позиция';
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'позиции';
-    return 'позиций';
-  };
-
   function updateConfig(animate) {
     let total = basePrice;
-    const items = [{ label: 'База: корпус, плата, БП, сборка', price: basePrice }];
+    const items = [{ label: tr('baseItem'), price: basePrice }];
     groups.forEach((name) => {
       const checked = $(`input[name="${name}"]:checked`);
       if (!checked) return;
       const price = Number(checked.dataset.price || 0);
-      const label = checked.dataset.label || labels[name] || name;
+      const label = checked.dataset.label || tr(groupKeys[name]) || name;
       total += price;
       items.push({ label, price });
     });
@@ -189,7 +183,7 @@
     currentTotal = total;
 
     if (totalEl) totalEl.textContent = fmt(total);
-    if (countEl) countEl.textContent = `${items.length} ${plural(items.length)}`;
+    if (countEl) countEl.textContent = tr('items', { n: items.length });
     if (listEl) {
       listEl.innerHTML = items.map((item) => (
         `<li><span>${item.label}</span><strong>${fmt(item.price)}</strong></li>`
@@ -214,13 +208,13 @@
 
   function buildConfigText() {
     const lines = [
-      'PCMASTER — конфигурация',
+      tr('copyTitle'),
       '',
       ...currentItems.map((item) => `${item.label} — ${fmt(item.price)}`),
       '',
-      `Итого: ${fmt(currentTotal)}`,
+      `${tr('copyTotal')}: ${fmt(currentTotal)}`,
       '',
-      'Цена ориентировочная. Финальную смету подтвердим после проверки наличия комплектующих.',
+      tr('copyNote'),
       'Telegram: https://t.me/Pay4o0k333',
     ];
     return lines.join('\n');
@@ -237,14 +231,14 @@
 
   function showFallback(text) {
     if (!fallbackEl || !copyTextEl) {
-      showStatus('Автокопирование недоступно. Выделите текст в сводке и скопируйте вручную.');
+      showStatus(tr('fallbackStatusNoBox'));
       return;
     }
     fallbackEl.hidden = false;
     copyTextEl.value = text;
     copyTextEl.focus();
     copyTextEl.select();
-    showStatus('Автокопирование недоступно. Текст выделен — скопируйте вручную.');
+    showStatus(tr('fallbackStatus'));
   }
 
   async function copyConfig() {
@@ -252,10 +246,10 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
         await navigator.clipboard.writeText(text);
-        showStatus('Конфигурация скопирована.');
+        showStatus(tr('copiedStatus'));
         if (fallbackEl) fallbackEl.hidden = true;
         if (copyBtn) {
-          copyBtn.textContent = 'Скопировано';
+          copyBtn.textContent = tr('copied');
           window.clearTimeout(copyBtnTimer);
           copyBtnTimer = window.setTimeout(() => { copyBtn.textContent = copyLabel; }, 2200);
         }
@@ -271,6 +265,16 @@
   }
 
   if (copyBtn) copyBtn.addEventListener('click', copyConfig);
+
+  if (i18n && i18n.onChange) {
+    i18n.onChange(() => {
+      copyLabel = tr('copyButton');
+      window.clearTimeout(copyBtnTimer);
+      if (copyBtn) copyBtn.textContent = copyLabel;
+      if (fallbackEl && !fallbackEl.hidden && copyTextEl) copyTextEl.value = buildConfigText();
+      updateConfig(false);
+    });
+  }
 
   // Active section in the navigation
   const navLinks = $$('.main-nav a[href^="#"], .mobile-nav a[href^="#"]');
