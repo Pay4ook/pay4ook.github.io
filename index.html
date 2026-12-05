@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pay4ook — сайты для бизнеса, собранные вручную</title>
-<meta name="description" content="Веб-разработчик Pay4ook. Лендинги и небольшие многостраничные сайты под ключ: структура, тексты, адаптивная вёрстка, формы и публикация. Три учебных демо-проекта.">
+<meta name="description" content="Веб-разработчик Pay4ook. Лендинги от 3 000 ₽, многостраничные сайты от 10 000 ₽: структура, тексты, адаптивная вёрстка, формы и публикация. Учебные демо-проекты.">
 <link rel="canonical" href="https://pay4ook.github.io/">
 <link rel="alternate" hreflang="ru" href="https://pay4ook.github.io/">
 <link rel="alternate" hreflang="en" href="https://pay4ook.github.io/en/">
@@ -16,10 +16,15 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Pay4ook — сайты для бизнеса, собранные вручную">
-<meta property="og:description" content="Лендинги и небольшие многостраничные сайты: структура, тексты, адаптив, формы, публикация. Три учебных демо-проекта.">
+<meta property="og:description" content="Лендинги и небольшие многостраничные сайты: структура, тексты, адаптив, формы, публикация. Учебные демо-проекты.">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#f4f2ec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<!-- Caveat для секции «Блокнот» -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script type="application/ld+json">
 {
@@ -49,8 +54,8 @@
       "description": "Лендинг или небольшой многостраничный сайт: структура, тексты, адаптивная вёрстка, форма заявки, публикация.",
       "offers": {
         "@type": "AggregateOffer",
-        "lowPrice": "7000",
-        "highPrice": "18000",
+        "lowPrice": "3000",
+        "highPrice": "10000",
         "priceCurrency": "RUB",
         "offerCount": "2"
       }
@@ -63,6 +68,7 @@
 <script src="/vendor/three.min.js" defer></script>
 <script src="/js/hero-scene.js" defer></script>
 <script src="/js/site.js" defer></script>
+<script src="/js/notebook.js" defer></script>
 <noscript><style>.scene-controls{display:none}</style></noscript>
 </head>
 <body>
@@ -79,8 +85,9 @@
     <nav aria-label="Основная навигация">
       <ul class="nav-links">
         <li><a class="nav-link" href="#services">Услуги</a></li>
+        <li><a class="nav-link" href="#what-includes">Что входит</a></li>
         <li><a class="nav-link" href="#works">Проекты</a></li>
-        <li><a class="nav-link" href="#process">Процесс</a></li>
+        <li><a class="nav-link" href="#notebook">Подход</a></li>
         <li><a class="nav-link" href="#pricing">Цены</a></li>
       </ul>
     </nav>
@@ -97,8 +104,9 @@
         <div class="mobile-panel">
           <ul>
             <li><a href="#services">Услуги</a></li>
+            <li><a href="#what-includes">Что входит</a></li>
             <li><a href="#works">Проекты</a></li>
-            <li><a href="#process">Процесс</a></li>
+            <li><a href="#notebook">Подход</a></li>
             <li><a href="#pricing">Цены</a></li>
           </ul>
           <a class="btn" href="#contact">Обсудить задачу</a>
@@ -110,6 +118,7 @@
 
 <main id="main">
 
+  <!-- ===== HERO (сохранён) ===== -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
@@ -185,6 +194,7 @@
     </div>
   </section>
 
+  <!-- ===== SERVICES (обновлён) ===== -->
   <section class="section" id="services" aria-labelledby="services-title">
     <div class="wrap">
       <div class="section-head">
@@ -193,7 +203,7 @@
           <h2 id="services-title">Не «страничка», а рабочий инструмент</h2>
         </div>
         <p class="section-head__aside">
-          Три формата под разные задачи. Если не уверены, что нужно, — начнём с брифа
+          Два формата под разные задачи. Если не уверены, что нужно, — начнём с брифа
           и определим объём.
         </p>
       </div>
@@ -203,20 +213,22 @@
           <span class="num">01</span>
           <h3>Лендинг</h3>
           <p>
-            Одна страница под конкретное действие: заявка, запись, звонок.
+            Одна страница под одно действие: запись, заявка, звонок.
+            Для барбершопа, кафе, кофейни, салона, автосервиса, небольшой студии.
             Структура, тексты, вёрстка, адаптив, форма и публикация.
           </p>
-          <span class="tag">от 7 000 ₽</span>
+          <span class="tag">от 3 000 ₽</span>
         </article>
 
         <article class="service-row reveal">
           <span class="num">02</span>
           <h3>Многостраничный сайт</h3>
           <p>
-            Каталог, услуги, цены, контакты. Когда одной страницы мало
-            и нужна понятная навигация между разделами.
+            Для компаний, которым нужно показать товар подробно — каталог,
+            характеристики, сравнение, FAQ. Каталог с фильтрами, карточки товара,
+            сложные сценарии просмотра.
           </p>
-          <span class="tag">от 18 000 ₽</span>
+          <span class="tag">от 10 000 ₽</span>
         </article>
 
         <article class="service-row reveal">
@@ -232,101 +244,227 @@
     </div>
   </section>
 
-  <section class="section" id="works" aria-labelledby="works-title">
+  <!-- ===== ТЁМНАЯ СЕКЦИЯ: ЧТО ВХОДИТ В РАБОТУ ===== -->
+  <section class="section dark-section" id="what-includes" aria-labelledby="includes-title">
+    <div class="wrap">
+      <div class="dark-section__inner">
+        <div class="dark-section__head reveal">
+          <p class="eyebrow eyebrow--light">Конкретика</p>
+          <h2 id="includes-title" class="dark-section__title">Что входит в работу</h2>
+          <p class="dark-section__subtitle">
+            Никаких «договоримся» — всё фиксируется до начала. Ниже список того,
+            что я беру на себя в каждом проекте.
+          </p>
+        </div>
+
+        <div class="includes-grid">
+          <article class="include-card reveal">
+            <span class="include-num">1</span>
+            <h3>Структура и прототип</h3>
+            <p>Прорабатываю схему страниц до дизайна. Вы видите, где какой блок будет, ещё до вёрстки.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">2</span>
+            <h3>Тексты</h3>
+            <p>Пишу заголовки и описания под ваш бизнес. Не «воду», а конкретные формулировки, которые объясняют ценность.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">3</span>
+            <h3>Адаптивная вёрстка</h3>
+            <p>HTML + CSS + JS. Без конструкторов и CMS. Телефон, планшет, десктоп — всё работает.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">4</span>
+            <h3>Два языка</h3>
+            <p>RU и EN — переключение одной кнопкой. Перевода нет — переведу сам.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">5</span>
+            <h3>Форма заявки</h3>
+            <p>Клиент оставляет данные — вы получаете уведомление. Работает на всех устройствах.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">6</span>
+            <h3>Публикация</h3>
+            <p>Размещаю на хостинге, настраиваю домен, подключаю HTTPS. Сайт доступен в интернете.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">7</span>
+            <h3>Анимации</h3>
+            <p>Небольшие анимации для лендинга. 3D-сцены и интерактив для многостраничных сайтов.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">8</span>
+            <h3>Правки после сдачи</h3>
+            <p>Два круга правок в согласованном объёме. Всё, что в рамках ТЗ — без доплат.</p>
+          </article>
+        </div>
+
+        <div class="dark-section__cta reveal">
+          <p class="dark-section__price">
+            <span class="price-big">3 000 ₽</span>
+            <span class="price-label">— от 3 000 ₽ за лендинг</span>
+          </p>
+          <p class="dark-section__price">
+            <span class="price-big">10 000 ₽</span>
+            <span class="price-label">— от 10 000 ₽ за многостраничный сайт</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ФОРМАТ РАБОТЫ ===== -->
+  <section class="section section--compact" id="format" aria-labelledby="format-title">
+    <div class="wrap">
+      <div class="format-block reveal">
+        <div class="format-block__head">
+          <p class="eyebrow">Формат</p>
+          <h2 id="format-title">Один разработчик — это не недостаток</h2>
+        </div>
+        <div class="format-block__content">
+          <div class="format-item">
+            <h3>Прямая связь</h3>
+            <p>Вы пишете мне — я отвечаю. Без менеджеров, без посредников, без «перевышлю запросу». Обсуждение и разработка в одном канале.</p>
+          </div>
+          <div class="format-item">
+            <h3>Один человек отвечает за всё</h3>
+            <p>Структура, тексты, вёрстка, анимации, публикация — всё в одних руках. Нет ситуации «это не моя зона».</p>
+          </div>
+          <div class="format-item">
+            <h3>Понятный процесс</h3>
+            <p>Бриф → структура → сборка → проверка → запуск. Каждый этап согласовываю до перехода к следующему. Без сюрпризов.</p>
+          </div>
+          <div class="format-item">
+            <h3>Передача доступов</h3>
+            <p>После сдачи передаю все доступы к хостингу, домену и файлам. Сайт полностью ваш.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROJECTS ===== -->
+  <section class="section section--compact" id="works" aria-labelledby="works-title">
     <div class="wrap">
       <div class="section-head">
         <div class="section-head__text">
           <p class="eyebrow">Проекты</p>
-          <h2 id="works-title">Три сайта, собранных с нуля</h2>
+          <h2 id="works-title">Демонстрационные работы</h2>
         </div>
         <p class="section-head__aside">
-          Разные типы бизнеса и разные визуальные решения — чтобы проверить подход,
-          а не показать одинаковые карточки.
+          Все проекты — учебные демо, собранные с нуля для проверки подхода.
+          Формы в них не отправляют данные на сервер.
         </p>
       </div>
 
-      <div class="works">
-        <a class="work-card reveal" href="/pcs/" target="_blank" rel="noopener">
-          <div class="work-media">
-            <img src="/img/previews/pcs.jpg" width="1280" height="896" loading="lazy" decoding="async"
-                 alt="Главный экран PCMASTER: тёмная витрина сборок ПК с золотым акцентом">
-          </div>
-          <div class="work-body">
-            <div class="work-kicker"><span>Магазин сборок ПК</span><span class="dot" aria-hidden="true"></span></div>
+      <ol class="projects-list">
+        <li class="project-row reveal">
+          <span class="project-row__num">01</span>
+          <div class="project-row__info">
             <h3>PCMASTER</h3>
-            <p>
-              Каталог готовых конфигураций, калькулятор стоимости из пяти групп
-              комплектующих, 3D-витрина корпуса и копирование конфигурации текстом.
-            </p>
-            <ul class="work-tags">
-              <li>Калькулятор</li>
-              <li>3D-витрина</li>
-              <li>Копирование</li>
-              <li>RU / EN</li>
-            </ul>
-            <span class="work-link">Открыть демо
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
+            <p class="project-row__type">Магазин сборок ПК</p>
           </div>
-        </a>
+          <div class="project-row__meta">
+            <span class="project-row__stack">HTML, CSS, JS, Three.js</span>
+            <a class="project-row__link" href="/pcs/" target="_blank" rel="noopener">Демо ↗</a>
+          </div>
+        </li>
 
-        <a class="work-card reveal" href="/fitness/" target="_blank" rel="noopener">
-          <div class="work-media">
-            <img src="/img/previews/fitness.jpg" width="1280" height="896" loading="lazy" decoding="async"
-                 alt="Главный экран IRONFORGE: тёмный фитнес-лендинг с крупным заголовком и лаймовым акцентом">
-          </div>
-          <div class="work-body">
-            <div class="work-kicker"><span>Фитнес-клуб</span><span class="dot" aria-hidden="true"></span></div>
+        <li class="project-row reveal">
+          <span class="project-row__num">02</span>
+          <div class="project-row__info">
             <h3>IRONFORGE</h3>
-            <p>
-              Программы тренировок, карточки тренеров, тарифы, расписание, галерея
-              и блок записи. Тёмная тема и вращающаяся 3D-гантель.
-            </p>
-            <ul class="work-tags">
-              <li>Расписание</li>
-              <li>Тарифы</li>
-              <li>Запись</li>
-              <li>3D</li>
-            </ul>
-            <span class="work-link">Открыть демо
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
+            <p class="project-row__type">Фитнес-клуб</p>
           </div>
-        </a>
+          <div class="project-row__meta">
+            <span class="project-row__stack">HTML, CSS, JS, Three.js</span>
+            <a class="project-row__link" href="/fitness/" target="_blank" rel="noopener">Демо ↗</a>
+          </div>
+        </li>
 
-        <a class="work-card reveal" href="/zerna/" target="_blank" rel="noopener">
-          <div class="work-media">
-            <img src="/img/previews/zerna.jpg" width="1280" height="896" loading="lazy" decoding="async"
-                 alt="Главный экран сайта «Зёрна»: тёплый бежевый лендинг кофейни и пиццерии">
-          </div>
-          <div class="work-body">
-            <div class="work-kicker"><span>Кофейня и пиццерия</span><span class="dot" aria-hidden="true"></span></div>
+        <li class="project-row reveal">
+          <span class="project-row__num">03</span>
+          <div class="project-row__info">
             <h3>Зёрна</h3>
-            <p>
-              Меню, три адреса, доставка, форма заказа и Schema.org-разметка
-              локального бизнеса. Тёплая палитра и рукописные акценты.
-            </p>
-            <ul class="work-tags">
-              <li>Меню</li>
-              <li>Доставка</li>
-              <li>Schema.org</li>
-              <li>Форма</li>
-            </ul>
-            <span class="work-link">Открыть демо
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
+            <p class="project-row__type">Кофейня и пиццерия</p>
           </div>
-        </a>
-      </div>
+          <div class="project-row__meta">
+            <span class="project-row__stack">HTML, CSS, JS, Schema.org</span>
+            <a class="project-row__link" href="/zerna/" target="_blank" rel="noopener">Демо ↗</a>
+          </div>
+        </li>
 
-      <p class="works-note">
-        Все три проекта — учебные демо, которые я собрал сам, чтобы проверить подход
-        на разных типах бизнеса. Формы в них демонстрационные и не отправляют данные
-        на сервер.
-      </p>
+        <li class="project-row reveal">
+          <span class="project-row__num">04</span>
+          <div class="project-row__info">
+            <h3>Pay4ook.github.io</h3>
+            <p class="project-row__type">Портфолио-сайт (этот сайт)</p>
+          </div>
+          <div class="project-row__meta">
+            <span class="project-row__stack">HTML, CSS, JS, Three.js, i18n</span>
+            <a class="project-row__link" href="https://github.com/Pay4ook/pay4ook.github.io" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 
+  <!-- ===== NOTEBOOK ===== -->
+  <section class="notebook-section" id="notebook" aria-labelledby="notebook-title">
+    <div class="notebook-section__wrap">
+      <div class="notebook-section__head reveal">
+        <p class="eyebrow">Подход</p>
+        <h2 id="notebook-title" class="notebook-section__title">Как я работаю с клиентом</h2>
+      </div>
+
+      <div class="notebook">
+        <!-- Бумажная основа блокнота -->
+        <div class="notebook__pages">
+          <!-- Листы с линовкой -->
+          <div class="notebook__sheet"></div>
+          <div class="notebook__sheet"></div>
+          <div class="notebook__sheet"></div>
+        </div>
+
+        <!-- Текст, который проявляется -->
+        <ol class="notebook__items">
+          <li class="notebook__item" data-notebook-step="0">
+            <span class="notebook__item-text">Соблюдаю пожелания клиента</span>
+            <span class="notebook__item-line"></span>
+          </li>
+          <li class="notebook__item" data-notebook-step="1">
+            <span class="notebook__item-text">Правки и обратная связь на всём протяжении</span>
+            <span class="notebook__item-line"></span>
+          </li>
+          <li class="notebook__item" data-notebook-step="2">
+            <span class="notebook__item-text">Сдаю сайт и передаю доступы</span>
+            <span class="notebook__item-line"></span>
+          </li>
+        </ol>
+
+        <!-- Ручка -->
+        <div class="notebook__pen" aria-hidden="true">
+          <svg class="notebook__pen-svg" viewBox="0 0 120 36" width="60" height="18" fill="none">
+            <path d="M2 16 L56 16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M56 12 L64 16 L56 20 Z" fill="currentColor"/>
+            <rect x="0" y="10" width="56" height="12" rx="3" fill="currentColor" opacity="0.15"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="notebook__hint reveal">Всё прозрачно — на каждом этапе</p>
+    </div>
+  </section>
+
+  <!-- ===== PROCESS ===== -->
   <section class="section" id="process" aria-labelledby="process-title">
     <div class="wrap">
       <div class="section-head">
@@ -365,6 +503,7 @@
     </div>
   </section>
 
+  <!-- ===== PRICING (обновлён) ===== -->
   <section class="section" id="pricing" aria-labelledby="pricing-title">
     <div class="wrap">
       <div class="section-head">
@@ -382,30 +521,32 @@
         <article class="price-card reveal">
           <div class="price-top">
             <h3>Лендинг</h3>
-            <p class="price-value">от 7 000 ₽</p>
+            <p class="price-value">от 3 000 ₽</p>
           </div>
-          <p>Одна страница под одну задачу.</p>
+          <p class="price-desc">Одна страница под одно действие. Для барбершопа, кафе, кофейни, салона, автосервиса, небольшой студии.</p>
           <ul class="price-list">
-            <li>Структура и тексты страницы</li>
-            <li>Адаптив под телефон и планшет</li>
-            <li>Форма заявки или записи</li>
+            <li>Два языка (RU / EN)</li>
+            <li>Версия для телефона</li>
+            <li>Небольшие анимации</li>
+            <li>Форма заявки</li>
             <li>Публикация в интернете</li>
-            <li>Два круга правок</li>
+            <li>Правки после сдачи в согласованном объёме</li>
           </ul>
         </article>
 
         <article class="price-card price-card--featured reveal">
           <div class="price-top">
             <h3>Многостраничный сайт</h3>
-            <p class="price-value">от 18 000 ₽</p>
+            <p class="price-value">от 10 000 ₽</p>
           </div>
-          <p>Когда нужно больше одной страницы.</p>
+          <p class="price-desc">Для компаний, которым нужно показать товар подробно — каталог, характеристики, сравнение, FAQ.</p>
           <ul class="price-list">
-            <li>Структура разделов и навигация</li>
-            <li>Каталог или раздел услуг</li>
+            <li>Всё из лендинга</li>
+            <li>Неограниченное число страниц и разделов</li>
+            <li>3D-анимации и интерактивные сцены</li>
+            <li>Каталог с фильтрами и карточками товара</li>
+            <li>Сложные сценарии просмотра</li>
             <li>Разметка для поисковых систем</li>
-            <li>Публикация в интернете</li>
-            <li>Два круга правок</li>
           </ul>
         </article>
       </div>
@@ -418,6 +559,7 @@
     </div>
   </section>
 
+  <!-- ===== CONTACT ===== -->
   <section class="contact-section" id="contact" aria-labelledby="contact-title">
     <div class="wrap">
       <div class="contact">

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pay4ook — hand-built websites for small businesses</title>
-<meta name="description" content="Web developer Pay4ook. Landing pages and small multi-page sites, built end to end: structure, copy, responsive layout, forms and publishing. Three learning demo projects.">
+<meta name="description" content="Web developer Pay4ook. Landing pages from 3,000 ₽, multi-page sites from 10,000 ₽: structure, copy, responsive layout, forms and publishing. Three learning demo projects.">
 <link rel="canonical" href="https://pay4ook.github.io/en/">
 <link rel="alternate" hreflang="ru" href="https://pay4ook.github.io/">
 <link rel="alternate" hreflang="en" href="https://pay4ook.github.io/en/">
@@ -16,10 +16,15 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:title" content="Pay4ook — hand-built websites for small businesses">
-<meta property="og:description" content="Landing pages and small multi-page sites: structure, copy, responsive build, forms, publishing. Three learning demo projects.">
+<meta property="og:description" content="Landing pages and small multi-page sites: structure, copy, responsive build, forms, publishing. Learning demo projects.">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#f4f2ec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<!-- Caveat for the notebook section -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script type="application/ld+json">
 {
@@ -49,8 +54,8 @@
       "description": "A landing page or a small multi-page website: structure, copy, responsive layout, enquiry form and publishing.",
       "offers": {
         "@type": "AggregateOffer",
-        "lowPrice": "7000",
-        "highPrice": "18000",
+        "lowPrice": "3000",
+        "highPrice": "10000",
         "priceCurrency": "RUB",
         "offerCount": "2"
       }
@@ -63,6 +68,7 @@
 <script src="/vendor/three.min.js" defer></script>
 <script src="/js/hero-scene.js" defer></script>
 <script src="/js/site.js" defer></script>
+<script src="/js/notebook.js" defer></script>
 <noscript><style>.scene-controls{display:none}</style></noscript>
 </head>
 <body>
@@ -79,8 +85,9 @@
     <nav aria-label="Main navigation">
       <ul class="nav-links">
         <li><a class="nav-link" href="#services">Services</a></li>
+        <li><a class="nav-link" href="#what-includes">What's included</a></li>
         <li><a class="nav-link" href="#works">Projects</a></li>
-        <li><a class="nav-link" href="#process">Process</a></li>
+        <li><a class="nav-link" href="#notebook">Approach</a></li>
         <li><a class="nav-link" href="#pricing">Pricing</a></li>
       </ul>
     </nav>
@@ -97,8 +104,9 @@
         <div class="mobile-panel">
           <ul>
             <li><a href="#services">Services</a></li>
+            <li><a href="#what-includes">What's included</a></li>
             <li><a href="#works">Projects</a></li>
-            <li><a href="#process">Process</a></li>
+            <li><a href="#notebook">Approach</a></li>
             <li><a href="#pricing">Pricing</a></li>
           </ul>
           <a class="btn" href="#contact">Discuss a project</a>
@@ -110,6 +118,7 @@
 
 <main id="main">
 
+  <!-- ===== HERO (preserved) ===== -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
@@ -184,6 +193,7 @@
     </div>
   </section>
 
+  <!-- ===== SERVICES ===== -->
   <section class="section" id="services" aria-labelledby="services-title">
     <div class="wrap">
       <div class="section-head">
@@ -192,7 +202,7 @@
           <h2 id="services-title">Not just a page — a working tool</h2>
         </div>
         <p class="section-head__aside">
-          Three formats for different tasks. If you are not sure what you need,
+          Two formats for different tasks. If you are not sure what you need,
           we start with a brief and define the scope.
         </p>
       </div>
@@ -202,20 +212,22 @@
           <span class="num">01</span>
           <h3>Landing page</h3>
           <p>
-            One page built around a single action: an enquiry, a booking, a call.
+            One page built around a single action: a booking, an enquiry, a call.
+            For barbershops, cafes, coffee shops, salons, auto services, small studios.
             Structure, copy, layout, responsive build, form and publishing.
           </p>
-          <span class="tag">from 7,000 ₽</span>
+          <span class="tag">from 3,000 ₽</span>
         </article>
 
         <article class="service-row reveal">
           <span class="num">02</span>
           <h3>Multi-page site</h3>
           <p>
-            Catalogue, services, pricing, contacts. For when one page is not enough
-            and the site needs clear navigation between sections.
+            For companies that need to showcase products in detail — catalogue,
+            specs, comparison, FAQ. Catalogue with filters, product cards,
+            complex browsing flows.
           </p>
-          <span class="tag">from 18,000 ₽</span>
+          <span class="tag">from 10,000 ₽</span>
         </article>
 
         <article class="service-row reveal">
@@ -231,100 +243,227 @@
     </div>
   </section>
 
-  <section class="section" id="works" aria-labelledby="works-title">
+  <!-- ===== DARK SECTION: WHAT'S INCLUDED ===== -->
+  <section class="section dark-section" id="what-includes" aria-labelledby="includes-title">
+    <div class="wrap">
+      <div class="dark-section__inner">
+        <div class="dark-section__head reveal">
+          <p class="eyebrow eyebrow--light">The details</p>
+          <h2 id="includes-title" class="dark-section__title">What's included</h2>
+          <p class="dark-section__subtitle">
+            No "let's agree later" — everything is fixed before we start.
+            Below is the full list of what I take care of in every project.
+          </p>
+        </div>
+
+        <div class="includes-grid">
+          <article class="include-card reveal">
+            <span class="include-num">1</span>
+            <h3>Structure &amp; prototype</h3>
+            <p>I work out the page structure before any design. You see where each block goes, before the build starts.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">2</span>
+            <h3>Copy</h3>
+            <p>I write headlines and descriptions tailored to your business. No fluff — clear formulations that explain the value.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">3</span>
+            <h3>Responsive layout</h3>
+            <p>HTML + CSS + JS. No builders, no CMS. Phone, tablet, desktop — everything works.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">4</span>
+            <h3>Two languages</h3>
+            <p>RU and EN — toggle with one button. No translation yet? I will do it.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">5</span>
+            <h3>Enquiry form</h3>
+            <p>A client leaves their details and you get a notification. Works on all devices.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">6</span>
+            <h3>Publishing</h3>
+            <p>I deploy on hosting, configure the domain, enable HTTPS. The site goes live.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">7</span>
+            <h3>Animations</h3>
+            <p>Lightweight animations for landing pages. 3D scenes and interactivity for multi-page sites.</p>
+          </article>
+
+          <article class="include-card reveal">
+            <span class="include-num">8</span>
+            <h3>Revisions after handover</h3>
+            <p>Two rounds of revisions in the agreed scope. Everything within the brief — no extra charge.</p>
+          </article>
+        </div>
+
+        <div class="dark-section__cta reveal">
+          <p class="dark-section__price">
+            <span class="price-big">3,000 ₽</span>
+            <span class="price-label">— landing pages from 3,000 ₽</span>
+          </p>
+          <p class="dark-section__price">
+            <span class="price-big">10,000 ₽</span>
+            <span class="price-label">— multi-page sites from 10,000 ₽</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WORK FORMAT ===== -->
+  <section class="section section--compact" id="format" aria-labelledby="format-title">
+    <div class="wrap">
+      <div class="format-block reveal">
+        <div class="format-block__head">
+          <p class="eyebrow">How I work</p>
+          <h2 id="format-title">One developer — not a shortcoming</h2>
+        </div>
+        <div class="format-block__content">
+          <div class="format-item">
+            <h3>Direct communication</h3>
+            <p>You message me — I reply. No managers, no middlemen, no "I'll forward your request." Discussion and development in one channel.</p>
+          </div>
+          <div class="format-item">
+            <h3>One person, full responsibility</h3>
+            <p>Structure, copy, layout, animations, publishing — all in one pair of hands. No "that's not my area" moments.</p>
+          </div>
+          <div class="format-item">
+            <h3>Clear process</h3>
+            <p>Brief → structure → build → test → launch. I agree each step before moving to the next. No surprises.</p>
+          </div>
+          <div class="format-item">
+            <h3>Hand over access</h3>
+            <p>After handover I give you all access to hosting, domain and files. The site is fully yours.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROJECTS ===== -->
+  <section class="section section--compact" id="works" aria-labelledby="works-title">
     <div class="wrap">
       <div class="section-head">
         <div class="section-head__text">
           <p class="eyebrow">Projects</p>
-          <h2 id="works-title">Three sites built from scratch</h2>
+          <h2 id="works-title">Learning demos</h2>
         </div>
         <p class="section-head__aside">
-          Different businesses and different visual directions — to test the approach,
-          not to show identical cards.
+          All projects are learning demos built from scratch to test the approach.
+          Their forms are demonstrative and do not send data to a server.
         </p>
       </div>
 
-      <div class="works">
-        <a class="work-card reveal" href="/pcs/" target="_blank" rel="noopener">
-          <div class="work-media">
-            <img src="/img/previews/pcs.jpg" width="1280" height="896" loading="lazy" decoding="async"
-                 alt="PCMASTER home screen: a dark custom PC showcase with a gold accent">
-          </div>
-          <div class="work-body">
-            <div class="work-kicker"><span>Custom PC store</span><span class="dot" aria-hidden="true"></span></div>
+      <ol class="projects-list">
+        <li class="project-row reveal">
+          <span class="project-row__num">01</span>
+          <div class="project-row__info">
             <h3>PCMASTER</h3>
-            <p>
-              A catalogue of ready-made builds, a price calculator across five component
-              groups, a 3D case showcase and copyable build summaries.
-            </p>
-            <ul class="work-tags">
-              <li>Calculator</li>
-              <li>3D showcase</li>
-              <li>Copy config</li>
-              <li>RU / EN</li>
-            </ul>
-            <span class="work-link">Open demo
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
+            <p class="project-row__type">Custom PC store</p>
           </div>
-        </a>
+          <div class="project-row__meta">
+            <span class="project-row__stack">HTML, CSS, JS, Three.js</span>
+            <a class="project-row__link" href="/pcs/" target="_blank" rel="noopener">Demo ↗</a>
+          </div>
+        </li>
 
-        <a class="work-card reveal" href="/fitness/" target="_blank" rel="noopener">
-          <div class="work-media">
-            <img src="/img/previews/fitness.jpg" width="1280" height="896" loading="lazy" decoding="async"
-                 alt="IRONFORGE home screen: a dark fitness landing page with a large headline and lime accent">
-          </div>
-          <div class="work-body">
-            <div class="work-kicker"><span>Fitness club</span><span class="dot" aria-hidden="true"></span></div>
+        <li class="project-row reveal">
+          <span class="project-row__num">02</span>
+          <div class="project-row__info">
             <h3>IRONFORGE</h3>
-            <p>
-              Training programmes, trainer profiles, memberships, schedule, gallery
-              and a booking block. Dark theme and a rotating 3D dumbbell.
-            </p>
-            <ul class="work-tags">
-              <li>Schedule</li>
-              <li>Memberships</li>
-              <li>Booking</li>
-              <li>3D</li>
-            </ul>
-            <span class="work-link">Open demo
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
+            <p class="project-row__type">Fitness club</p>
           </div>
-        </a>
+          <div class="project-row__meta">
+            <span class="project-row__stack">HTML, CSS, JS, Three.js</span>
+            <a class="project-row__link" href="/fitness/" target="_blank" rel="noopener">Demo ↗</a>
+          </div>
+        </li>
 
-        <a class="work-card reveal" href="/zerna/" target="_blank" rel="noopener">
-          <div class="work-media">
-            <img src="/img/previews/zerna.jpg" width="1280" height="896" loading="lazy" decoding="async"
-                 alt="Zerna home screen: a warm beige landing page for a coffee shop and pizzeria">
-          </div>
-          <div class="work-body">
-            <div class="work-kicker"><span>Coffee shop &amp; pizzeria</span><span class="dot" aria-hidden="true"></span></div>
+        <li class="project-row reveal">
+          <span class="project-row__num">03</span>
+          <div class="project-row__info">
             <h3>Zerna</h3>
-            <p>
-              Menu, three locations, delivery, an order form and Schema.org markup
-              for a local business. Warm palette and handwritten accents.
-            </p>
-            <ul class="work-tags">
-              <li>Menu</li>
-              <li>Delivery</li>
-              <li>Schema.org</li>
-              <li>Form</li>
-            </ul>
-            <span class="work-link">Open demo
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M3 10L10 3M10 3H4.5M10 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
+            <p class="project-row__type">Coffee shop &amp; pizzeria</p>
           </div>
-        </a>
-      </div>
+          <div class="project-row__meta">
+            <span class="project-row__stack">HTML, CSS, JS, Schema.org</span>
+            <a class="project-row__link" href="/zerna/" target="_blank" rel="noopener">Demo ↗</a>
+          </div>
+        </li>
 
-      <p class="works-note">
-        All three projects are learning demos I built myself to test the approach across
-        different businesses. Their forms are demonstrative and do not send data to a server.
-      </p>
+        <li class="project-row reveal">
+          <span class="project-row__num">04</span>
+          <div class="project-row__info">
+            <h3>Pay4ook.github.io</h3>
+            <p class="project-row__type">Portfolio site (this site)</p>
+          </div>
+          <div class="project-row__meta">
+            <span class="project-row__stack">HTML, CSS, JS, Three.js, i18n</span>
+            <a class="project-row__link" href="https://github.com/Pay4ook/pay4ook.github.io" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 
+  <!-- ===== NOTEBOOK ===== -->
+  <section class="notebook-section" id="notebook" aria-labelledby="notebook-title">
+    <div class="notebook-section__wrap">
+      <div class="notebook-section__head reveal">
+        <p class="eyebrow">Approach</p>
+        <h2 id="notebook-title" class="notebook-section__title">How I work with a client</h2>
+      </div>
+
+      <div class="notebook">
+        <!-- Notebook paper base -->
+        <div class="notebook__pages">
+          <!-- Pages with ruling -->
+          <div class="notebook__sheet"></div>
+          <div class="notebook__sheet"></div>
+          <div class="notebook__sheet"></div>
+        </div>
+
+        <!-- Items that reveal on scroll -->
+        <ol class="notebook__items">
+          <li class="notebook__item" data-notebook-step="0">
+            <span class="notebook__item-text">I follow the client's preferences</span>
+            <span class="notebook__item-line"></span>
+          </li>
+          <li class="notebook__item" data-notebook-step="1">
+            <span class="notebook__item-text">Revisions and feedback throughout</span>
+            <span class="notebook__item-line"></span>
+          </li>
+          <li class="notebook__item" data-notebook-step="2">
+            <span class="notebook__item-text">I hand over the site and pass on access</span>
+            <span class="notebook__item-line"></span>
+          </li>
+        </ol>
+
+        <!-- Pen -->
+        <div class="notebook__pen" aria-hidden="true">
+          <svg class="notebook__pen-svg" viewBox="0 0 120 36" width="60" height="18" fill="none">
+            <path d="M2 16 L56 16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M56 12 L64 16 L56 20 Z" fill="currentColor"/>
+            <rect x="0" y="10" width="56" height="12" rx="3" fill="currentColor" opacity="0.15"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="notebook__hint reveal">Everything is transparent — at every stage</p>
+    </div>
+  </section>
+
+  <!-- ===== PROCESS ===== -->
   <section class="section" id="process" aria-labelledby="process-title">
     <div class="wrap">
       <div class="section-head">
@@ -363,6 +502,7 @@
     </div>
   </section>
 
+  <!-- ===== PRICING ===== -->
   <section class="section" id="pricing" aria-labelledby="pricing-title">
     <div class="wrap">
       <div class="section-head">
@@ -380,30 +520,32 @@
         <article class="price-card reveal">
           <div class="price-top">
             <h3>Landing page</h3>
-            <p class="price-value">from 7,000 ₽</p>
+            <p class="price-value">from 3,000 ₽</p>
           </div>
-          <p>One page for one task.</p>
+          <p class="price-desc">One page for one action. For barbershops, cafes, coffee shops, salons, auto services, small studios.</p>
           <ul class="price-list">
-            <li>Structure and page copy</li>
-            <li>Responsive phone and tablet layout</li>
-            <li>Enquiry or booking form</li>
+            <li>Two languages (RU / EN)</li>
+            <li>Phone version</li>
+            <li>Lightweight animations</li>
+            <li>Enquiry form</li>
             <li>Publishing</li>
-            <li>Two rounds of revisions</li>
+            <li>Revisions after handover in the agreed scope</li>
           </ul>
         </article>
 
         <article class="price-card price-card--featured reveal">
           <div class="price-top">
             <h3>Multi-page site</h3>
-            <p class="price-value">from 18,000 ₽</p>
+            <p class="price-value">from 10,000 ₽</p>
           </div>
-          <p>When you need more than one page.</p>
+          <p class="price-desc">For companies that need to showcase products in detail — catalogue, specs, comparison, FAQ.</p>
           <ul class="price-list">
-            <li>Section structure and navigation</li>
-            <li>Catalogue or services section</li>
+            <li>Everything from landing page</li>
+            <li>Unlimited pages and sections</li>
+            <li>3D animations and interactive scenes</li>
+            <li>Catalogue with filters and product cards</li>
+            <li>Complex browsing flows</li>
             <li>Search engine markup</li>
-            <li>Publishing</li>
-            <li>Two rounds of revisions</li>
           </ul>
         </article>
       </div>
@@ -416,6 +558,7 @@
     </div>
   </section>
 
+  <!-- ===== CONTACT ===== -->
   <section class="contact-section" id="contact" aria-labelledby="contact-title">
     <div class="wrap">
       <div class="contact">

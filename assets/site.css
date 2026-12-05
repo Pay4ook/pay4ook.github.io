@@ -1053,3 +1053,434 @@ h3 {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ========================================
+   DARK SECTION: WHAT'S INCLUDED
+   ======================================== */
+
+.dark-section {
+  background: #16181d;
+  color: #e8e8ec;
+  padding: clamp(64px, 10vw, 120px) 0;
+}
+
+.dark-section__inner {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 0 20px;
+}
+
+.dark-section__head {
+  text-align: center;
+  margin-bottom: clamp(36px, 5vw, 56px);
+}
+
+.dark-section__title {
+  color: #ffffff;
+  margin-top: 14px;
+}
+
+.dark-section__subtitle {
+  margin-top: 14px;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: rgba(232, 232, 236, 0.55);
+  max-width: 58ch;
+  margin-inline: auto;
+}
+
+.includes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: clamp(36px, 5vw, 56px);
+}
+
+.include-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  padding: 20px 18px 18px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.include-card:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.include-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #f7f8fd;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.include-card h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+
+.include-card p {
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: rgba(232, 232, 236, 0.5);
+}
+
+.dark-section__cta {
+  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 24px 48px;
+}
+
+.dark-section__price {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.price-big {
+  font-size: clamp(32px, 4.5vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.price-label {
+  font-size: 13px;
+  color: rgba(232, 232, 236, 0.45);
+  line-height: 1.45;
+}
+
+/* ========================================
+   FORMAT BLOCK
+   ======================================== */
+
+.section--compact {
+  padding: clamp(48px, 7vw, 84px) 0;
+}
+
+.format-block {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.format-block__head {
+  margin-bottom: 36px;
+}
+
+.format-block__content {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.format-item {
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.format-item h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.format-item p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 42ch;
+}
+
+/* ========================================
+   PROJECTS LIST (numbered rows)
+   ======================================== */
+
+.projects-list {
+  list-style: none;
+  counter-reset: project-counter;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  counter-increment: project-counter;
+  transition: background 0.15s ease;
+}
+.project-row:last-child {
+  border-bottom: none;
+}
+.project-row:hover {
+  background: var(--surface);
+  margin: 0 -20px;
+  padding-left: 20px;
+  padding-right: 20px;
+  border-radius: 12px;
+}
+
+.project-row__num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.project-row__info h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.project-row__type {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.project-row__meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 12.5px;
+}
+
+.project-row__stack {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.project-row__link {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--accent);
+  transition: transform 0.15s ease;
+}
+.project-row:hover .project-row__link {
+  transform: translate(3px, -1px);
+}
+
+/* ========================================
+   NOTEBOOK SECTION
+   ======================================== */
+
+.notebook-section {
+  padding: clamp(56px, 8vw, 96px) 0;
+  overflow: hidden;
+}
+
+.notebook-section__head {
+  text-align: center;
+  margin-bottom: clamp(32px, 5vw, 48px);
+}
+
+.notebook-section__title {
+  margin-bottom: 0;
+}
+
+.notebook {
+  position: relative;
+  max-width: 560px;
+  margin-inline: auto;
+  min-height: 320px;
+  padding: 40px 32px;
+  background:
+    linear-gradient(to bottom, #fefdf8 0%, #fdf9ee 100%);
+  border: 1px solid #e5ddd0;
+  border-radius: 12px;
+  box-shadow:
+    0 2px 0 #d6cfc2,
+    0 4px 0 #d6cfc2,
+    0 6px 0 #d6cfc2,
+    0 8px 24px -8px rgba(28, 30, 33, 0.15);
+}
+
+/* Линовка блокнота */
+.notebook__sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      #d6cfc2 31px,
+      #d6cfc2 32px
+    );
+  background-position-y: 12px;
+  mask-image: linear-gradient(to bottom, #000 15%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 15%, #000 100%);
+}
+
+.notebook__sheet + .notebook__sheet::before {
+  content: "";
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid rgba(220, 130, 130, 0.25);
+  pointer-events: none;
+}
+
+/* Пункты блокнота */
+.notebook__items {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.notebook__item {
+  position: relative;
+  margin-bottom: 36px;
+  display: flex;
+  flex-direction: column;
+}
+.notebook__item:last-child {
+  margin-bottom: 0;
+}
+
+.notebook__item-text {
+  font-family: "Caveat", cursive;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 32px;
+  color: transparent;
+  transition: color 0.4s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.notebook__item.is-written .notebook__item-text {
+  color: #1c1e21;
+}
+
+.notebook__item-line {
+  height: 32px;
+  position: relative;
+  overflow: visible;
+}
+
+.notebook__item-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s ease;
+}
+
+.notebook__item.is-written .notebook__item-line::after {
+  transform: scaleX(1);
+}
+
+/* Ручка */
+.notebook__pen {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 28px;
+  width: 60px;
+  height: 20px;
+  pointer-events: none;
+  transition: top 0.6s ease;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+
+.notebook__pen-svg {
+  color: #1c1e21;
+  transform: rotate(-15deg);
+}
+
+.notebook__pen.is-down {
+  opacity: 0;
+}
+
+.notebook__hint {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+/* Tablet: 4→2 includes */
+@media (max-width: 980px) {
+  .includes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .format-block__content {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .includes-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .dark-section__cta {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .dark-section__price {
+    justify-content: center;
+  }
+  .project-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px 14px;
+  }
+  .project-row__meta {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
+  .notebook {
+    padding: 28px 18px;
+    min-height: 260px;
+  }
+  .notebook__item-text {
+    font-size: 19px;
+  }
+}
+
+/* Reduced motion — notebook */
+@media (prefers-reduced-motion: reduce) {
+  .notebook__item .notebook__item-text {
+    color: #1c1e21;
+  }
+  .notebook__item .notebook__item-line::after {
+    transform: scaleX(1);
+  }
+  .notebook__pen {
+    display: none;
+  }
+}
+
