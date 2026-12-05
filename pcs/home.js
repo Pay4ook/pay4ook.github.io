@@ -152,10 +152,29 @@
   const listEl = $('#summaryList');
   const countEl = $('#summaryCount');
   const inputs = $$('.configurator input[type="radio"]');
+  const copyBtn = $('#copyConfig');
+  const statusEl = $('#copyStatus');
+  const fallbackEl = $('#copyFallback');
+  const copyTextEl = $('#copyText');
+  const copyLabel = copyBtn ? copyBtn.textContent : '';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const fmt = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' ₽';
+  let currentItems = [{ label: 'База: корпус, плата, БП, сборка', price: basePrice }];
+  let currentTotal = basePrice;
+  let lastTotal = null;
+  let statusTimer = 0;
+  let copyBtnTimer = 0;
 
-  function updateConfig() {
+  const plural = (n) => {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'позиция';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'позиции';
+    return 'позиций';
+  };
+
+  function updateConfig(animate) {
     let total = basePrice;
     const items = [{ label: 'База: корпус, плата, БП, сборка', price: basePrice }];
     groups.forEach((name) => {
@@ -166,18 +185,132 @@
       total += price;
       items.push({ label, price });
     });
+    currentItems = items;
+    currentTotal = total;
+
     if (totalEl) totalEl.textContent = fmt(total);
-    if (countEl) countEl.textContent = `${items.length} позиций`;
+    if (countEl) countEl.textContent = `${items.length} ${plural(items.length)}`;
     if (listEl) {
       listEl.innerHTML = items.map((item) => (
         `<li><span>${item.label}</span><strong>${fmt(item.price)}</strong></li>`
       )).join('');
     }
+
+    if (animate && lastTotal !== null && lastTotal !== total && totalEl && !reduceMotion) {
+      totalEl.classList.remove('is-updated');
+      void totalEl.offsetWidth;
+      totalEl.classList.add('is-updated');
+      totalEl.addEventListener('animationend', () => totalEl.classList.remove('is-updated'), { once: true });
+    }
+    lastTotal = total;
+
+    if (statusEl) statusEl.textContent = '';
+    if (fallbackEl && !fallbackEl.hidden && copyTextEl) copyTextEl.value = buildConfigText();
+    if (copyBtn && copyBtn.textContent !== copyLabel) {
+      window.clearTimeout(copyBtnTimer);
+      copyBtn.textContent = copyLabel;
+    }
+  }
+
+  function buildConfigText() {
+    const lines = [
+      'PCMASTER — конфигурация',
+      '',
+      ...currentItems.map((item) => `${item.label} — ${fmt(item.price)}`),
+      '',
+      `Итого: ${fmt(currentTotal)}`,
+      '',
+      'Цена ориентировочная. Финальную смету подтвердим после проверки наличия комплектующих.',
+      'Telegram: https://t.me/Pay4o0k333',
+    ];
+    return lines.join('\n');
+  }
+
+  function showStatus(text) {
+    if (!statusEl) return;
+    window.clearTimeout(statusTimer);
+    statusEl.textContent = text;
+    statusTimer = window.setTimeout(() => {
+      statusEl.textContent = '';
+    }, 6000);
+  }
+
+  function showFallback(text) {
+    if (!fallbackEl || !copyTextEl) {
+      showStatus('Автокопирование недоступно. Выделите текст в сводке и скопируйте вручную.');
+      return;
+    }
+    fallbackEl.hidden = false;
+    copyTextEl.value = text;
+    copyTextEl.focus();
+    copyTextEl.select();
+    showStatus('Автокопирование недоступно. Текст выделен — скопируйте вручную.');
+  }
+
+  async function copyConfig() {
+    const text = buildConfigText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showStatus('Конфигурация скопирована.');
+        if (fallbackEl) fallbackEl.hidden = true;
+        if (copyBtn) {
+          copyBtn.textContent = 'Скопировано';
+          window.clearTimeout(copyBtnTimer);
+          copyBtnTimer = window.setTimeout(() => { copyBtn.textContent = copyLabel; }, 2200);
+        }
+        return;
+      } catch (_) { /* fall back to manual copy */ }
+    }
+    showFallback(text);
   }
 
   if (inputs.length) {
-    inputs.forEach((input) => input.addEventListener('change', updateConfig));
-    updateConfig();
+    inputs.forEach((input) => input.addEventListener('change', () => updateConfig(true)));
+    updateConfig(false);
+  }
+
+  if (copyBtn) copyBtn.addEventListener('click', copyConfig);
+
+  // Active section in the navigation
+  const navLinks = $$('.main-nav a[href^="#"], .mobile-nav a[href^="#"]');
+  const sectionIds = Array.from(new Set(navLinks.map((a) => a.getAttribute('href')).filter((href) => href && href.length > 1)));
+  const sections = sectionIds.map((href) => $(href)).filter(Boolean);
+  let spyTick = false;
+
+  function setActiveSection(id) {
+    navLinks.forEach((link) => {
+      const active = link.getAttribute('href') === `#${id}`;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function updateActiveSection() {
+    spyTick = false;
+    if (!sections.length) return;
+    const marker = window.scrollY + 140;
+    let activeId = sections[0].id;
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top + window.scrollY <= marker) activeId = section.id;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      activeId = sections[sections.length - 1].id;
+    }
+    setActiveSection(activeId);
+  }
+
+  function onScroll() {
+    if (spyTick) return;
+    spyTick = true;
+    requestAnimationFrame(updateActiveSection);
+  }
+
+  if (sections.length) {
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    updateActiveSection();
   }
 
   // Smooth anchor offset for sticky header
@@ -189,7 +322,7 @@
       if (!target) return;
       e.preventDefault();
       const top = target.getBoundingClientRect().top + window.scrollY - 88;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
       history.pushState(null, '', id);
     });
   });
