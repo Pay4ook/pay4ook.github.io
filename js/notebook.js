@@ -20,6 +20,8 @@ raw.forEach(function(li){
     if(txt[i]===" "){el.appendChild(document.createTextNode(" "));continue;}
     var sp=document.createElement("span");
     sp.textContent=txt[i];
+    sp.style.color="#2e363f";
+    sp.style.opacity="0";
     sp.setAttribute("aria-hidden","true");
     el.appendChild(sp);
     chars.push(sp);
