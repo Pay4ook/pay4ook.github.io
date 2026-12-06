@@ -104,19 +104,17 @@ button { cursor: pointer; }
   gap: 4px;
   margin-bottom: 20px;
   padding: 9px 13px;
-  border-left: 2px solid var(--accent);
-  border-radius: 0 9px 9px 0;
+  border-radius: 9px;
   background: var(--accent-soft);
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--accent-deep);
 }
 .lang-hint a {
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  font-weight: 700;
+  color: var(--ink);
 }
-.lang-hint a:hover { color: var(--ink); }
+.lang-hint a:hover { color: var(--accent-deep); }
 
 h1, h2, h3 { text-wrap: balance; }
 
@@ -1166,49 +1164,12 @@ h3 {
 }
 
 /* ========================================
-   FORMAT BLOCK
+   PROJECTS LIST (numbered rows)
    ======================================== */
 
 .section--compact {
   padding: clamp(48px, 7vw, 84px) 0;
 }
-
-.format-block {
-  max-width: 900px;
-  margin-inline: auto;
-}
-
-.format-block__head {
-  margin-bottom: 36px;
-}
-
-.format-block__content {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
-}
-
-.format-item {
-  padding: 22px 24px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-.format-item h3 {
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-.format-item p {
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 42ch;
-}
-
-/* ========================================
-   PROJECTS LIST (numbered rows)
-   ======================================== */
 
 .projects-list {
   list-style: none;
@@ -1388,7 +1349,7 @@ h3 {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: var(--accent);
+  background: #b3a893;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.5s ease;
@@ -1436,9 +1397,6 @@ h3 {
   .includes-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .format-block__content {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Mobile */
@@ -1468,6 +1426,9 @@ h3 {
   }
   .notebook__item-text {
     font-size: 19px;
+  }
+  .notebook__pen {
+    display: none;
   }
 }
 

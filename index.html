@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pay4ook — сайты для бизнеса, собранные вручную</title>
+<title>Pay4ook · сайты для бизнеса, собранные вручную</title>
 <meta name="description" content="Веб-разработчик Pay4ook. Лендинги от 3 000 ₽, многостраничные сайты от 10 000 ₽: структура, тексты, адаптивная вёрстка, формы и публикация. Учебные демо-проекты.">
 <link rel="canonical" href="https://pay4ook.github.io/">
 <link rel="alternate" hreflang="ru" href="https://pay4ook.github.io/">
@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://pay4ook.github.io/">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="Pay4ook — сайты для бизнеса, собранные вручную">
+<meta property="og:title" content="Pay4ook · сайты для бизнеса, собранные вручную">
 <meta property="og:description" content="Лендинги и небольшие многостраничные сайты: структура, тексты, адаптив, формы, публикация. Учебные демо-проекты.">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#f4f2ec">
@@ -43,7 +43,7 @@
       "@type": "WebSite",
       "@id": "https://pay4ook.github.io/#site",
       "url": "https://pay4ook.github.io/",
-      "name": "Pay4ook — портфолио",
+      "name": "Pay4ook · портфолио",
       "inLanguage": "ru"
     },
     {
@@ -65,18 +65,16 @@
 </script>
 
 <link rel="stylesheet" href="/assets/site.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-  if (!window.THREE) {
-    var s = document.createElement("script");
-    s.src = "/vendor/three.min.js";
-    document.head.appendChild(s);
-  }
-</script>
+<script src="/vendor/three.min.js"></script>
 <script src="/js/hero-scene.js" defer></script>
 <script src="/js/site.js" defer></script>
 <script src="/js/notebook.js" defer></script>
-<noscript><style>.scene-controls{display:none}</style></noscript>
+<noscript><style>
+  .scene-controls{display:none}
+  .notebook__item-text{color:#1c1e21}
+  .notebook__item-line::after{transform:scaleX(1)}
+  .notebook__pen{display:none}
+</style></noscript>
 </head>
 <body>
 
@@ -94,7 +92,7 @@
         <li><a class="nav-link" href="#services">Услуги</a></li>
         <li><a class="nav-link" href="#what-includes">Что входит</a></li>
         <li><a class="nav-link" href="#works">Проекты</a></li>
-        <li><a class="nav-link" href="#notebook">Подход</a></li>
+        <li><a class="nav-link" href="#notebook">Как работаю</a></li>
         <li><a class="nav-link" href="#pricing">Цены</a></li>
       </ul>
     </nav>
@@ -113,7 +111,7 @@
             <li><a href="#services">Услуги</a></li>
             <li><a href="#what-includes">Что входит</a></li>
             <li><a href="#works">Проекты</a></li>
-            <li><a href="#notebook">Подход</a></li>
+            <li><a href="#notebook">Как работаю</a></li>
             <li><a href="#pricing">Цены</a></li>
           </ul>
           <a class="btn" href="#contact">Обсудить задачу</a>
@@ -130,12 +128,12 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="lang-hint" id="langHint" data-other-lang="en" hidden lang="en">Looks like your browser is in English. <a href="/en/" hreflang="en" data-lang="en">Open the English version →</a></p>
-        <p class="eyebrow">Веб-разработка · один разработчик</p>
-        <h1 id="hero-title">Собираю сайты вручную — <span class="accent">от структуры до запуска</span></h1>
+        <p class="eyebrow">Веб-разработка · небольшие сайты</p>
+        <h1 id="hero-title">Собираю сайты вручную: <span class="accent">от структуры до запуска</span></h1>
         <p class="lead">
           Лендинги и небольшие многостраничные сайты для локального бизнеса.
           Продумываю структуру, пишу текст, верстаю под телефон и десктоп,
-          подключаю заявки и публикую. Без конструкторов и готовых шаблонов.
+          подключаю заявки и публикую. Код пишу сам: HTML, CSS, JavaScript.
         </p>
         <div class="hero-actions">
           <a class="btn" href="#contact">Обсудить задачу</a>
@@ -150,11 +148,11 @@
 
       <div class="hero-visual">
         <div class="scene-card" id="sceneCard"
-             data-status-spread="Слои разложены — можно собирать"
+             data-status-spread="Слои разложены. Можно собирать"
              data-status-building="Собираю слои…"
-             data-status-done="Готово — интерфейс собран"
+             data-status-done="Готово. Интерфейс собран"
              data-status-reset="Разбираю обратно на слои…"
-             data-status-fallback="3D недоступна — показана статичная схема">
+             data-status-fallback="3D недоступна. Показана статичная схема">
           <div class="scene-head">
             <b>Как собирается сайт</b>
             <span>Слой за слоем</span>
@@ -177,7 +175,7 @@
           </div>
 
           <p class="visually-hidden" id="sceneDesc">
-            Интерактивная схема: четыре слоя — идея, структура, интерфейс и запуск —
+            Интерактивная схема: четыре слоя (идея, структура, интерфейс и запуск)
             складываются в макет сайта. Сцену можно повернуть перетаскиванием или
             стрелками. Кнопка «Собрать» складывает слои, «Сбросить» разбирает обратно.
             Клавиша Enter переключает состояние.
@@ -193,7 +191,7 @@
           <div class="scene-controls">
             <button class="btn" type="button" data-scene-build>Собрать</button>
             <button class="btn btn--ghost" type="button" data-scene-reset>Сбросить</button>
-            <span class="scene-status" id="sceneStatus" role="status" aria-live="polite">Слои разложены — можно собирать</span>
+            <span class="scene-status" id="sceneStatus" role="status" aria-live="polite">Слои разложены. Можно собирать</span>
           </div>
           <p class="scene-hint">Потяните сцену, чтобы повернуть. Стрелки тоже работают.</p>
         </div>
@@ -207,11 +205,11 @@
       <div class="section-head">
         <div class="section-head__text">
           <p class="eyebrow">Что я делаю</p>
-          <h2 id="services-title">Не «страничка», а рабочий инструмент</h2>
+          <h2 id="services-title">Что можно заказать</h2>
         </div>
         <p class="section-head__aside">
-          Два формата под разные задачи. Если не уверены, что нужно, — начнём с брифа
-          и определим объём.
+          Лендинг, многостраничный сайт или доработка. Если не уверены, что нужно,
+          начнём с брифа и определим объём.
         </p>
       </div>
 
@@ -231,7 +229,7 @@
           <span class="num">02</span>
           <h3>Многостраничный сайт</h3>
           <p>
-            Для компаний, которым нужно показать товар подробно — каталог,
+            Для компаний, которым нужно показать товар подробно: каталог,
             характеристики, сравнение, FAQ. Каталог с фильтрами, карточки товара,
             сложные сценарии просмотра.
           </p>
@@ -258,67 +256,59 @@
         <div class="dark-section__head reveal">
           <p class="eyebrow eyebrow--light">Конкретика</p>
           <h2 id="includes-title" class="dark-section__title">Что входит в работу</h2>
+          <p class="dark-section__subtitle">
+            До старта согласуем страницы, цену и срок. Дальше я делаю всё по списку.
+          </p>
         </div>
 
         <div class="includes-grid">
           <article class="include-card reveal">
             <span class="include-num">1</span>
-            <h3>Структура и прототип</h3>
-            <p>Прорабатываю схему страниц до дизайна. Вы видите, где какой блок будет, ещё до вёрстки.</p>
+            <h3>Схема страниц</h3>
+            <p>Блоки, порядок, что видно на телефоне. Присылаю до вёрстки.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">2</span>
             <h3>Тексты</h3>
-            <p>Пишу заголовки и описания под ваш бизнес. Не «воду», а конкретные формулировки, которые объясняют ценность.</p>
+            <p>Заголовки и описания под ваш бизнес: что продаёте, сколько стоит, что делать дальше.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">3</span>
-            <h3>Адаптивная вёрстка</h3>
-            <p>HTML + CSS + JS. Без конструкторов и CMS. Телефон, планшет, десктоп — всё работает.</p>
+            <h3>Вёрстка</h3>
+            <p>HTML, CSS и JavaScript. Проверяю 360, 768 и 1440 px, клавиатуру и контраст.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">4</span>
             <h3>Два языка</h3>
-            <p>RU и EN — переключение одной кнопкой. Перевода нет — переведу сам.</p>
+            <p>Русская и английская версии на отдельных страницах. Если английского текста нет, переведу.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">5</span>
             <h3>Форма заявки</h3>
-            <p>Клиент оставляет данные — вы получаете уведомление. Работает на всех устройствах.</p>
+            <p>Имя, телефон и задача. Отправка на почту или в Telegram.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">6</span>
             <h3>Публикация</h3>
-            <p>Размещаю на хостинге, настраиваю домен, подключаю HTTPS. Сайт доступен в интернете.</p>
+            <p>Хостинг, домен, HTTPS. После запуска присылаю доступы.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">7</span>
             <h3>Анимации</h3>
-            <p>Небольшие анимации для лендинга. 3D-сцены и интерактив для многостраничных сайтов.</p>
+            <p>Появление блоков, 3D-сцены, интерактив. Отключаются, если в системе выключены анимации.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">8</span>
-            <h3>Правки после сдачи</h3>
-            <p>Два круга правок в согласованном объёме. Всё, что в рамках ТЗ — без доплат.</p>
+            <h3>Правки</h3>
+            <p>Два круга после сдачи. В согласованном объёме, без доплат.</p>
           </article>
-        </div>
-
-        <div class="dark-section__cta reveal">
-          <p class="dark-section__price">
-            <span class="price-big">3 000 ₽</span>
-            <span class="price-label">— от 3 000 ₽ за лендинг</span>
-          </p>
-          <p class="dark-section__price">
-            <span class="price-big">10 000 ₽</span>
-            <span class="price-label">— от 10 000 ₽ за многостраничный сайт</span>
-          </p>
         </div>
       </div>
     </div>
@@ -333,7 +323,7 @@
           <h2 id="works-title">Демонстрационные работы</h2>
         </div>
         <p class="section-head__aside">
-          Все проекты — учебные демо, собранные с нуля для проверки подхода.
+          Все проекты учебные: я собрал их с нуля, чтобы показать разные типы сайтов.
           Формы в них не отправляют данные на сервер.
         </p>
       </div>
@@ -382,8 +372,8 @@
   <section class="notebook-section" id="notebook" aria-labelledby="notebook-title">
     <div class="notebook-section__wrap">
       <div class="notebook-section__head reveal">
-        <p class="eyebrow">Подход</p>
-        <h2 id="notebook-title" class="notebook-section__title">Этапы</h2>
+        <p class="eyebrow">Как работаю</p>
+        <h2 id="notebook-title" class="notebook-section__title">Что происходит после заявки</h2>
       </div>
 
       <div class="notebook">
@@ -398,15 +388,15 @@
         <!-- Текст, который проявляется -->
         <ol class="notebook__items">
           <li class="notebook__item" data-notebook-step="0">
-            <span class="notebook__item-text">Соблюдаю пожелания клиента</span>
+            <span class="notebook__item-text">Слушаю задачу: что продаёте и что должен сделать сайт</span>
             <span class="notebook__item-line"></span>
           </li>
           <li class="notebook__item" data-notebook-step="1">
-            <span class="notebook__item-text">Правки и обратная связь на всём протяжении</span>
+            <span class="notebook__item-text">Присылаю схему страниц и показываю черновик</span>
             <span class="notebook__item-line"></span>
           </li>
           <li class="notebook__item" data-notebook-step="2">
-            <span class="notebook__item-text">Сдаю сайт и передаю доступы</span>
+            <span class="notebook__item-text">Публикую и передаю файлы, домен и доступы</span>
             <span class="notebook__item-line"></span>
           </li>
         </ol>
@@ -421,46 +411,7 @@
         </div>
       </div>
 
-      <p class="notebook__hint reveal">Всё прозрачно — на каждом этапе</p>
-    </div>
-  </section>
-
-  <!-- ===== PROCESS ===== -->
-  <section class="section" id="process" aria-labelledby="process-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="section-head__text">
-          <p class="eyebrow">Процесс</p>
-          <h2 id="process-title">Понятные этапы без сюрпризов</h2>
-        </div>
-        <p class="section-head__aside">
-          Вы всегда знаете, что происходит сейчас и что будет дальше.
-          Объём, срок и стоимость фиксируем до начала сборки.
-        </p>
-      </div>
-
-      <div class="process">
-        <article class="process-step reveal">
-          <span class="num">01</span>
-          <h3>Бриф</h3>
-          <p>Вы рассказываете о бизнесе и задаче. Я задаю вопросы и записываю, что должно получиться.</p>
-        </article>
-        <article class="process-step reveal">
-          <span class="num">02</span>
-          <h3>Структура и стиль</h3>
-          <p>Показываю схему страниц и направление оформления. Фиксируем объём, срок и стоимость.</p>
-        </article>
-        <article class="process-step reveal">
-          <span class="num">03</span>
-          <h3>Сборка</h3>
-          <p>Тексты, вёрстка, адаптив, формы. Показываю промежуточный результат на телефоне и десктопе.</p>
-        </article>
-        <article class="process-step reveal">
-          <span class="num">04</span>
-          <h3>Проверка и запуск</h3>
-          <p>Проверяю ссылки, клавиатуру и мобильные ширины. Публикую сайт и передаю доступы.</p>
-        </article>
-      </div>
+      <p class="notebook__hint reveal">Перед каждым шагом жду вашего согласия</p>
     </div>
   </section>
 
@@ -470,11 +421,11 @@
       <div class="section-head">
         <div class="section-head__text">
           <p class="eyebrow">Стоимость</p>
-          <h2 id="pricing-title">Цена известна до старта</h2>
+          <h2 id="pricing-title">Сколько стоит</h2>
         </div>
         <p class="section-head__aside">
-          Называю сумму после брифа и фиксирую её в договорённости.
-          Оплата и порядок работы обсуждаются до начала — на сайте ничего не оплачивается.
+          Сумму называю после брифа и фиксирую до начала работы.
+          На сайте ничего не оплачивается.
         </p>
       </div>
 
@@ -500,10 +451,10 @@
             <h3>Многостраничный сайт</h3>
             <p class="price-value">от 10 000 ₽</p>
           </div>
-          <p class="price-desc">Для компаний, которым нужно показать товар подробно — каталог, характеристики, сравнение, FAQ.</p>
+          <p class="price-desc">Для компаний, которым нужно показать товар подробно: каталог, характеристики, сравнение, FAQ.</p>
           <ul class="price-list">
             <li>Всё из лендинга</li>
-            <li>Неограниченное число страниц и разделов</li>
+            <li>Столько страниц и разделов, сколько нужно</li>
             <li>3D-анимации и интерактивные сцены</li>
             <li>Каталог с фильтрами и карточками товара</li>
             <li>Сложные сценарии просмотра</li>
@@ -540,14 +491,14 @@
               </a>
             </div>
             <p class="contact-note">
-              Без предоплаты: сначала обсуждаем задачу и фиксируем объём.
-              Сайт — не форма с отправкой, а прямой разговор в Telegram.
+              Сначала обсуждаем задачу и фиксируем объём. Заявки принимаю в Telegram,
+              формы на этом сайте нет.
             </p>
           </div>
 
           <div class="brief">
             <h3>Короткий бриф</h3>
-            <p>Скопируйте заготовку и отправьте её в Telegram — так будет быстрее.</p>
+            <p>Скопируйте заготовку и отправьте её в Telegram. Так будет быстрее.</p>
             <button class="btn btn--outline-light" type="button" id="copyBrief"
                     data-copied="Бриф скопирован. Вставьте его в Telegram."
                     data-failed="Не удалось скопировать автоматически. Выделите текст ниже и скопируйте вручную.">
@@ -586,8 +537,7 @@
       </div>
     </div>
     <p class="footer-note">
-      Все проекты в портфолио — учебные демо, собранные с нуля. Сайт сделан вручную,
-      без конструкторов и CMS.
+      Проекты в портфолио учебные, собраны с нуля. Этот сайт свёрстан на HTML, CSS и JavaScript.
     </p>
   </div>
 </footer>

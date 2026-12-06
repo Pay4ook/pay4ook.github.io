@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pay4ook — hand-built websites for small businesses</title>
+<title>Pay4ook · hand-built websites for small businesses</title>
 <meta name="description" content="Web developer Pay4ook. Landing pages from 3,000 ₽, multi-page sites from 10,000 ₽: structure, copy, responsive layout, forms and publishing. Three learning demo projects.">
 <link rel="canonical" href="https://pay4ook.github.io/en/">
 <link rel="alternate" hreflang="ru" href="https://pay4ook.github.io/">
@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://pay4ook.github.io/en/">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ru_RU">
-<meta property="og:title" content="Pay4ook — hand-built websites for small businesses">
+<meta property="og:title" content="Pay4ook · hand-built websites for small businesses">
 <meta property="og:description" content="Landing pages and small multi-page sites: structure, copy, responsive build, forms, publishing. Learning demo projects.">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#f4f2ec">
@@ -43,7 +43,7 @@
       "@type": "WebSite",
       "@id": "https://pay4ook.github.io/#site",
       "url": "https://pay4ook.github.io/",
-      "name": "Pay4ook — portfolio",
+      "name": "Pay4ook · portfolio",
       "inLanguage": "en"
     },
     {
@@ -65,11 +65,16 @@
 </script>
 
 <link rel="stylesheet" href="/assets/site.css">
-<script src="/vendor/three.min.js" defer></script>
+<script src="/vendor/three.min.js"></script>
 <script src="/js/hero-scene.js" defer></script>
 <script src="/js/site.js" defer></script>
 <script src="/js/notebook.js" defer></script>
-<noscript><style>.scene-controls{display:none}</style></noscript>
+<noscript><style>
+  .scene-controls{display:none}
+  .notebook__item-text{color:#1c1e21}
+  .notebook__item-line::after{transform:scaleX(1)}
+  .notebook__pen{display:none}
+</style></noscript>
 </head>
 <body>
 
@@ -87,7 +92,7 @@
         <li><a class="nav-link" href="#services">Services</a></li>
         <li><a class="nav-link" href="#what-includes">What's included</a></li>
         <li><a class="nav-link" href="#works">Projects</a></li>
-        <li><a class="nav-link" href="#notebook">Approach</a></li>
+        <li><a class="nav-link" href="#notebook">How I work</a></li>
         <li><a class="nav-link" href="#pricing">Pricing</a></li>
       </ul>
     </nav>
@@ -106,7 +111,7 @@
             <li><a href="#services">Services</a></li>
             <li><a href="#what-includes">What's included</a></li>
             <li><a href="#works">Projects</a></li>
-            <li><a href="#notebook">Approach</a></li>
+            <li><a href="#notebook">How I work</a></li>
             <li><a href="#pricing">Pricing</a></li>
           </ul>
           <a class="btn" href="#contact">Discuss a project</a>
@@ -123,12 +128,12 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="lang-hint" id="langHint" data-other-lang="ru" hidden lang="ru">Похоже, ваш браузер на русском. <a href="/" hreflang="ru" data-lang="ru">Открыть русскую версию →</a></p>
-        <p class="eyebrow">Web development · one developer</p>
-        <h1 id="hero-title">I build websites by hand — <span class="accent">from structure to launch</span></h1>
+        <p class="eyebrow">Web development · small sites</p>
+        <h1 id="hero-title">I build websites by hand: <span class="accent">from structure to launch</span></h1>
         <p class="lead">
           Landing pages and small multi-page sites for local businesses.
           I plan the structure, write the copy, build responsive layouts,
-          wire up enquiries and publish. No page builders, no templates.
+          wire up enquiries and publish. I write the code myself: HTML, CSS, JavaScript.
         </p>
         <div class="hero-actions">
           <a class="btn" href="#contact">Discuss a project</a>
@@ -143,11 +148,11 @@
 
       <div class="hero-visual">
         <div class="scene-card" id="sceneCard"
-             data-status-spread="Layers separated — ready to assemble"
+             data-status-spread="Layers separated. Ready to assemble"
              data-status-building="Assembling the layers…"
-             data-status-done="Done — the interface is assembled"
+             data-status-done="Done. The interface is assembled"
              data-status-reset="Taking it back apart…"
-             data-status-fallback="3D unavailable — showing a static diagram">
+             data-status-fallback="3D unavailable. Showing a static diagram">
           <div class="scene-head">
             <b>How a site comes together</b>
             <span>Layer by layer</span>
@@ -170,7 +175,7 @@
           </div>
 
           <p class="visually-hidden" id="sceneDesc">
-            An interactive diagram: four layers — idea, structure, interface and launch —
+            An interactive diagram: four layers (idea, structure, interface and launch)
             assemble into a website layout. Drag the scene or use the arrow keys to rotate it.
             Assemble folds the layers together; Reset takes them apart. Enter toggles the state.
           </p>
@@ -185,7 +190,7 @@
           <div class="scene-controls">
             <button class="btn" type="button" data-scene-build>Assemble</button>
             <button class="btn btn--ghost" type="button" data-scene-reset>Reset</button>
-            <span class="scene-status" id="sceneStatus" role="status" aria-live="polite">Layers separated — ready to assemble</span>
+            <span class="scene-status" id="sceneStatus" role="status" aria-live="polite">Layers separated. Ready to assemble</span>
           </div>
           <p class="scene-hint">Drag the scene to rotate it. Arrow keys work too.</p>
         </div>
@@ -199,10 +204,10 @@
       <div class="section-head">
         <div class="section-head__text">
           <p class="eyebrow">What I do</p>
-          <h2 id="services-title">Not just a page — a working tool</h2>
+          <h2 id="services-title">What I can build</h2>
         </div>
         <p class="section-head__aside">
-          Two formats for different tasks. If you are not sure what you need,
+          A landing page, a multi-page site, or a fix. If you are not sure what you need,
           we start with a brief and define the scope.
         </p>
       </div>
@@ -223,7 +228,7 @@
           <span class="num">02</span>
           <h3>Multi-page site</h3>
           <p>
-            For companies that need to showcase products in detail — catalogue,
+            For companies that need to showcase products in detail: catalogue,
             specs, comparison, FAQ. Catalogue with filters, product cards,
             complex browsing flows.
           </p>
@@ -251,100 +256,59 @@
           <p class="eyebrow eyebrow--light">The details</p>
           <h2 id="includes-title" class="dark-section__title">What's included</h2>
           <p class="dark-section__subtitle">
-            No "let's agree later" — everything is fixed before we start.
-            Below is the full list of what I take care of in every project.
+            Before I start, we agree on the pages, the price and the deadline.
+            Here is what I handle after that.
           </p>
         </div>
 
         <div class="includes-grid">
           <article class="include-card reveal">
             <span class="include-num">1</span>
-            <h3>Structure &amp; prototype</h3>
-            <p>I work out the page structure before any design. You see where each block goes, before the build starts.</p>
+            <h3>Page plan</h3>
+            <p>Blocks, order, what shows on a phone. I send it before the build.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">2</span>
             <h3>Copy</h3>
-            <p>I write headlines and descriptions tailored to your business. No fluff — clear formulations that explain the value.</p>
+            <p>Headlines and descriptions for your business: what you sell, the price, the next step.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">3</span>
-            <h3>Responsive layout</h3>
-            <p>HTML + CSS + JS. No builders, no CMS. Phone, tablet, desktop — everything works.</p>
+            <h3>Build</h3>
+            <p>HTML, CSS and JavaScript. I check 360, 768 and 1440 px, keyboard access and contrast.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">4</span>
             <h3>Two languages</h3>
-            <p>RU and EN — toggle with one button. No translation yet? I will do it.</p>
+            <p>Russian and English versions on separate pages. If the English copy is missing, I translate it.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">5</span>
             <h3>Enquiry form</h3>
-            <p>A client leaves their details and you get a notification. Works on all devices.</p>
+            <p>Name, phone and task. Sent to email or Telegram.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">6</span>
             <h3>Publishing</h3>
-            <p>I deploy on hosting, configure the domain, enable HTTPS. The site goes live.</p>
+            <p>Hosting, domain, HTTPS. I send the access details after launch.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">7</span>
             <h3>Animations</h3>
-            <p>Lightweight animations for landing pages. 3D scenes and interactivity for multi-page sites.</p>
+            <p>Block reveals, 3D scenes, interactive bits. They switch off when system animations are disabled.</p>
           </article>
 
           <article class="include-card reveal">
             <span class="include-num">8</span>
-            <h3>Revisions after handover</h3>
-            <p>Two rounds of revisions in the agreed scope. Everything within the brief — no extra charge.</p>
+            <h3>Revisions</h3>
+            <p>Two rounds after handover. Within the agreed scope, no extra charge.</p>
           </article>
-        </div>
-
-        <div class="dark-section__cta reveal">
-          <p class="dark-section__price">
-            <span class="price-big">3,000 ₽</span>
-            <span class="price-label">— landing pages from 3,000 ₽</span>
-          </p>
-          <p class="dark-section__price">
-            <span class="price-big">10,000 ₽</span>
-            <span class="price-label">— multi-page sites from 10,000 ₽</span>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== WORK FORMAT ===== -->
-  <section class="section section--compact" id="format" aria-labelledby="format-title">
-    <div class="wrap">
-      <div class="format-block reveal">
-        <div class="format-block__head">
-          <p class="eyebrow">How I work</p>
-          <h2 id="format-title">One developer — not a shortcoming</h2>
-        </div>
-        <div class="format-block__content">
-          <div class="format-item">
-            <h3>Direct communication</h3>
-            <p>You message me — I reply. No managers, no middlemen, no "I'll forward your request." Discussion and development in one channel.</p>
-          </div>
-          <div class="format-item">
-            <h3>One person, full responsibility</h3>
-            <p>Structure, copy, layout, animations, publishing — all in one pair of hands. No "that's not my area" moments.</p>
-          </div>
-          <div class="format-item">
-            <h3>Clear process</h3>
-            <p>Brief → structure → build → test → launch. I agree each step before moving to the next. No surprises.</p>
-          </div>
-          <div class="format-item">
-            <h3>Hand over access</h3>
-            <p>After handover I give you all access to hosting, domain and files. The site is fully yours.</p>
-          </div>
         </div>
       </div>
     </div>
@@ -359,8 +323,8 @@
           <h2 id="works-title">Learning demos</h2>
         </div>
         <p class="section-head__aside">
-          All projects are learning demos built from scratch to test the approach.
-          Their forms are demonstrative and do not send data to a server.
+          All projects are learning demos I built from scratch to show different types of site.
+          Their forms do not send data to a server.
         </p>
       </div>
 
@@ -400,18 +364,6 @@
             <a class="project-row__link" href="/zerna/" target="_blank" rel="noopener">Demo ↗</a>
           </div>
         </li>
-
-        <li class="project-row reveal">
-          <span class="project-row__num">04</span>
-          <div class="project-row__info">
-            <h3>Pay4ook.github.io</h3>
-            <p class="project-row__type">Portfolio site (this site)</p>
-          </div>
-          <div class="project-row__meta">
-            <span class="project-row__stack">HTML, CSS, JS, Three.js, i18n</span>
-            <a class="project-row__link" href="https://github.com/Pay4ook/pay4ook.github.io" target="_blank" rel="noopener">GitHub ↗</a>
-          </div>
-        </li>
       </ol>
     </div>
   </section>
@@ -420,8 +372,8 @@
   <section class="notebook-section" id="notebook" aria-labelledby="notebook-title">
     <div class="notebook-section__wrap">
       <div class="notebook-section__head reveal">
-        <p class="eyebrow">Approach</p>
-        <h2 id="notebook-title" class="notebook-section__title">How I work with a client</h2>
+        <p class="eyebrow">How I work</p>
+        <h2 id="notebook-title" class="notebook-section__title">What happens after you get in touch</h2>
       </div>
 
       <div class="notebook">
@@ -436,15 +388,15 @@
         <!-- Items that reveal on scroll -->
         <ol class="notebook__items">
           <li class="notebook__item" data-notebook-step="0">
-            <span class="notebook__item-text">I follow the client's preferences</span>
+            <span class="notebook__item-text">I hear the task: what you sell and what the site must do</span>
             <span class="notebook__item-line"></span>
           </li>
           <li class="notebook__item" data-notebook-step="1">
-            <span class="notebook__item-text">Revisions and feedback throughout</span>
+            <span class="notebook__item-text">I send the page plan and show you a draft</span>
             <span class="notebook__item-line"></span>
           </li>
           <li class="notebook__item" data-notebook-step="2">
-            <span class="notebook__item-text">I hand over the site and pass on access</span>
+            <span class="notebook__item-text">I publish it and hand over the files, domain and access</span>
             <span class="notebook__item-line"></span>
           </li>
         </ol>
@@ -459,46 +411,7 @@
         </div>
       </div>
 
-      <p class="notebook__hint reveal">Everything is transparent — at every stage</p>
-    </div>
-  </section>
-
-  <!-- ===== PROCESS ===== -->
-  <section class="section" id="process" aria-labelledby="process-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="section-head__text">
-          <p class="eyebrow">Process</p>
-          <h2 id="process-title">Clear stages, no surprises</h2>
-        </div>
-        <p class="section-head__aside">
-          You always know what is happening now and what comes next.
-          Scope, timeline and price are fixed before the build starts.
-        </p>
-      </div>
-
-      <div class="process">
-        <article class="process-step reveal">
-          <span class="num">01</span>
-          <h3>Brief</h3>
-          <p>You tell me about the business and the task. I ask questions and write down the outcome.</p>
-        </article>
-        <article class="process-step reveal">
-          <span class="num">02</span>
-          <h3>Structure &amp; style</h3>
-          <p>I show the page structure and visual direction. We fix the scope, timeline and price.</p>
-        </article>
-        <article class="process-step reveal">
-          <span class="num">03</span>
-          <h3>Build</h3>
-          <p>Copy, layout, responsive behaviour, forms. I show the work in progress on phone and desktop.</p>
-        </article>
-        <article class="process-step reveal">
-          <span class="num">04</span>
-          <h3>Check &amp; launch</h3>
-          <p>I test links, keyboard access and mobile widths. I publish the site and hand over access.</p>
-        </article>
-      </div>
+      <p class="notebook__hint reveal">I wait for your go-ahead before each step</p>
     </div>
   </section>
 
@@ -508,11 +421,11 @@
       <div class="section-head">
         <div class="section-head__text">
           <p class="eyebrow">Pricing</p>
-          <h2 id="pricing-title">The price is agreed before we start</h2>
+          <h2 id="pricing-title">What it costs</h2>
         </div>
         <p class="section-head__aside">
-          I quote after the brief and keep that figure in our agreement.
-          Payment and process are discussed beforehand — nothing is paid on this site.
+          I quote after the brief and fix the figure before work starts.
+          Nothing is paid on this site.
         </p>
       </div>
 
@@ -538,10 +451,10 @@
             <h3>Multi-page site</h3>
             <p class="price-value">from 10,000 ₽</p>
           </div>
-          <p class="price-desc">For companies that need to showcase products in detail — catalogue, specs, comparison, FAQ.</p>
+          <p class="price-desc">For companies that need to showcase products in detail: catalogue, specs, comparison, FAQ.</p>
           <ul class="price-list">
-            <li>Everything from landing page</li>
-            <li>Unlimited pages and sections</li>
+            <li>Everything from the landing page</li>
+            <li>As many pages and sections as you need</li>
             <li>3D animations and interactive scenes</li>
             <li>Catalogue with filters and product cards</li>
             <li>Complex browsing flows</li>
@@ -578,14 +491,14 @@
               </a>
             </div>
             <p class="contact-note">
-              No upfront payment: we discuss the task and fix the scope first.
-              There is no enquiry form on this site — just a direct conversation on Telegram.
+              We discuss the task and fix the scope first. Enquiries go to Telegram;
+              there is no form on this site.
             </p>
           </div>
 
           <div class="brief">
             <h3>Short brief</h3>
-            <p>Copy the template and send it on Telegram — it saves a round of questions.</p>
+            <p>Copy the template and send it on Telegram. It saves a round of questions.</p>
             <button class="btn btn--outline-light" type="button" id="copyBrief"
                     data-copied="Brief copied. Paste it into Telegram."
                     data-failed="Could not copy automatically. Select the text below and copy it manually.">
@@ -624,8 +537,8 @@ Best way to reach me:</textarea>
       </div>
     </div>
     <p class="footer-note">
-      All portfolio projects are learning demos built from scratch.
-      This site is hand-coded, without page builders or a CMS.
+      The portfolio projects are learning demos built from scratch.
+      This site is built with HTML, CSS and JavaScript.
     </p>
   </div>
 </footer>
