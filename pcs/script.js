@@ -1,86 +1,74 @@
-(function () {
-  "use strict";
+// Mobile menu
+const burger = document.getElementById('burger');
+const mobileMenu = document.getElementById('mobileMenu');
+if (burger && mobileMenu) {
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+}
 
-  /* ---------- Drawer menu ---------- */
-  var burger = document.getElementById("burger");
-  var drawer = document.getElementById("drawer");
-  var overlay = document.getElementById("drawerOv");
-  var closeBtn = document.getElementById("drawerClose");
+// Configurator
+const configItems = {
+  gpu: { rtX4060: 28000, rtX4070s: 52000, rtX4080s: 85000, rtX4090: 155000 },
+  cpu: { r55600: 15000, r77700: 25000, r7800x3d: 35000, r97950x3d: 55000 },
+  ram: { '16ddr4': 4000, '32ddr5': 10000, '64ddr5': 22000 },
+  ssd: { '1tb': 6000, '2tb': 12000, '2tb+4tb': 36000 },
+  cool: { air: 3000, aio240: 7000, aio360: 12000 }
+};
 
-  if (burger && drawer && overlay) {
-    var closeMenu = function () {
-      drawer.classList.remove("open");
-      overlay.classList.remove("open");
-      burger.classList.remove("open");
-      burger.setAttribute("aria-expanded", "false");
-      burger.setAttribute("aria-label", "Открыть меню");
-      drawer.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("menu-open");
-    };
+// Base price for case, motherboard, PSU
+const BASE = 25000;
 
-    var openMenu = function () {
-      drawer.classList.add("open");
-      overlay.classList.add("open");
-      burger.classList.add("open");
-      burger.setAttribute("aria-expanded", "true");
-      burger.setAttribute("aria-label", "Закрыть меню");
-      drawer.setAttribute("aria-hidden", "false");
-      document.body.classList.add("menu-open");
-    };
-
-    burger.addEventListener("click", function () {
-      if (drawer.classList.contains("open")) closeMenu();
-      else openMenu();
-    });
-
-    if (closeBtn) closeBtn.addEventListener("click", closeMenu);
-    overlay.addEventListener("click", closeMenu);
-    drawer.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && drawer.classList.contains("open")) closeMenu();
-    });
-
-    window.addEventListener("resize", function () {
-      if (window.innerWidth > 860 && drawer.classList.contains("open")) closeMenu();
-    });
+function updateTotal() {
+  let total = BASE;
+  document.querySelectorAll('.config-option input:checked').forEach(input => {
+    const price = parseInt(input.dataset.price) || 0;
+    total += price;
+  });
+  const el = document.getElementById('configTotal');
+  if (el) {
+    el.textContent = total.toLocaleString('ru-RU') + ' ₽';
   }
+}
 
-  /* ---------- Build cards ---------- */
-  document.querySelectorAll(".rig").forEach(function (rig) {
-    var openBtn = rig.querySelector(".detail-btn");
-    var hideBtn = rig.querySelector(".hide-btn");
+document.querySelectorAll('.config-option input').forEach(input => {
+  input.addEventListener('change', updateTotal);
+});
 
-    if (openBtn) {
-      openBtn.addEventListener("click", function (event) {
-        event.preventDefault();
-        rig.classList.add("open");
-      });
-    }
+updateTotal();
 
-    if (hideBtn) {
-      hideBtn.addEventListener("click", function (event) {
-        event.preventDefault();
-        rig.classList.remove("open");
-      });
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', e => {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Close mobile menu
+      if (mobileMenu) mobileMenu.classList.remove('open');
+      if (burger) burger.classList.remove('open');
     }
   });
+});
 
-  /* ---------- Same-page anchors with sticky header offset ---------- */
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
-    link.addEventListener("click", function (event) {
-      var id = link.getAttribute("href");
-      if (!id || id === "#") return;
-      var target = document.querySelector(id);
-      if (!target) return;
-      event.preventDefault();
-      var top = target.getBoundingClientRect().top + window.scrollY - 84;
-      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
-      history.pushState(null, "", id);
-    });
+// Rig card selection on "Заказать" click
+document.querySelectorAll('.order-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const card = this.closest('.rig-card');
+    
+    // Remove selected from all cards
+    document.querySelectorAll('.rig-card').forEach(c => c.classList.remove('selected'));
+    
+    // Add selected to clicked card
+    card.classList.add('selected');
+    
+    // Scroll to contacts
+    setTimeout(() => {
+      const contacts = document.getElementById('contacts');
+      if (contacts) {
+        contacts.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 300);
   });
-})();
+});

@@ -1,5 +1,5 @@
 /* ========================
-   PURE CSS SATURN - 3D + RINGS + SPIN
+   PURE CSS SATURN — 3D + RINGS + SPIN
    ======================== */
 
 /* Saturn 3D container */
@@ -25,7 +25,7 @@
   to { transform: rotateY(360deg); }
 }
 
-/* Saturn planet - 3D sphere using gradient */
+/* Saturn planet — 3D sphere using gradient */
 .saturn-planet {
   position: absolute;
   top: 50%; left: 50%;
@@ -93,7 +93,7 @@
   z-index: 2;
 }
 
-/* Ring container - tilted */
+/* Ring container — tilted */
 .saturn-ring {
   position: absolute;
   top: 50%; left: 50%;
@@ -124,7 +124,7 @@
   z-index: 1;
 }
 
-/* Outer ring - gold */
+/* Outer ring — gold */
 .saturn-ring .ring-outer {
   position: absolute;
   inset: 0;
@@ -144,7 +144,7 @@
   z-index: 2;
 }
 
-/* Middle ring - bright */
+/* Middle ring — bright */
 .saturn-ring .ring-mid {
   position: absolute;
   inset: 15%;
@@ -185,7 +185,7 @@
   z-index: 5;
 }
 
-/* Particles - small gold dots around rings */
+/* Particles — small gold dots around rings */
 .saturn-particles {
   position: absolute;
   top: 50%; left: 50%;
@@ -257,7 +257,7 @@
   to { opacity: 1; }
 }
 
-/* Hover effect - speed up spin */
+/* Hover effect — speed up spin */
 .saturn-3d:hover .scene {
   animation-duration: 15s;
 }

@@ -19,7 +19,7 @@
     'ПК, который': 'A PC built',
     'собирают': 'around',
     'под вас.': 'you.',
-    'Подбираем комплектующие под игры, работу или рендер, собираем вручную и тестируем 48 часов перед отправкой.': 'We pick parts for gaming, work or rendering, assemble everything by hand and stress-test it for 48 hours before shipping.',
+    'Не шаблон с витрины. Подбираем комплектующие под игры, работу или рендер, собираем вручную и тестируем 48 часов перед отправкой.': 'Not an off-the-shelf template. We pick parts for gaming, work or rendering, assemble everything by hand and stress-test it for 48 hours before shipping.',
     'Выбрать сборку': 'Choose a build',
     'Собрать свой ПК': 'Build your own PC',
     '48 часов': '48 hours',
@@ -32,10 +32,10 @@
     'Без переплаты за «игровой» пластик.': 'No paying extra for “gaming” plastic.',
 
     // Builds
-    '01 / Сборки': '01 / Builds',
+    '01 / Готовые решения': '01 / Ready builds',
     'Соберите свой': 'Choose your',
     'стартовый ПК': 'starter PC',
-    'Три проверенные конфигурации для FHD, 2K и 4K. Любую можно изменить под ваш бюджет - состав и цену фиксируем до начала сборки.': 'Three proven configurations for FHD, 2K and 4K. Any of them can be adjusted to your budget - the specs and price are locked before we start.',
+    'Три проверенные конфигурации для FHD, 2K и 4K. Любую можно изменить под ваш бюджет — состав и цену фиксируем до начала сборки.': 'Three proven configurations for FHD, 2K and 4K. Any of them can be adjusted to your budget — the specs and price are locked before we start.',
     'Бюджетный · FHD': 'Budget · FHD',
     'Для FHD-гейминга на высоких настройках и повседневной работы.': 'For FHD gaming on high settings and everyday work.',
     'под ключ': 'turnkey',
@@ -52,11 +52,11 @@
     'запуска': 'first boot',
     'Показываем каждый этап: от подбора комплектующих до финального стресс-теста. Вы видите, за что платите.': 'We show every stage: from choosing parts to the final stress test. You see what you pay for.',
     'Потяните, чтобы повернуть': 'Drag to rotate',
-    'Сатурн - метафора сборки: много деталей, один центр тяжести. Каждый компонент на своём месте.': 'Saturn is a metaphor for a build: many parts, one centre of gravity. Every component in its place.',
+    'Сатурн — метафора сборки: много деталей, один центр тяжести. Каждый компонент на своём месте.': 'Saturn is a metaphor for a build: many parts, one centre of gravity. Every component in its place.',
     'WebGL / интерактив': 'WebGL / interactive',
     'Руководство по сборке': 'Build guide',
     'Как мы собираем ваш ПК': 'How we build your PC',
-    'Последовательный процесс с проверкой на каждом шаге. Ниже - коротко о главном.': 'A step-by-step process with a check at every stage. Here is the short version.',
+    'Не «собрали и отправили», а последовательный процесс с проверкой на каждом шаге. Ниже — коротко о главном.': 'Not just “assembled and shipped”, but a step-by-step process with a check at every stage. Here is the short version.',
     'Материнская плата': 'Motherboard',
     'Собираем основу вне корпуса: ставим процессор в сокет, фиксируем память и M.2. Так проще проверить посадку и не тревожить плату лишний раз.': 'We build the base outside the case: install the CPU in the socket, seat the memory and M.2 drive. It is easier to check fitment and avoids stressing the board.',
     'Процессор и охлаждение': 'CPU and cooling',
@@ -75,11 +75,11 @@
     '03 / Конфигуратор': '03 / Configurator',
     'Соберите ПК': 'Build a PC',
     'под свой бюджет': 'to fit your budget',
-    'Выберите комплектующие - цена пересчитается сразу. Если сомневаетесь в совместимости, напишите: поможем и предложим альтернативу.': 'Pick your parts - the price updates instantly. Not sure about compatibility? Message us and we will help with an alternative.',
+    'Выберите комплектующие — цена пересчитается сразу. Если сомневаетесь в совместимости, напишите: поможем и предложим альтернативу.': 'Pick your parts — the price updates instantly. Not sure about compatibility? Message us and we will help with an alternative.',
     'Ваша сборка': 'Your build',
     'База: корпус, плата, БП, сборка': 'Base: case, motherboard, PSU, assembly',
     'Итого': 'Total',
-    'Цена ориентировочная. Финальную смету фиксируем после проверки наличия комплектующих. Фотографии комплектующих иллюстративные - конкретную модель и ревизию подтверждаем в смете.': 'The price is approximate. We lock the final quote after checking part availability. Component photos are illustrative - we confirm the exact model and revision in the quote.',
+    'Цена ориентировочная. Финальную смету фиксируем после проверки наличия комплектующих. Фотографии комплектующих иллюстративные — конкретную модель и ревизию подтверждаем в смете.': 'The price is approximate. We lock the final quote after checking part availability. Component photos are illustrative — we confirm the exact model and revision in the quote.',
     'Скопировать конфигурацию': 'Copy configuration',
     'Обсудить в Telegram': 'Discuss on Telegram',
     'Скопируйте текст вручную': 'Copy the text manually',
@@ -129,14 +129,14 @@
     '600–1200 Вт, 80+ Bronze–Platinum': '600–1200 W, 80+ Bronze–Platinum',
 
     // Principles
-    '05 / Принципы': '05 / Principles',
+    '05 / Подход': '05 / Approach',
     'Почему с нами': 'Why clients',
     'спокойно': 'trust us',
-    'Собираем рабочий инструмент под вашу задачу и объясняем каждый выбор.': 'We build a working tool for your task and explain every choice.',
+    'Мы не продаём «самый мощный ПК на рынке». Мы собираем рабочий инструмент под вашу задачу и объясняем каждое решение.': 'We do not sell “the most powerful PC on the market”. We build a working tool for your task and explain every choice.',
     'Смета до сборки': 'Quote before the build',
     'Согласовываем конфигурацию и цену заранее. Если комплектующая подорожала или закончилась, предлагаем замену до начала работ.': 'We agree the configuration and price in advance. If a part goes up in price or runs out, we offer a replacement before work starts.',
     'Фото каждого этапа': 'Photos at every stage',
-    'Присылаем фото и видео распаковки, сборки и тестов. Вы видите реальный ПК: фото и видео с производства.': 'We send photos and videos of unboxing, assembly and testing. You see the actual PC from the workshop.',
+    'Присылаем фото и видео распаковки, сборки и тестов. Вы видите реальный ПК, а не картинку из каталога.': 'We send photos and videos of unboxing, assembly and testing. You see the real PC, not a catalogue render.',
     '48 часов тестов': '48 hours of testing',
     'Проверяем стабильность CPU и GPU, температуры, шум и работу накопителей. Отправляем только после успешного прогона.': 'We check CPU and GPU stability, temperatures, noise and drive performance. We ship only after a successful run.',
     'Поддержка после покупки': 'After-sales support',
@@ -153,12 +153,11 @@
 
     // Footer
     'Сборка ПК под задачу. Подбор, сборка, тесты и поддержка.': 'Custom PC builds. Selection, assembly, testing and support.',
-    '© 2026 PCchange. Политика данных: сайт не собирает персональные данные. Форма заказа демонстрационная.': '© 2026 PCchange. Data policy: the site does not collect personal data. The order form is a demo.',
 
     // Transient / dynamic strings that may be on screen during a switch
     'Скопировано': 'Copied',
     'Конфигурация скопирована.': 'Configuration copied.',
-    'Автокопирование недоступно. Текст выделен - скопируйте вручную.': 'Auto-copy is unavailable. The text is selected - copy it manually.',
+    'Автокопирование недоступно. Текст выделен — скопируйте вручную.': 'Auto-copy is unavailable. The text is selected — copy it manually.',
     'Автокопирование недоступно. Выделите текст в сводке и скопируйте вручную.': 'Auto-copy is unavailable. Select the text in the summary and copy it manually.'
   };
 
@@ -178,7 +177,7 @@
       'Процессор': 'CPU'
     },
     'aria-label': {
-      'PCchange - на главную': 'PCchange - home',
+      'PCMASTER — на главную': 'PCMASTER — home',
       'Основная навигация': 'Main navigation',
       'Открыть меню': 'Open menu',
       'Мобильная навигация': 'Mobile navigation',
@@ -200,9 +199,9 @@
   };
 
   const EN_META = {
-    title: 'PCchange - custom PC builds',
+    title: 'PCMASTER — custom PC builds, not templates',
     description: 'We pick parts for gaming, work and rendering. Hand-built, stress-tested for 48 hours and shipped with a photo report. Warranty and support.',
-    ogTitle: 'PCchange - custom PC builds',
+    ogTitle: 'PCMASTER — custom PC builds',
     ogDescription: 'We pick parts for gaming, work and rendering. Hand-built, stress-tested for 48 hours and shipped with a photo report.'
   };
 
@@ -225,9 +224,9 @@
       copyButton: 'Скопировать конфигурацию',
       copied: 'Скопировано',
       copiedStatus: 'Конфигурация скопирована.',
-      fallbackStatus: 'Автокопирование недоступно. Текст выделен - скопируйте вручную.',
+      fallbackStatus: 'Автокопирование недоступно. Текст выделен — скопируйте вручную.',
       fallbackStatusNoBox: 'Автокопирование недоступно. Выделите текст в сводке и скопируйте вручную.',
-      copyTitle: 'PCchange - конфигурация',
+      copyTitle: 'PCMASTER — конфигурация',
       copyTotal: 'Итого',
       copyNote: 'Цена ориентировочная. Финальную смету подтвердим после проверки наличия комплектующих.'
     },
@@ -242,9 +241,9 @@
       copyButton: 'Copy configuration',
       copied: 'Copied',
       copiedStatus: 'Configuration copied.',
-      fallbackStatus: 'Auto-copy is unavailable. The text is selected - copy it manually.',
+      fallbackStatus: 'Auto-copy is unavailable. The text is selected — copy it manually.',
       fallbackStatusNoBox: 'Auto-copy is unavailable. Select the text in the summary and copy it manually.',
-      copyTitle: 'PCchange - configuration',
+      copyTitle: 'PCMASTER — configuration',
       copyTotal: 'Total',
       copyNote: 'Prices are approximate. We confirm the final quote after checking part availability.'
     }

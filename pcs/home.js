@@ -42,7 +42,7 @@
     revealEls.forEach((el) => el.classList.add('is-visible'));
   }
 
-  // Draggable 3D components - each part rotates on its own
+  // Draggable 3D components — each part rotates on its own
   const stage = $('#partsStage');
   const scene = $('#parts3d');
   if (stage && scene) {
@@ -210,7 +210,7 @@
     const lines = [
       tr('copyTitle'),
       '',
-      ...currentItems.map((item) => `${item.label} - ${fmt(item.price)}`),
+      ...currentItems.map((item) => `${item.label} — ${fmt(item.price)}`),
       '',
       `${tr('copyTotal')}: ${fmt(currentTotal)}`,
       '',
