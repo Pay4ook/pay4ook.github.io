@@ -1291,15 +1291,6 @@ h3 {
   position: relative;
   z-index: 2;
 }
-.notebook__item-text span {
-  color: #1c1e21;
-  opacity: 0;
-  will-change: opacity;
-}
-/* JS sets inline color on visible spans to override transparent */
-.notebook__item-text span {
-  color: var(--ink);
-}
 
 .notebook__item-line {
   display: block;
@@ -1604,9 +1595,4 @@ h3 {
   left: 0;
   transform-origin: 100% 50%;
 }
-.notebook__item-text span {
-  will-change: opacity;
-}
-.notebook__pen{top:0;left:0;transform-origin:100% 50%}
-.notebook__item-text span{will-change:opacity}
 
