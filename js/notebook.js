@@ -1,213 +1,126 @@
-/* Notebook scroll-driven letter-by-letter writing animation. */
-(function () {
-  "use strict";
+(function(){
+"use strict";
+if(window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
 
-  /* ---- helpers ---- */
-  var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (prefersReduced) {
-    document.querySelectorAll(".notebook__item").forEach(function (el) {
-      el.classList.add("is-written");
-    });
-    var penR = document.querySelector(".notebook__pen");
-    if (penR) penR.style.display = "none";
-    return;
+var section=document.getElementById("notebook");
+var notebook=section&&section.querySelector(".notebook");
+var pen=notebook&&notebook.querySelector(".notebook__pen");
+var raw=notebook?[].slice.call(notebook.querySelectorAll(".notebook__item")):[];
+if(!raw.length)return;
+
+var lines=[];
+raw.forEach(function(li){
+  var el=li.querySelector(".notebook__item-text");
+  var rule=li.querySelector(".notebook__item-line");
+  if(!el)return;
+  var txt=el.textContent||"";
+  el.setAttribute("aria-label",txt);
+  el.textContent="";
+  var chars=[];
+  for(var i=0;i<txt.length;i++){
+    if(txt[i]===" "){el.appendChild(document.createTextNode(" "));continue;}
+    var sp=document.createElement("span");
+    sp.textContent=txt[i];
+    sp.style.opacity="0";
+    sp.setAttribute("aria-hidden","true");
+    el.appendChild(sp);
+    chars.push(sp);
   }
+  lines.push({el:el,rule:rule,chars:chars,shown:-1});
+});
+if(!lines.length)return;
 
-  /* ---- data ---- */
-  var section, notebook, pen;
-  var ticking = false;
-  var lastProgress = -1;
-  var itemSpans = []; // array of { textSpan, spans: [{ch, span}, ...], charCount }
-  var totalVisibleChars = 0;
+var PAUSE=0.06,slot=1/lines.length,wp=slot*(1-PAUSE);
+var rects=null;
+var nbRect=null;
 
-  function buildItems() {
-    var raw = document.querySelectorAll(".notebook__item");
-    itemSpans = [];
-    totalVisibleChars = 0;
-
-    raw.forEach(function (li) {
-      var textSpan = li.querySelector(".notebook__item-text");
-      if (!textSpan) return;
-
-      var text = textSpan.textContent || "";
-      var spans = [];
-      for (var c = 0; c < text.length; c++) {
-        if (text[c] === " ") {
-          spans.push({ ch: text[c], span: null });
-        } else {
-          var s = document.createElement("span");
-          s.textContent = text[c];
-          s.style.display = "inline";
-          spans.push({ ch: text[c], span: s });
-        }
+function measure(){
+  nbRect=notebook.getBoundingClientRect();
+  rects=lines.map(function(l){
+    return l.chars.map(function(s){
+      var r=s.getBoundingClientRect();
+      if(r.width>0&&r.height>0){
+        return{
+          left:r.left-nbRect.left,
+          right:r.right-nbRect.left,
+          top:r.top-nbRect.top,
+          midY:r.top-nbRect.top+r.height*0.5
+        };
       }
-      /* Inject spans, keep spaces as text nodes */
-      textSpan.textContent = "";
-      for (var i = 0; i < spans.length; i++) {
-        if (spans[i].span) textSpan.appendChild(spans[i].span);
-        else textSpan.appendChild(document.createTextNode(spans[i].ch));
+      return null;
+    }).filter(Boolean);
+  });
+}
+
+function prog(){
+  var r=section.getBoundingClientRect();
+  var h=r.height;
+  var v=window.innerHeight;
+  if(h<=v)return 1;
+  var s=r.top;
+  var e=h-v;
+  if(e<=0)return Math.max(0,Math.min(1,-s/v));
+  return Math.max(0,Math.min(1,-s/e));
+}
+
+var active=true;
+if("IntersectionObserver"in window){
+  new IntersectionObserver(function(e){active=e[0].isIntersecting;tick();},{rootMargin:"500px"}).observe(section);
+}
+
+function tick(){
+  if(!rects||!nbRect){measure();}
+  var p=prog();
+  var px=0,py=0,on=false;
+
+  for(var idx=0;idx<lines.length;idx++){
+    var ln=lines[idx];
+    var loc=Math.max(0,Math.min(1,(p-idx*slot)/wp));
+    var cnt=Math.round(loc*ln.chars.length);
+    cnt=Math.max(0,Math.min(ln.chars.length,cnt));
+
+    if(cnt!==ln.shown){
+      for(var i=0;i<ln.chars.length;i++){
+        ln.chars[i].style.opacity=i<cnt?"1":"0";
       }
-
-      var charCount = spans.filter(function (p) { return p.span !== null; }).length;
-      itemSpans.push({ textSpan: textSpan, spans: spans, charCount: charCount });
-      totalVisibleChars += charCount;
-    });
-  }
-
-  function getSectionProgress() {
-    var rect = section.getBoundingClientRect();
-    var vh = window.innerHeight;
-    var startTop = rect.top;
-    var endTop = rect.bottom - vh;
-    var range = endTop - startTop;
-    if (range <= 0) {
-      return Math.max(0, Math.min(1, -rect.top / (vh * 0.3)));
+      ln.shown=cnt;
     }
-    return Math.max(0, Math.min(1, -startTop / range));
-  }
+    if(ln.rule)ln.rule.style.transform="scaleX("+loc+")";
 
-  function update() {
-    var progress = getSectionProgress();
-    if (Math.abs(progress - lastProgress) < 0.0005 && lastProgress >= 0) {
-      ticking = false;
-      return;
+    if(loc>0&&cnt>0&&rects[idx]&&rects[idx][cnt-1]){
+      var pt=rects[idx][cnt-1];
+      px=pt.right+2;
+      py=pt.midY;
+      on=true;
     }
-    lastProgress = progress;
+  }
 
-    /* Calculate visible char index */
-    var charIndex = Math.min(totalVisibleChars - 1, Math.floor(progress * totalVisibleChars));
-
-    /* Update items */
-    var acc = 0;
-    for (var i = 0; i < itemSpans.length; i++) {
-      var item = itemSpans[i];
-      var li = item.textSpan.parentElement;
-
-      if (progress >= (i + 1) / itemSpans.length) {
-        li.classList.add("is-written");
-      } else {
-        li.classList.remove("is-written");
-      }
-
-      /* Update this item's characters */
-      var itemStart = acc;
-      var itemEnd = acc + item.charCount;
-      if (charIndex >= itemStart && charIndex < itemEnd) {
-        /* This item is being written */
-        var localIndex = charIndex - itemStart;
-        var spans = item.spans;
-        for (var j = 0; j < spans.length; j++) {
-          if (!spans[j].span) continue;
-          if (j < localIndex) {
-            spans[j].span.style.color = "#1c1e21";
-            spans[j].span.style.opacity = "1";
-          } else if (j === localIndex) {
-            var frac = progress * totalVisibleChars - charIndex;
-            spans[j].span.style.color = "#1c1e21";
-            spans[j].span.style.opacity = frac.toFixed(3);
-          } else {
-            spans[j].span.style.color = "transparent";
-            spans[j].span.style.opacity = "";
-          }
-        }
-
-        /* Position pen */
-        if (pen) {
-          var penTarget;
-          if (localIndex > 0 && spans[localIndex - 1] && spans[localIndex - 1].span) {
-            penTarget = spans[localIndex - 1].span;
-          } else if (spans[0] && spans[0].span) {
-            penTarget = spans[0].span;
-          } else {
-            penTarget = item.textSpan;
-          }
-
-          var rect = penTarget.getBoundingClientRect();
-          var textRect = item.textSpan.getBoundingClientRect();
-          if (rect.width > 0 && textRect.width > 0) {
-            var left = rect.left - textRect.left + rect.width;
-            var top = rect.top - textRect.top;
-            var rot = Math.sin(Date.now() * 0.004) * 1.5;
-            pen.style.transform = "translate(" + left.toFixed(1) + "px, " + top.toFixed(1) + "px) rotate(" + rot + "deg)";
-            pen.style.opacity = "1";
-          }
-        }
-      } else if (charIndex >= itemEnd) {
-        /* Item fully written */
-        for (var k = 0; k < item.spans.length; k++) {
-          if (item.spans[k].span) {
-            item.spans[k].span.style.color = "#1c1e21";
-            item.spans[k].span.style.opacity = "1";
-          }
-        }
-        if (pen) pen.style.opacity = "0";
-      } else {
-        /* Not yet reached */
-        for (var m = 0; m < item.spans.length; m++) {
-          if (item.spans[m].span) {
-            item.spans[m].span.style.color = "transparent";
-            item.spans[m].span.style.opacity = "";
-          }
-        }
-        if (pen && i === 0) pen.style.opacity = "0";
-      }
-
-      acc += item.charCount;
+  if(pen){
+    pen.style.opacity=on?"1":"0";
+    if(on){
+      var tilt=-14+Math.sin(p*90)*1.5;
+      pen.style.transform="translate("+px+"px,"+py+"px) rotate("+tilt+"deg)";
     }
-
-    /* Update underline on current item */
-    if (charIndex >= 0 && pen) {
-      var currentIdx = 0;
-      acc = 0;
-      for (var n = 0; n < itemSpans.length; n++) {
-        if (charIndex >= acc && charIndex < acc + itemSpans[n].charCount) {
-          currentIdx = n;
-          break;
-        }
-        acc += itemSpans[n].charCount;
-      }
-      var line = itemSpans[currentIdx].textSpan.parentElement.querySelector(".notebook__item-line");
-      if (line) {
-        var localP = (charIndex - acc) / itemSpans[currentIdx].charCount;
-        line.style.transform = "scaleX(" + localP.toFixed(4) + ")";
-      }
-    }
-
-    ticking = false;
   }
+}
 
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(update);
-  }
+var q=false;
+function onScroll(){
+  if(q)return;
+  q=true;
+  requestAnimationFrame(function(){q=false;tick();});
+}
 
-  function init() {
-    section = document.getElementById("notebook") || document.querySelector(".notebook-section");
-    if (!section) return;
-    notebook = section.querySelector(".notebook");
-    if (!notebook) return;
-    pen = section.querySelector(".notebook__pen");
+window.addEventListener("scroll",onScroll,{passive:true});
+window.addEventListener("resize",function(){rects=null;nbRect=null;tick();});
 
-    buildItems();
+function start(){
+  measure();
+  tick();
+}
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        update();
-      });
-    }
-
-    requestAnimationFrame(function () {
-      update();
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+if(document.fonts&&document.fonts.ready){
+  document.fonts.ready.then(start);
+}
+setTimeout(start,100);
 })();
