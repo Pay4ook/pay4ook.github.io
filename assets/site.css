@@ -1453,15 +1453,97 @@ h3 {
 
 /* Mobile: shrink previews */
 @media (max-width: 980px) {
-  .project-row__preview img {
-    width: 140px;
-    height: 90px;
-  }
+  .project-row__preview { width: 140px; height: 90px; }
 }
 @media (max-width: 700px) {
   .project-row { flex-wrap: wrap; }
   .project-row__meta { width: 100%; justify-content: space-between; margin-top: 6px; }
-  .project-row__preview img { width: 100px; height: 65px; }
+  .project-row__preview { width: 100px; height: 65px; }
+}
+
+/* ========== CSS-ONLY PROJECT PREVIEWS ========== */
+
+.project-row__preview {
+  display: inline-block;
+  width: 48px;
+  height: 30px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.project-row__link:hover .project-row__preview {
+  transform: scale(1.15);
+}
+
+/* PCMASTER — dark theme with blue accent */
+.project-row__preview--pcs {
+  background:
+    linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+  position: relative;
+  overflow: hidden;
+}
+.project-row__preview--pcs::before {
+  content: "";
+  position: absolute;
+  top: 4px; left: 4px; right: 4px; height: 4px;
+  background: #2d4ab8;
+  border-radius: 1px;
+}
+.project-row__preview--pcs::after {
+  content: "";
+  position: absolute;
+  top: 12px; left: 6px; width: 16px; height: 3px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 1px;
+}
+
+/* IRONFORGE — dark fitness theme with gold accent */
+.project-row__preview--fitness {
+  background:
+    linear-gradient(135deg, #1a0a0a 0%, #2e1a0a 100%);
+  position: relative;
+  overflow: hidden;
+}
+.project-row__preview--fitness::before {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px; right: 3px; bottom: 3px;
+  border: 1px solid rgba(212,168,85,0.3);
+  border-radius: 2px;
+}
+.project-row__preview--fitness::after {
+  content: "";
+  position: absolute;
+  bottom: 4px; left: 50%; transform: translateX(-50%);
+  width: 8px; height: 2px;
+  background: #d4a855;
+  border-radius: 1px;
+}
+
+/* Зёрна — light cafe theme with warm brown */
+.project-row__preview--zerna {
+  background:
+    linear-gradient(135deg, #f4e8d1 0%, #e8d8c1 100%);
+  position: relative;
+  overflow: hidden;
+}
+.project-row__preview--zerna::before {
+  content: "";
+  position: absolute;
+  top: 5px; left: 50%; transform: translateX(-50%);
+  width: 12px; height: 12px;
+  border: 2px solid #c76f45;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.project-row__preview--zerna::after {
+  content: "";
+  position: absolute;
+  bottom: 4px; left: 50%; transform: translateX(-50%);
+  width: 18px; height: 2px;
+  background: rgba(75,51,42,0.3);
+  border-radius: 1px;
 }
 
 /* EN pricing note */
