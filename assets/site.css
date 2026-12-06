@@ -1287,9 +1287,14 @@ h3 {
   font-size: 22px;
   font-weight: 600;
   line-height: 32px;
-  color: #1c1e21;
+  color: transparent;
   position: relative;
   z-index: 2;
+}
+.notebook__item-text span {
+  color: #1c1e21;
+  opacity: 0;
+  will-change: opacity;
 }
 /* JS sets inline color on visible spans to override transparent */
 .notebook__item-text span {
@@ -1459,6 +1464,19 @@ h3 {
   .project-row { flex-wrap: wrap; }
   .project-row__meta { width: 100%; justify-content: space-between; margin-top: 6px; }
   .project-row__preview { width: 100px; height: 65px; }
+}
+
+/* ========== CSS-ONLY PROJECT PREVIEWS ========== */
+
+/* Notebook text hidden by default — JS reveals on scroll */
+.notebook__item-text span {
+  opacity: 0;
+  will-change: opacity;
+}
+.notebook__pen {
+  top: 0;
+  left: 0;
+  transform-origin: 100% 50%;
 }
 
 /* ========== CSS-ONLY PROJECT PREVIEWS ========== */
