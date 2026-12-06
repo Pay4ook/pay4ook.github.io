@@ -5,12 +5,12 @@
      В боевой версии здесь отправка заявки в CRM или Telegram. */
 
   var NAMES = {
-    "1": "NOVA START — от 89 990 ₽",
-    "2": "NEBULA PRO — от 129 990 ₽",
-    "3": "ORBIT X — от 159 990 ₽",
-    "4": "STARFORGE X — от 199 990 ₽",
-    "5": "SUPERNOVA LEGEND — от 299 990 ₽",
-    "6": "COSMOS TITAN — от 389 990 ₽"
+    "1": "NOVA START - от 89 990 ₽",
+    "2": "NEBULA PRO - от 129 990 ₽",
+    "3": "ORBIT X - от 159 990 ₽",
+    "4": "STARFORGE X - от 199 990 ₽",
+    "5": "SUPERNOVA LEGEND - от 299 990 ₽",
+    "6": "COSMOS TITAN - от 389 990 ₽"
   };
 
   function toast(msg) {
@@ -36,7 +36,7 @@
       var phone = phoneIn ? phoneIn.value.trim() : "";
 
       if (!name) { toast("Введите имя"); nameIn && nameIn.focus(); return; }
-      if (phone.replace(/\D/g, "").length < 10) { toast("Введите телефон: 10—11 цифр"); phoneIn && phoneIn.focus(); return; }
+      if (phone.replace(/\D/g, "").length < 10) { toast("Введите телефон: 10 - 11 цифр"); phoneIn && phoneIn.focus(); return; }
 
       btn.disabled = true;
       btn.textContent = "Заявка принята (демо)";

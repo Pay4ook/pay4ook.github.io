@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PCMASTER — сборка ПК под задачу, а не по шаблону</title>
+<title>PCchange - сборка ПК под задачу</title>
 <meta name="description" content="Подбираем комплектующие под игры, работу и рендер. Собираем вручную, тестируем 48 часов и отправляем с фотоотчётом. Гарантия и поддержка.">
-<meta name="theme-color" content="#07080b">
+<meta name="theme-color" content="#f4f2ec">
 <link rel="canonical" href="https://pay4ook.github.io/pcs/">
 <link rel="alternate" hreflang="ru" href="https://pay4ook.github.io/pcs/">
 <link rel="alternate" hreflang="en" href="https://pay4ook.github.io/pcs/?lang=en">
@@ -14,12 +14,12 @@
 <link rel="apple-touch-icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="home.css?v=4">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="PCMASTER">
+<meta property="og:site_name" content="PCchange">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="PCMASTER — сборка ПК под задачу">
+<meta property="og:title" content="PCchange - сборка ПК под задачу">
 <meta property="og:description" content="Подбираем комплектующие под игры, работу и рендер. Собираем вручную, тестируем 48 часов и отправляем с фотоотчётом.">
 <meta property="og:url" content="https://pay4ook.github.io/pcs/">
 <meta property="og:image" content="https://pay4ook.github.io/pcs/img/og.png">
@@ -28,7 +28,7 @@
 {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
-  "name": "PCMASTER",
+  "name": "PCchange",
   "url": "https://pay4ook.github.io/pcs/",
   "description": "Сборка ПК под задачу: подбор комплектующих, ручная сборка, 48-часовой стресс-тест, гарантия и поддержка.",
   "areaServed": "RU",
@@ -37,19 +37,17 @@
 </script>
 </head>
 <body>
-<div class="cosmos" aria-hidden="true"><canvas class="cosmos-canvas" id="cosmosCanvas"></canvas></div>
-<div class="noise" aria-hidden="true"></div>
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="index.html" aria-label="PCMASTER — на главную">
+    <a class="brand" href="index.html" aria-label="PCchange - на главную">
       <span class="brand-mark" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
           <circle cx="12" cy="12" r="3.2"/>
           <ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-18 12 12)"/>
         </svg>
       </span>
-      <span>PCMASTER</span>
+      <span>PCchange</span>
       <sup>®</sup>
     </a>
     <nav class="main-nav" aria-label="Основная навигация">
@@ -84,7 +82,7 @@
       <div class="hero-copy">
         <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span> Сборка ПК под задачу · Россия</p>
         <h1 class="reveal">ПК, который<br>собирают<br><em>под вас.</em></h1>
-        <p class="lead reveal">Не шаблон с витрины. Подбираем комплектующие под игры, работу или рендер, собираем вручную и тестируем 48 часов перед отправкой.</p>
+        <p class="lead reveal">Подбираем комплектующие под игры, работу или рендер, собираем вручную и тестируем 48 часов перед отправкой.</p>
         <div class="hero-actions reveal">
           <a class="btn btn-gold" href="#builds">Выбрать сборку <span aria-hidden="true">↘</span></a>
           <a class="text-link" href="#configurator">Собрать свой ПК <span aria-hidden="true">→</span></a>
@@ -106,10 +104,6 @@
       </div>
 
       <div class="hero-visual reveal" id="partsStage" aria-label="Комплектующие для сборки: материнская плата, видеокарта и охлаждение. Каждую деталь можно крутить отдельно.">
-        <div class="orbit orbit-a" aria-hidden="true"></div>
-        <div class="orbit orbit-b" aria-hidden="true"></div>
-        <div class="orbit orbit-c" aria-hidden="true"></div>
-        <div class="hero-glow" aria-hidden="true"></div>
         <div class="parts-scene">
           <div class="parts-3d" id="parts3d">
             <figure class="hero-part hero-part-motherboard" data-part="motherboard">
@@ -129,9 +123,8 @@
       </div>
     </div>
 
-    <div class="hero-ticker" aria-hidden="true">
+    <div class="hero-ticker" aria-label="Бренды комплектующих">
       <div class="ticker-track">
-        <span>ASUS</span><span>MSI</span><span>GIGABYTE</span><span>AMD</span><span>NVIDIA</span><span>INTEL</span><span>CORSAIR</span><span>SAMSUNG</span><span>WD_BLACK</span><span>be quiet!</span>
         <span>ASUS</span><span>MSI</span><span>GIGABYTE</span><span>AMD</span><span>NVIDIA</span><span>INTEL</span><span>CORSAIR</span><span>SAMSUNG</span><span>WD_BLACK</span><span>be quiet!</span>
       </div>
     </div>
@@ -141,10 +134,10 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="kicker reveal">01 / Готовые решения</span>
+          <span class="kicker reveal">01 / Сборки</span>
           <h2 class="reveal">Соберите свой<br><em>стартовый ПК</em></h2>
         </div>
-        <p class="reveal">Три проверенные конфигурации для FHD, 2K и 4K. Любую можно изменить под ваш бюджет — состав и цену фиксируем до начала сборки.</p>
+        <p class="reveal">Три проверенные конфигурации для FHD, 2K и 4K. Любую можно изменить под ваш бюджет - состав и цену фиксируем до начала сборки.</p>
       </div>
 
       <div class="build-list">
@@ -214,47 +207,11 @@
       </div>
 
       <div class="process-grid">
-        <div class="saturn-stage reveal" data-live="false">
-          <div class="saturn-topbar">
-            <span>Saturn build / 3D</span>
-            <span>Потяните, чтобы повернуть</span>
-          </div>
-          <div class="saturn-canvas-wrap" id="saturnCanvasWrap">
-            <div class="saturn-fallback" aria-hidden="true">
-              <div class="fallback-glow"></div>
-              <div class="fallback-planet"></div>
-              <div class="fallback-ring ring-one"></div>
-              <div class="fallback-ring ring-two"></div>
-              <div class="fallback-ring ring-three"></div>
-            </div>
-            <canvas id="saturn-canvas" aria-label="Интерактивная 3D-модель Сатурна"></canvas>
-            <div class="saturn-blueprint" aria-hidden="true"></div>
-          </div>
-          <div class="saturn-meta">
-            <p>Сатурн — метафора сборки: много деталей, один центр тяжести. Каждый компонент на своём месте.</p>
-            <span>WebGL / интерактив</span>
-          </div>
-          <div class="parts-strip" aria-label="Комплектующие для сборки">
-            <figure>
-              <img src="img/part-motherboard.png" alt="Комплектующее для сборки ПК" loading="lazy" decoding="async">
-              <figcaption>01</figcaption>
-            </figure>
-            <figure>
-              <img src="img/part-gpu.png" alt="Комплектующее для сборки ПК" loading="lazy" decoding="async">
-              <figcaption>02</figcaption>
-            </figure>
-            <figure>
-              <img src="img/part-cooler.png" alt="Комплектующее для сборки ПК" loading="lazy" decoding="async">
-              <figcaption>03</figcaption>
-            </figure>
-          </div>
-        </div>
-
         <div class="guide">
           <div class="guide-intro reveal">
             <span class="kicker">Руководство по сборке</span>
             <h3>Как мы собираем ваш ПК</h3>
-            <p>Не «собрали и отправили», а последовательный процесс с проверкой на каждом шаге. Ниже — коротко о главном.</p>
+            <p>Последовательный процесс с проверкой на каждом шаге. Ниже - коротко о главном.</p>
           </div>
 
           <ol class="steps">
@@ -315,7 +272,7 @@
           <span class="kicker reveal">03 / Конфигуратор</span>
           <h2 class="reveal">Соберите ПК<br><em>под свой бюджет</em></h2>
         </div>
-        <p class="reveal">Выберите комплектующие — цена пересчитается сразу. Если сомневаетесь в совместимости, напишите: поможем и предложим альтернативу.</p>
+        <p class="reveal">Выберите комплектующие - цена пересчитается сразу. Если сомневаетесь в совместимости, напишите: поможем и предложим альтернативу.</p>
       </div>
 
       <div class="config-shell">
@@ -329,9 +286,9 @@
           </ul>
           <div class="config-total">
             <span>Итого</span>
-            <strong id="configTotal">— ₽</strong>
+            <strong id="configTotal"> - ₽</strong>
           </div>
-          <p class="config-note">Цена ориентировочная. Финальную смету фиксируем после проверки наличия комплектующих. Фотографии комплектующих иллюстративные — конкретную модель и ревизию подтверждаем в смете.</p>
+          <p class="config-note">Цена ориентировочная. Финальную смету фиксируем после проверки наличия комплектующих. Фотографии комплектующих иллюстративные - конкретную модель и ревизию подтверждаем в смете.</p>
           <button class="btn btn-gold btn-block" id="copyConfig" type="button">Скопировать конфигурацию</button>
           <a class="btn btn-line btn-block config-telegram" href="https://t.me/Pay4o0k333" target="_blank" rel="noopener">Обсудить в Telegram <span aria-hidden="true">↗</span></a>
           <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
@@ -513,10 +470,10 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="kicker reveal">05 / Подход</span>
+          <span class="kicker reveal">05 / Принципы</span>
           <h2 class="reveal">Почему с нами<br><em>спокойно</em></h2>
         </div>
-        <p class="reveal">Мы не продаём «самый мощный ПК на рынке». Мы собираем рабочий инструмент под вашу задачу и объясняем каждое решение.</p>
+        <p class="reveal">Собираем рабочий инструмент под вашу задачу и объясняем каждый выбор.</p>
       </div>
       <div class="principles-grid">
         <div class="principle reveal">
@@ -527,7 +484,7 @@
         <div class="principle reveal">
           <span class="principle-num">02</span>
           <h3>Фото каждого этапа</h3>
-          <p>Присылаем фото и видео распаковки, сборки и тестов. Вы видите реальный ПК, а не картинку из каталога.</p>
+          <p>Присылаем фото и видео распаковки, сборки и тестов. Вы видите реальный ПК: фото и видео с производства.</p>
         </div>
         <div class="principle reveal">
           <span class="principle-num">03</span>
@@ -578,7 +535,7 @@
             <ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-18 12 12)"/>
           </svg>
         </span>
-        <span>PCMASTER</span>
+        <span>PCchange</span>
       </a>
       <p>Сборка ПК под задачу. Подбор, сборка, тесты и поддержка.</p>
     </div>
@@ -589,13 +546,10 @@
       <a href="#parts">Комплектующие</a>
       <a href="#contact">Контакты</a>
     </nav>
-    <p class="footer-copy">© 2026 PCMASTER</p>
+    <p class="footer-copy">© 2026 PCchange. Политика данных: сайт не собирает персональные данные. Форма заказа демонстрационная.</p>
   </div>
 </footer>
 
-<script src="cosmos.js?v=2"></script>
-<script src="vendor/three.min.js"></script>
-<script src="saturn.js"></script>
 <script src="i18n.js?v=1"></script>
 <script src="home.js?v=4"></script>
 </body>
