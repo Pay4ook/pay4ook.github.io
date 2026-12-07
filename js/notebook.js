@@ -70,13 +70,14 @@ function measure(){
 }
 
 function prog(){
-  var r=notebook.getBoundingClientRect();
-  var vh=window.innerHeight||1;
-  var start=vh*0.85;
-  var end=-r.height*0.3;
-  var range=start-end;
-  if(range<=0)return 0;
-  return Math.max(0,Math.min(1,(start-r.top)/range));
+  var r=section.getBoundingClientRect();
+  var h=r.height;
+  var v=window.innerHeight;
+  if(h<=v)return 1;
+  var s=r.top;
+  var e=h-v;
+  if(e<=0)return 0;
+  return Math.max(0,Math.min(1,-s/e));
 }
 
 function tick(){
