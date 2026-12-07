@@ -74,23 +74,18 @@ function measure(){
 }
 
 function prog(){
-  var r=section.getBoundingClientRect();
-  var h=r.height;
-  var v=window.innerHeight;
-  if(h<=v)return 1;
-  var s=r.top;
-  var e=h-v;
-  if(e<=0)return 0;
-  return Math.max(0,Math.min(1,-s/e));
+  var r=notebook.getBoundingClientRect();
+  var vh=window.innerHeight||1;
+  var startLine=vh*0.75;
+  var endLine=-r.height+vh*0.25;
+  var range=startLine-endLine;
+  if(range<=0)return 0;
+  return Math.max(0,Math.min(1,(startLine-r.top)/range));
 }
 
 function tick(){
   if(!rects||!nbRect){measure();}
   var p=prog();
-  if(tick.call._lastP!==p){
-    if(typeof console!=="undefined")console.log("[notebook] p="+p.toFixed(3)+" s.top="+section.getBoundingClientRect().top.toFixed(0));
-    tick.call._lastP=p;
-  }
   var px=0,py=0,on=false;
 
   for(var idx=0;idx<lines.length;idx++){
@@ -117,30 +112,20 @@ function tick(){
     }
   }
 
-    // Покачивание блокнота при скролле
-    var sway=Math.sin(p*Math.PI*2)*8;
-    var tilt=-2+Math.sin(p*Math.PI*3)*1.8;
-    var lift=Math.cos(p*Math.PI*2)*5;
-    if(notebook&&!reduce){
-      notebook.style.transform='translate('+sway+'px,'+lift+'px) rotate('+tilt+'deg)';
-    }
-
-    if(pen){
-    pen.style.opacity=on?"1":"0";
-    if(on){
-      var tilt=-14+Math.sin(p*90)*1.5;
-      pen.style.transform="translate("+px+"px,"+py+"px) rotate("+tilt+"deg)";
-    }
+  // Покачивание блокнота синхронно со скроллом
+  var sway=Math.sin(p*Math.PI*2)*10;
+  var tilt=-2+Math.sin(p*Math.PI*3)*2;
+  var lift=Math.cos(p*Math.PI*2)*6;
+  if(notebook&&!reduce){
+    notebook.style.transform='translate('+sway+'px,'+lift+'px) rotate('+tilt+'deg)';
   }
 
-  // Покачивание блокнота при скролле
-  var sway=Math.sin(p*Math.PI*3)*6;
-  var tiltSway=-2+Math.sin(p*Math.PI*2)*1.5;
-  var lift=Math.cos(p*Math.PI*2)*4;
-  if(p<1||p>0){
-    notebook.style.transform="translate("+sway+"px,"+lift+"px) rotate("+tiltSway+"deg)";
-  }else{
-    notebook.style.transform="";
+  if(pen){
+    pen.style.opacity=on?"1":"0";
+    if(on){
+      var tiltPen=-14+Math.sin(p*90)*1.5;
+      pen.style.transform="translate("+px+"px,"+py+"px) rotate("+tiltPen+"deg)";
+    }
   }
 }
 

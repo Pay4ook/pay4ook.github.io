@@ -1251,6 +1251,7 @@ h3 {
 }
 
 .notebook {
+  position: relative;
   max-width: 560px;
   margin-inline: auto;
   padding: 44px 36px 40px;
