@@ -60,12 +60,16 @@ function measure(){
   rects=lines.map(function(l){
     return l.chars.map(function(s){
       var r=s.getBoundingClientRect();
-      if(r.width>0&&r.height>0){
+      if(!r.width&&!r.height){
+        r={left:s.offsetLeft,top:s.offsetTop,right:s.offsetLeft+1,bottom:s.offsetTop+1};
+      }
+      if(r.width>0||r.height>0){
         return{x:r.left-nbRect.left,y:r.top-nbRect.top+r.height*0.5,
                right:r.right-nbRect.left,midY:r.top-nbRect.top+r.height*0.5};
       }
-      return null;
-    }).filter(Boolean);
+      return{x:r.left-nbRect.left,y:r.top-nbRect.top+8,
+             right:r.right-nbRect.left||r.left-nbRect.left+10,midY:r.top-nbRect.top+4};
+    });
   });
 }
 
@@ -83,6 +87,10 @@ function prog(){
 function tick(){
   if(!rects||!nbRect){measure();}
   var p=prog();
+  if(tick.call._lastP!==p){
+    if(typeof console!=="undefined")console.log("[notebook] p="+p.toFixed(3)+" s.top="+section.getBoundingClientRect().top.toFixed(0));
+    tick.call._lastP=p;
+  }
   var px=0,py=0,on=false;
 
   for(var idx=0;idx<lines.length;idx++){
