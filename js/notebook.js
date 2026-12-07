@@ -50,13 +50,13 @@ function measure(){
 }
 
 function prog(){
-  var r=notebook.getBoundingClientRect();
-  var vh=window.innerHeight||1;
-  var startLine=vh*0.85;
-  var endLine=-r.height+vh*0.15;
-  var range=startLine-endLine;
-  if(range<=0)return 0;
-  return Math.max(0,Math.min(1,(startLine-r.top)/range));
+  var r=section.getBoundingClientRect();
+  var h=r.height;
+  var v=window.innerHeight;
+  if(h<=v)return 1;
+  var e=h-v;
+  if(e<=0)return 0;
+  return Math.max(0,Math.min(1,-r.top/e));
 }
 
 function tick(){
