@@ -4,28 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Зёрна — кофейня и пиццерия в Королёве</title>
-<meta name="description" content="Кофейня и пиццерия «Зёрна» в Королёве. Три точки, своя курьерская служба, капучино до 160 ₽. Учебный демо-проект.">
+<meta name="description" content="«Зёрна» в Королёве: кофе до 160 ₽, пицца 500–1000 ₽, три точки, доставка и самовывоз. Меню, адреса, часы работы. Учебный проект.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Зёрна — кофейня и пиццерия в Королёве">
-<meta property="og:description" content="Демо-сайт: тёплая палитра, рукописные акценты, реальные данные заведения.">
+<meta property="og:description" content="Кофейня и пиццерия «Зёрна» в Королёве: три точки, кофе до 160 ₽, пицца 500–1000 ₽, доставка и самовывоз.">
+<meta property="og:image" content="https://pay4ook.github.io/zerna/favicon.svg">
+<meta property="og:url" content="https://pay4ook.github.io/zerna/">
+<meta property="og:locale" content="ru_RU">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "CafeOrCoffeeShop",
+  "@type": ["Restaurant", "CafeOrCoffeeShop"],
   "name": "Зёрна",
   "servesCuisine": ["Европейская", "Пицца", "Кофе"],
-  "priceRange": "до 160 ₽",
+  "priceRange": "90–1000 ₽",
   "telephone": "+7 925 476-66-12",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "ул. Космонавта Стрекалова, 2А, стр. 2",
-    "addressLocality": "Королёв",
-    "addressRegion": "Московская область",
-    "addressCountry": "RU"
-  },
+  "address": [
+    {
+      "@type": "PostalAddress",
+      "streetAddress": "ул. Космонавта Стрекалова, 2А, стр. 2",
+      "addressLocality": "Королёв",
+      "addressRegion": "Московская область",
+      "addressCountry": "RU"
+    },
+    {
+      "@type": "PostalAddress",
+      "streetAddress": "проспект Космонавтов, 12А",
+      "addressLocality": "Королёв",
+      "addressRegion": "Московская область",
+      "addressCountry": "RU"
+    },
+    {
+      "@type": "PostalAddress",
+      "streetAddress": "проспект Космонавтов, 20Б",
+      "addressLocality": "Королёв",
+      "addressRegion": "Московская область",
+      "addressCountry": "RU"
+    }
+  ],
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "08:00", "closes": "22:00" }
+  ],
   "aggregateRating": { "@type": "AggregateRating", "ratingValue": "5.0", "reviewCount": "1262" },
   "hasMap": "https://yandex.ru/maps/?text=Зёрна%20Космонавта%20Стрекалова%202А%20Королёв",
   "sameAs": ["https://vk.ru/zerna_korolev"]
@@ -71,18 +93,68 @@ h1{font-size:clamp(30px,5.2vw,50px);font-weight:300;line-height:1.14;letter-spac
 h2{font-size:clamp(26px,4vw,40px);font-weight:300;line-height:1.18;letter-spacing:-.015em}
 h3{font-size:19px;font-weight:500;margin-bottom:8px}
 p.lead{font-size:clamp(15px,1.7vw,18px);color:var(--ink-soft);max-width:52ch}
-.sec{padding:clamp(64px,9vw,116px) 0}
+.sec{padding:clamp(64px,9vw,116px) 0;scroll-margin-top:88px}
+[id]{scroll-margin-top:88px}
 .bg-sage{background:var(--sage)}
 .bg-cream2{background:var(--cream-2)}
 
 /* ---------- header ---------- */
-header{position:sticky;top:0;z-index:50;background:rgba(244,232,219,.88);backdrop-filter:blur(10px);border-bottom:1px solid rgba(75,51,42,.09)}
-.nav{display:flex;align-items:center;gap:26px;height:74px}
-.logo{display:flex;align-items:center;gap:11px;margin-right:auto}
+.site-header{
+  position:fixed;top:0;left:0;right:0;z-index:80;
+  background:rgba(244,232,219,.94);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(75,51,42,.09);
+  transition:opacity .3s ease, transform .3s ease, box-shadow .3s ease;
+}
+.site-header .nav{display:flex;align-items:center;gap:22px;min-height:74px}
+.logo{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0}
 .logo svg{width:34px;height:34px;flex:none}
 .logo b{font-size:19px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
-.nav nav{display:flex;gap:24px;font-size:14px;color:var(--ink-soft)}
-.nav nav a:hover{color:var(--ink)}
+.main-nav{display:none;align-items:center;gap:22px;font-size:14px;color:var(--ink-soft)}
+.main-nav a{position:relative;padding:6px 0;transition:color .18s ease;white-space:nowrap}
+.main-nav a:hover{color:var(--ink)}
+.main-nav a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:1.5px;
+  background:var(--clay);transform:scaleX(0);transform-origin:left;transition:transform .2s ease;
+}
+.main-nav a.is-active,.main-nav a[aria-current="true"]{color:var(--ink)}
+.main-nav a.is-active::after,.main-nav a[aria-current="true"]::after{transform:scaleX(1)}
+.nav-cta{padding:11px 20px;font-size:13px;white-space:nowrap}
+.btn.nav-cta-desktop{display:none}
+.menu-toggle{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(75,51,42,.22);background:transparent;color:var(--ink);cursor:pointer;
+  flex:none;margin-left:auto;
+}
+.menu-toggle:hover{background:rgba(75,51,42,.05)}
+.menu-toggle svg{width:20px;height:20px}
+.mobile-panel{
+  position:absolute;top:calc(100% + 10px);left:12px;right:12px;
+  background:rgba(255,250,244,.98);border:1px solid rgba(75,51,42,.1);
+  border-radius:20px;box-shadow:var(--shadow);padding:14px;
+  opacity:0;transform:translateY(-8px);pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;
+}
+.site-header.menu-open .mobile-panel{opacity:1;transform:translateY(0);pointer-events:auto}
+.mobile-panel nav{display:flex;flex-direction:column;gap:2px}
+.mobile-panel a{display:block;padding:12px 10px;border-radius:12px;font-size:15px;color:var(--ink)}
+.mobile-panel a:hover{background:rgba(75,51,42,.05)}
+.mobile-panel a.is-active{background:rgba(185,203,194,.28);color:var(--ink)}
+.mobile-panel .mobile-cta{margin-top:10px;width:100%}
+/* No-JS: show regular links instead of the burger */
+html:not(.js) .main-nav{display:flex}
+html:not(.js) .nav-cta-desktop{display:inline-flex}
+html:not(.js) .menu-toggle{display:none}
+html:not(.js) .mobile-panel{display:none}
+.nav-overlay{
+  position:fixed;inset:0;background:rgba(75,51,42,.18);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:70;
+}
+.nav-overlay.is-open{opacity:1;pointer-events:auto}
+/* JS enhancement: header is visible at the top, hides on scroll up, returns on scroll down */
+.js .site-header{opacity:0;transform:translateY(-8px);pointer-events:none}
+.js .site-header.is-visible{opacity:1;transform:translateY(0);pointer-events:auto;box-shadow:0 10px 28px -24px rgba(75,51,42,.45)}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:9px;
   padding:14px 26px;border-radius:999px;font-size:14px;font-weight:500;
@@ -94,7 +166,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(244,232,219,.88);backdro
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(75,51,42,.35)}
 .btn.ghost:hover{background:rgba(75,51,42,.06)}
 .btn.ghost:active{background:rgba(75,51,42,.14);transform:translateY(1px) scale(.975)}
-a:focus-visible,button:focus-visible{outline:2.5px solid var(--clay);outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2.5px solid var(--clay);outline-offset:3px}
 
 /* ---------- hero ---------- */
 .hero{position:relative;padding:clamp(46px,7vw,92px) 0 clamp(58px,8vw,104px);overflow:hidden}
@@ -211,50 +283,146 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
   font-weight:600;margin-bottom:14px;
 }
 
+
+/* ---------- menu cards / paper menu ---------- */
+.menu-section .wrap > h2,.menu-section .wrap > .eyebrow{max-width:900px}
+.menu-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:34px}
+.menu-card{
+  background:linear-gradient(180deg, rgba(255,250,244,.96), rgba(255,250,244,.86));
+  border:1px solid rgba(75,51,42,.12);border-radius:24px;
+  padding:28px 24px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.menu-card::before{
+  content:"";position:absolute;inset:10px;border:1px dashed rgba(75,51,42,.16);
+  border-radius:18px;pointer-events:none;
+}
+.menu-card > *{position:relative;z-index:1}
+.menu-card__head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.menu-card__head h3{margin:0;font-size:30px;font-weight:400;line-height:1.1;font-family:'Great Vibes',cursive;color:var(--clay)}
+.menu-card__head p{margin:6px 0 0;font-size:13px;color:var(--ink-soft);max-width:30ch}
+.menu-card__badge{
+  flex:none;padding:7px 12px;border-radius:999px;background:rgba(185,203,194,.45);
+  color:var(--ink);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;
+}
+.menu-list{list-style:none;display:flex;flex-direction:column;gap:14px}
+.menu-item{display:flex;flex-direction:column;gap:4px}
+.menu-item__row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline}
+.menu-item__name{font-size:15px;font-weight:500;color:var(--ink)}
+.menu-item__dots{border-bottom:1.5px dotted rgba(75,51,42,.35);transform:translateY(-4px);min-width:20px}
+.menu-item__price{font-size:15px;font-weight:600;white-space:nowrap}
+.menu-item__meta{font-size:12px;color:var(--ink-soft);line-height:1.5;padding-right:52px}
+.menu-note{margin-top:18px;font-size:12.5px;color:var(--ink-soft);line-height:1.55}
+
+/* ---------- places details ---------- */
+.places-intro{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:8px}
+.places-intro p{max-width:56ch;color:var(--ink-soft);font-size:14px}
+.place{gap:10px}
+.place-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.place-badge{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);background:rgba(185,203,194,.35);padding:5px 9px;border-radius:999px}
+.place-meta{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink-soft)}
+.place-meta li{display:flex;gap:8px;align-items:flex-start}
+.place-meta b{color:var(--ink);font-weight:500;min-width:58px}
+.place-meta a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(75,51,42,.28);text-underline-offset:3px}
+.place-meta a:hover{text-decoration-color:var(--clay)}
+
+/* ---------- delivery ---------- */
+.delivery-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;margin-top:34px;align-items:stretch}
+.delivery-card,.delivery-aside{background:var(--white);border:1px solid rgba(75,51,42,.1);border-radius:24px;box-shadow:var(--shadow)}
+.delivery-card{padding:28px}
+.delivery-list{list-style:none;display:flex;flex-direction:column;gap:0;margin-top:10px}
+.delivery-list li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-bottom:1px dashed rgba(75,51,42,.2);font-size:14px}
+.delivery-list li:last-child{border-bottom:0;padding-bottom:0}
+.delivery-list .k{font-weight:600;color:var(--ink)}
+.delivery-list .v{color:var(--ink-soft);line-height:1.6}
+.delivery-aside{padding:28px;background:linear-gradient(180deg,#fffaf4,#f4e8db)}
+.delivery-aside h3{margin-bottom:10px}
+.delivery-aside p{font-size:14px;color:var(--ink-soft);margin-bottom:14px}
+.delivery-aside .chips{margin-top:10px}
+.delivery-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+
+/* ---------- reveal ---------- */
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease, transform .55s ease}
+.js .reveal.is-visible{opacity:1;transform:none}
 /* ---------- responsive ---------- */
 @media(max-width:980px){
+  .hero{padding-top:100px}
   .hero-grid,.menu,.order{grid-template-columns:1fr}
   .places{grid-template-columns:1fr 1fr}
   .why{grid-template-columns:1fr 1fr}
   .foot{grid-template-columns:1fr 1fr}
-  .nav nav{display:none}
+  .menu-cards,.delivery-grid{grid-template-columns:1fr}
+  .delivery-list li{grid-template-columns:130px 1fr}
+  .site-header .nav{min-height:68px;gap:12px}
 }
 @media(max-width:620px){
   .wrap{width:min(1160px,100% - 32px)}
-  .nav{height:66px}
+  .hero{padding-top:92px}
+  .site-header .nav{min-height:64px;gap:10px}
   .hero-facts{gap:20px}
-  .places,.why,.foot{grid-template-columns:1fr}
+  .places,.why,.foot,.menu-cards,.delivery-grid{grid-template-columns:1fr}
   .cup-card{padding:24px}
+  .menu-card{padding:22px 18px}
+  .menu-item__meta{padding-right:0}
+  .delivery-card,.delivery-aside{padding:22px 18px}
+  .delivery-list li{grid-template-columns:1fr;gap:4px}
+  .places-intro{flex-direction:column;align-items:flex-start}
+  .menu-card__head{gap:10px}
+  .menu-card__head h3{font-size:26px}
+  .menu-card__badge{font-size:10px;padding:6px 9px}
 }
 @media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .strip-track{animation:none}
+  .js .reveal{opacity:1!important;transform:none!important}
   html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
 
-<header>
+<header class="site-header is-visible" id="siteHeader">
   <div class="wrap nav">
-    <a class="logo" href="#top">
+    <a class="logo" href="#top" aria-label="Зёрна — на главную">
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <path d="M20 4c7 6 10 11 10 17a10 10 0 0 1-20 0c0-6 3-11 10-17Z" fill="#b9cbc2" stroke="#4b332a" stroke-width="1.8" stroke-linejoin="round"/>
         <path d="M20 13v18" stroke="#4b332a" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
       <b>Зёрна</b>
     </a>
-    <nav>
-      <a href="#places">Точки</a>
-      <a href="#menu">Цены</a>
-      <a href="#why">Почему мы</a>
+
+    <nav class="main-nav" aria-label="Основная навигация">
+      <a href="#coffee" data-nav-link>Кофе</a>
+      <a href="#pizza" data-nav-link>Пицца</a>
+      <a href="#places" data-nav-link>Точки</a>
+      <a href="#delivery" data-nav-link>Доставка</a>
     </nav>
-    <a class="btn" href="#order">Заказать</a>
+
+    <a class="btn nav-cta nav-cta-desktop" href="#order">Заказать</a>
+
+    <button class="menu-toggle" type="button" id="menuToggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobilePanel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
+    </button>
+
+    <div class="mobile-panel" id="mobilePanel">
+      <nav aria-label="Мобильная навигация">
+        <a href="#coffee" data-nav-link>Кофе</a>
+        <a href="#pizza" data-nav-link>Пицца</a>
+        <a href="#places" data-nav-link>Точки</a>
+        <a href="#delivery" data-nav-link>Доставка</a>
+      </nav>
+      <a class="btn nav-cta mobile-cta" href="#order">Заказать</a>
+    </div>
   </div>
 </header>
+<div class="nav-overlay" id="navOverlay" aria-hidden="true"></div>
+
+<main id="main">
 
 <!-- HERO -->
 <section class="hero" id="top">
-  <div class="wrap hero-grid">
+  <div class="wrap hero-grid reveal">
     <div>
       <div class="eyebrow">Королёв · кофейня и пиццерия</div>
       <h1>
@@ -322,77 +490,126 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
 </div>
 
 <!-- PLACES -->
-<section class="sec bg-cream2">
+<section class="sec bg-cream2" id="places">
   <div class="wrap">
-    <div class="eyebrow">Где мы находимся</div>
-    <h2>Три точки<br>в Королёве</h2>
+    <div class="places-intro reveal">
+      <div>
+        <div class="eyebrow">Где мы находимся</div>
+        <h2>Три точки<br>в Королёве</h2>
+      </div>
+      <p>Заглядывайте за кофе по дороге, забирайте пиццу сами или оформляйте доставку. Часы работы и телефон уточняйте перед визитом.</p>
+    </div>
+
     <div class="places">
-      <div class="place">
-        <div class="num">1</div>
+      <article class="place reveal">
+        <div class="place-top"><div class="num">1</div><span class="place-badge">Кофе + пицца</span></div>
         <address>ул. Космонавта Стрекалова, 2А, стр. 2</address>
-        <small>Кофейня · пиццерия · кафе</small>
+        <small>Королёв, Московская область</small>
+        <ul class="place-meta">
+          <li><b>Часы</b><span>Ежедневно 09:00–22:00</span></li>
+          <li><b>Телефон</b><a href="tel:+79254766612">+7 925 476-66-12</a></li>
+        </ul>
         <a class="go" target="_blank" rel="noopener" href="https://yandex.ru/maps/?text=%D0%97%D1%91%D1%80%D0%BD%D0%B0%20%D0%9A%D0%BE%D1%81%D0%BC%D0%BE%D0%BD%D0%B0%D0%B2%D1%82%D0%B0%20%D0%A1%D1%82%D1%80%D0%B5%D0%BA%D0%B0%D0%BB%D0%BE%D0%B2%D0%B0%202%D0%90%20%D0%9A%D0%BE%D1%80%D0%BE%D0%BB%D1%91%D0%B2">Открыть на карте →</a>
-      </div>
-      <div class="place">
-        <div class="num">2</div>
+      </article>
+
+      <article class="place reveal">
+        <div class="place-top"><div class="num">2</div><span class="place-badge">Кофейня</span></div>
         <address>проспект Космонавтов, 12А</address>
-        <small>Кофейня · пиццерия</small>
+        <small>Королёв, Московская область</small>
+        <ul class="place-meta">
+          <li><b>Часы</b><span>Ежедневно 08:00–22:00</span></li>
+          <li><b>Телефон</b><a href="tel:+79254766612">+7 925 476-66-12</a></li>
+        </ul>
         <a class="go" target="_blank" rel="noopener" href="https://yandex.ru/maps/?text=%D0%97%D1%91%D1%80%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9A%D0%BE%D1%81%D0%BC%D0%BE%D0%BD%D0%B0%D0%B2%D1%82%D0%BE%D0%B2%2012%D0%90%20%D0%9A%D0%BE%D1%80%D0%BE%D0%BB%D1%91%D0%B2">Открыть на карте →</a>
-      </div>
-      <div class="place">
-        <div class="num">3</div>
-        <address>проспект Космонавтов</address>
-        <small>Кофейня · пиццерия</small>
-        <a class="go" target="_blank" rel="noopener" href="https://yandex.ru/maps/?text=%D0%97%D1%91%D1%80%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9A%D0%BE%D1%81%D0%BC%D0%BE%D0%BD%D0%B0%D0%B2%D1%82%D0%BE%D0%B2%20%D0%9A%D0%BE%D1%80%D0%BE%D0%BB%D1%91%D0%B2">Открыть на карте →</a>
-      </div>
+      </article>
+
+      <article class="place reveal">
+        <div class="place-top"><div class="num">3</div><span class="place-badge">Кофейня</span></div>
+        <address>проспект Космонавтов, 20Б</address>
+        <small>Королёв, Московская область</small>
+        <ul class="place-meta">
+          <li><b>Часы</b><span>Ежедневно 08:00–22:00</span></li>
+          <li><b>Телефон</b><a href="tel:+79254766612">+7 925 476-66-12</a></li>
+        </ul>
+        <a class="go" target="_blank" rel="noopener" href="https://yandex.ru/maps/?text=%D0%97%D1%91%D1%80%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9A%D0%BE%D1%81%D0%BC%D0%BE%D0%BD%D0%B0%D0%B2%D1%82%D0%BE%D0%B2%2020%D0%91%20%D0%9A%D0%BE%D1%80%D0%BE%D0%BB%D1%91%D0%B2">Открыть на карте →</a>
+      </article>
     </div>
   </div>
 </section>
 
 <!-- MENU -->
-<section class="sec">
-  <div class="wrap menu">
-    <div>
-      <div class="eyebrow">Средние цены</div>
-      <h2>Без сюрпризов<br>в чеке</h2>
-      <div class="price-list">
-        <div class="price-row"><span>Капучино</span><span class="dots"></span><i>до 160 ₽</i></div>
-        <div class="price-row"><span>Кофе с собой</span><span class="dots"></span><i>есть</i></div>
-        <div class="price-row"><span>Предзаказ онлайн</span><span class="dots"></span><i>есть</i></div>
-        <div class="price-row"><span>Доставка</span><span class="dots"></span><i>своя служба</i></div>
-        <div class="price-row"><span>Средний счёт</span><span class="dots"></span><b>500–1000 ₽</b></div>
+<section class="sec menu-section" id="menu">
+  <div class="wrap">
+    <div class="places-intro reveal">
+      <div>
+        <div class="eyebrow">Меню заведения</div>
+        <h2 id="coffee">Кофе и пицца<br>на каждый день</h2>
       </div>
-      <p class="note">
-        Цифры взяты из открытой карточки заведения в Яндекс.Картах.
-        Актуальное меню уточняйте по телефону или в мессенджерах заведения.
-      </p>
+      <p>Позиции и цены собраны для демо-страницы. Актуальный состав и наличие уточняйте в кофейне или по телефону.</p>
     </div>
 
-    <div>
-      <svg viewBox="0 0 420 330" fill="none" role="img" aria-label="Иллюстрация пиццы">
-        <circle cx="212" cy="168" r="140" fill="#eadbca"/>
-        <circle cx="212" cy="168" r="112" fill="#f6dcae"/>
-        <circle cx="212" cy="168" r="96" fill="#e9b96f"/>
-        <g fill="#b6402f">
-          <circle cx="168" cy="120" r="17"/><circle cx="252" cy="132" r="15"/>
-          <circle cx="206" cy="196" r="18"/><circle cx="278" cy="200" r="14"/>
-          <circle cx="146" cy="204" r="13"/>
-        </g>
-        <g fill="#7f9a63">
-          <ellipse cx="222" cy="152" rx="13" ry="8" transform="rotate(-24 222 152)"/>
-          <ellipse cx="176" cy="170" rx="12" ry="7" transform="rotate(18 176 170)"/>
-          <ellipse cx="252" cy="176" rx="12" ry="7" transform="rotate(-8 252 176)"/>
-        </g>
-        <path d="M300 60c26-14 52-4 62 14" stroke="#b9cbc2" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="78" cy="72" r="10" fill="#b9cbc2"/>
-      </svg>
-      <div class="chips">
-        <span class="chip">Европейская кухня</span>
-        <span class="chip">Пицца</span>
-        <span class="chip">Кофе с собой</span>
-        <span class="chip">Еда навынос</span>
-        <span class="chip">Можно с собакой</span>
-      </div>
+    <div class="menu-cards">
+      <article class="menu-card reveal">
+        <div class="menu-card__head">
+          <div>
+            <h3>Кофе</h3>
+            <p>Классика и мягкие молочные вкусы</p>
+          </div>
+          <span class="menu-card__badge">до 160 ₽</span>
+        </div>
+        <ul class="menu-list">
+          <li class="menu-item">
+            <div class="menu-item__row"><span class="menu-item__name">Капучино</span><span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">140 ₽</span></div>
+            <div class="menu-item__meta">250 мл · эспрессо, молоко, воздушная пенка</div>
+          </li>
+          <li class="menu-item">
+            <div class="menu-item__row"><span class="menu-item__name">Латте</span><span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">160 ₽</span></div>
+            <div class="menu-item__meta">350 мл · мягкий кофе с большим количеством молока</div>
+          </li>
+          <li class="menu-item">
+            <div class="menu-item__row"><span class="menu-item__name">Эспрессо</span><span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">90 ₽</span></div>
+            <div class="menu-item__meta">40 мл · насыщенный вкус, плотная крема</div>
+          </li>
+          <li class="menu-item">
+            <div class="menu-item__row"><span class="menu-item__name">Раф</span><span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">160 ₽</span></div>
+            <div class="menu-item__meta">300 мл · сливочно-ванильный вкус, нежная текстура</div>
+          </li>
+          <li class="menu-item">
+            <div class="menu-item__row"><span class="menu-item__name">Айс латте</span><span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">160 ₽</span></div>
+            <div class="menu-item__meta">350 мл · эспрессо, молоко, лёд</div>
+          </li>
+        </ul>
+        <p class="menu-note">Молоко и сироп можно подобрать по вкусу — спросите на кассе.</p>
+      </article>
+
+      <article class="menu-card reveal" id="pizza">
+        <div class="menu-card__head">
+          <div>
+            <h3>Пицца</h3>
+            <p>Горячая, ароматная, на компанию и на одного</p>
+          </div>
+          <span class="menu-card__badge">500–1000 ₽</span>
+        </div>
+        <ul class="menu-list">
+          <li class="menu-item">
+            <div class="menu-item__row"><span class="menu-item__name">Маргарита</span><span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">500 ₽</span></div>
+            <div class="menu-item__meta">520 г · томатный соус, моцарелла, томаты, базилик</div>
+          </li>
+          <li class="menu-item">
+            <div class="menu-item__row"><span class="menu-item__name">Пепперони</span><span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">650 ₽</span></div>
+            <div class="menu-item__meta">560 г · томатный соус, моцарелла, пепперони</div>
+          </li>
+          <li class="menu-item">
+            <div class="menu-item__row"><span class="menu-item__name">4 сыра</span><span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">750 ₽</span></div>
+            <div class="menu-item__meta">540 г · моцарелла, чеддер, дорблю, пармезан, сливочный соус</div>
+          </li>
+          <li class="menu-item">
+            <div class="menu-item__row"><span class="menu-item__name">Гавайская</span><span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">700 ₽</span></div>
+            <div class="menu-item__meta">580 г · томатный соус, моцарелла, курица, ананас</div>
+          </li>
+        </ul>
+        <p class="menu-note">Цены указаны в рублях. Состав и граммовки — демонстрационные для макета.</p>
+      </article>
     </div>
   </div>
 </section>
@@ -402,7 +619,7 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
   <div class="wrap">
     <div class="eyebrow">Что отмечают гости</div>
     <h2>Кофе с собой,<br>пицца и <span class="script" style="font-size:1.35em;color:var(--clay)">своя доставка</span></h2>
-    <div class="why">
+    <div class="why reveal">
       <div class="why-card">
         <svg viewBox="0 0 32 32" fill="none" stroke="#4b332a" stroke-width="2"><path d="M16 4l3.6 7.3 8 1.2-5.8 5.7 1.4 8-7.2-3.8-7.2 3.8 1.4-8L4.4 12.5l8-1.2L16 4Z" stroke-linejoin="round"/></svg>
         <h3>Рейтинг 5,0</h3>
@@ -427,47 +644,107 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
   </div>
 </section>
 
-<!-- ORDER -->
-<section class="sec" id="order">
-  <div class="wrap order">
-    <div>
-      <div class="eyebrow">Форма заявки</div>
-      <h2>Закажите<br>кофе или пиццу</h2>
-      <p class="lead" style="margin-top:18px">
-        Оставьте номер — перезвоним и подтвердим заказ.
-        Форма показывает, как будет работать настоящий сайт заведения.
-      </p>
+<!-- DELIVERY -->
+<section class="sec" id="delivery">
+  <div class="wrap">
+    <div class="places-intro reveal">
+      <div>
+        <div class="eyebrow">Доставка</div>
+        <h2>Привезём кофе и пиццу<br>в удобное время</h2>
+      </div>
+      <p>Доставка по Королёву. Для самовывоза заказ можно забрать в ближайшей точке «Зёрна».</p>
     </div>
 
-    <form id="orderForm" novalidate>
+    <div class="delivery-grid">
+      <div class="delivery-card reveal">
+        <ul class="delivery-list">
+          <li><span class="k">Зона</span><span class="v">Королёв — уточняйте адрес при оформлении</span></li>
+          <li><span class="k">Время</span><span class="v">Обычно 30–60 минут, зависит от загрузки и адреса</span></li>
+          <li><span class="k">Минимальный заказ</span><span class="v">от 500 ₽</span></li>
+          <li><span class="k">Стоимость</span><span class="v">уточняется оператором / на кассе (демо)</span></li>
+          <li><span class="k">Самовывоз</span><span class="v">бесплатно из любой точки — готовим к удобному времени</span></li>
+        </ul>
+      </div>
+
+      <aside class="delivery-aside reveal">
+        <h3>Как заказать</h3>
+        <p>Выберите позицию, оставьте телефон и способ получения. Мы свяжемся для подтверждения.</p>
+        <div class="chips">
+          <span class="chip">Кофе до 160 ₽</span>
+          <span class="chip">Пицца 500–1000 ₽</span>
+          <span class="chip">Оплата наличными / картой</span>
+        </div>
+        <div class="delivery-cta">
+          <a class="btn" href="#order">Заполнить форму</a>
+          <a class="btn ghost" href="tel:+79254766612">Позвонить</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER -->
+<section class="sec bg-cream2" id="order">
+  <div class="wrap order">
+    <div class="reveal">
+      <div class="eyebrow">Форма заказа</div>
+      <h2>Заказать<br>кофе или пиццу</h2>
+      <p class="lead" style="margin-top:18px">
+        Заполните форму — это демо-сценарий оформления. Данные не отправляются на сервер.
+        Для реального заказа свяжитесь по телефону или в мессенджере.
+      </p>
+      <p class="note" style="margin-top:16px">Учебный проект: форма показывает поведение интерфейса, но не передаёт заявку в заведение.</p>
+    </div>
+
+    <form id="orderForm" novalidate class="reveal">
       <div class="field">
-        <label for="f-name">Как к вам обращаться</label>
-        <input id="f-name" name="name" type="text" placeholder="Имя" required>
+        <label for="f-name">Имя</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required>
       </div>
       <div class="field">
         <label for="f-phone">Телефон</label>
-        <input id="f-phone" name="phone" type="tel" inputmode="tel" placeholder="+7 900 000-00-00" required>
+        <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (900) 000-00-00" required>
       </div>
       <div class="field">
-        <label for="f-place">Точка</label>
-        <select id="f-place" name="place">
-          <option>Космонавта Стрекалова, 2А, стр. 2</option>
-          <option>проспект Космонавтов, 12А</option>
-          <option>проспект Космонавтов</option>
+        <label for="f-item">Что хотите заказать</label>
+        <select id="f-item" name="item">
+          <option value="Капучино">Капучино — 140 ₽</option>
+          <option value="Латте">Латте — 160 ₽</option>
+          <option value="Эспрессо">Эспрессо — 90 ₽</option>
+          <option value="Раф">Раф — 160 ₽</option>
+          <option value="Айс латте">Айс латте — 160 ₽</option>
+          <option value="Маргарита">Пицца Маргарита — 500 ₽</option>
+          <option value="Пепперони">Пицца Пепперони — 650 ₽</option>
+          <option value="4 сыра">Пицца 4 сыра — 750 ₽</option>
+          <option value="Гавайская">Пицца Гавайская — 700 ₽</option>
         </select>
       </div>
       <div class="field">
-        <label for="f-comment">Что нужно</label>
-        <textarea id="f-comment" name="comment" placeholder="Например: два капучино и пицца на вынос"></textarea>
+        <label for="f-mode">Способ получения</label>
+        <select id="f-mode" name="mode">
+          <option value="Самовывоз">Самовывоз</option>
+          <option value="Доставка">Доставка</option>
+        </select>
+      </div>
+      <div class="field" id="addressField" hidden>
+        <label for="f-address">Адрес доставки</label>
+        <input id="f-address" name="address" type="text" autocomplete="street-address" placeholder="Улица, дом, подъезд">
+      </div>
+      <div class="field">
+        <label for="f-comment">Комментарий к заказу</label>
+        <textarea id="f-comment" name="comment" placeholder="Например: капучино без сахара, позвонить за 10 минут"></textarea>
       </div>
       <label class="consent">
-        <input type="checkbox" id="f-consent" required>
-        <span>Согласен на обработку персональных данных и получение звонка по заявке.</span>
+        <input type="checkbox" id="f-consent" name="consent">
+        <span>Согласен(а) на обработку данных для связи по заказу (демо).</span>
       </label>
       <button class="btn" type="submit">Отправить заявку</button>
+      <p class="note" style="margin-top:12px">Учебный проект, данные не отправляются.</p>
     </form>
   </div>
 </section>
+
+</main>
 
 <!-- FOOTER -->
 <footer>
@@ -518,22 +795,176 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
 
 <script>
 (function(){
+  document.documentElement.classList.add('js');
+
+  /* ---- sticky header + mobile menu + active nav ---- */
+  var header = document.getElementById('siteHeader');
+  var toggle = document.getElementById('menuToggle');
+  var overlay = document.getElementById('navOverlay');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('[data-nav-link]'));
+
+  function setMenu(open){
+    if(!header || !toggle) return;
+    header.classList.toggle('menu-open', !!open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    if(overlay) overlay.classList.toggle('is-open', !!open);
+  }
+  function closeMenu(){ setMenu(false); }
+
+  if(toggle){
+    toggle.addEventListener('click', function(){
+      var isOpen = header && header.classList.contains('menu-open');
+      setMenu(!isOpen);
+    });
+  }
+  if(overlay){ overlay.addEventListener('click', closeMenu); }
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMenu(); });
+  window.addEventListener('resize', function(){ if(window.innerWidth > 980) closeMenu(); });
+
+  if(header){
+    header.addEventListener('click', function(e){
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if(a) closeMenu();
+    });
+  }
+
+  var lastScrollY = window.scrollY;
+  var scrollDelta = 6;
+
+  function updateHeader(){
+    if(!header) return;
+    var y = window.scrollY;
+
+    if(y <= 200){
+      header.classList.add('is-visible');
+      lastScrollY = y;
+      return;
+    }
+
+    var diff = y - lastScrollY;
+    if(diff > scrollDelta){
+      header.classList.add('is-visible');
+      lastScrollY = y;
+    } else if(diff < -scrollDelta){
+      header.classList.remove('is-visible');
+      closeMenu();
+      lastScrollY = y;
+    }
+  }
+
+  if(header) header.classList.add('is-visible');
+  window.addEventListener('scroll', updateHeader, {passive:true});
+  updateHeader();
+
+  var sectionIds = ['coffee','pizza','places','delivery','order'];
+  var sections = sectionIds.map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  function setActive(id){
+    navLinks.forEach(function(link){
+      var same = link.getAttribute('href') === '#' + id;
+      link.classList.toggle('is-active', same);
+      if(same) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  if('IntersectionObserver' in window && sections.length){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-25% 0px -55% 0px', threshold: 0.01 });
+    sections.forEach(function(sec){ io.observe(sec); });
+  } else {
+    var onScrollActive = function(){
+      var best = '';
+      for(var i=0;i<sections.length;i++){
+        var r = sections[i].getBoundingClientRect();
+        if(r.top <= window.innerHeight * 0.35 && r.bottom >= window.innerHeight * 0.35){ best = sections[i].id; break; }
+      }
+      if(best) setActive(best);
+    };
+    window.addEventListener('scroll', onScrollActive, {passive:true});
+    onScrollActive();
+  }
+
+  /* ---- gentle reveal ---- */
+  var reduceMotion = false;
+  try { reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e) {}
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if(reduceMotion || !('IntersectionObserver' in window)){
+    reveals.forEach(function(el){ el.classList.add('is-visible'); });
+  } else {
+    var revealObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    reveals.forEach(function(el){ revealObserver.observe(el); });
+  }
+})();
+
+(function(){
   var form = document.getElementById('orderForm');
   if(!form) return;
+
+  var nameEl = document.getElementById('f-name');
+  var phoneEl = document.getElementById('f-phone');
+  var consentEl = document.getElementById('f-consent');
+  var modeEl = document.getElementById('f-mode');
+  var addrWrap = document.getElementById('addressField');
+  var addrEl = document.getElementById('f-address');
+
+  function formatPhone(value){
+    var d = (value || '').replace(/\D/g,'');
+    if(!d) return '';
+    if(d.charAt(0) === '8') d = '7' + d.slice(1);
+    if(d.charAt(0) !== '7') d = '7' + d;
+    d = d.slice(0,11);
+    var out = '+7';
+    if(d.length > 1) out += ' (' + d.slice(1,4);
+    if(d.length >= 4) out += ') ' + d.slice(4,7);
+    if(d.length >= 7) out += '-' + d.slice(7,9);
+    if(d.length >= 9) out += '-' + d.slice(9,11);
+    return out;
+  }
+
+  function syncMode(){
+    var delivery = modeEl && modeEl.value === 'Доставка';
+    if(addrWrap) addrWrap.hidden = !delivery;
+    if(addrEl) addrEl.required = !!delivery;
+    if(!delivery && addrEl) addrEl.value = '';
+  }
+
+  if(phoneEl){
+    phoneEl.addEventListener('input', function(e){ e.target.value = formatPhone(e.target.value); });
+    phoneEl.addEventListener('focus', function(){ if(!phoneEl.value) phoneEl.value = '+7 ('; });
+    phoneEl.addEventListener('blur', function(){
+      if(phoneEl.value === '+7 (' || phoneEl.value === '+7') phoneEl.value = '';
+    });
+  }
+  if(modeEl){ modeEl.addEventListener('change', syncMode); syncMode(); }
+
   form.addEventListener('submit', function(e){
     e.preventDefault();
-    var name = document.getElementById('f-name').value.trim();
-    var phone = document.getElementById('f-phone').value.trim();
-    var consent = document.getElementById('f-consent').checked;
-    if(!name){ alert('Введите имя'); return; }
-    if(phone.replace(/\D/g,'').length < 10){ alert('Введите полный номер телефона'); return; }
-    if(!consent){ alert('Нужно согласие на обработку данных'); return; }
+    var name = nameEl ? nameEl.value.trim() : '';
+    var phone = phoneEl ? phoneEl.value.trim() : '';
+    var consent = !!(consentEl && consentEl.checked);
+    var mode = modeEl ? modeEl.value : '';
+    var address = addrEl ? addrEl.value.trim() : '';
 
-form.innerHTML =
+    if(!name){ alert('Укажите имя'); if(nameEl) nameEl.focus(); return; }
+    if(phone.replace(/\D/g,'').length < 11){ alert('Укажите корректный номер телефона'); if(phoneEl) phoneEl.focus(); return; }
+    if(mode === 'Доставка' && address.length < 8){ alert('Укажите адрес доставки'); if(addrEl) addrEl.focus(); return; }
+    if(!consent){ alert('Нужно согласие на обработку данных'); if(consentEl) consentEl.focus(); return; }
+
+    form.innerHTML =
       '<div class="done">' +
-        '<svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="26" fill="#b9cbc2"/><path d="M17 29l8 8 15-16" stroke="#4b332a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '<b>Это демо-версия</b>' +
-        '<p>Заказ не отправляется, ничего не оплачивается и данные никуда не передаются. Сайт собран для портфолио.</p>' +
+        '<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#b9cbc2"/><path d="M17 29l8 8 15-16" stroke="#4b332a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '<b>Заявка оформлена (демо)</b>' +
+        '<p>Учебный проект: данные не отправляются и не сохраняются. Для реального заказа позвоните по телефону +7 925 476-66-12.</p>' +
       '</div>';
   });
 })();
