@@ -196,7 +196,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   background:var(--white);border-radius:var(--r);padding:34px;
   box-shadow:var(--shadow);position:relative;
 }
-.cup-card svg{width:100%;height:auto}
+.cup-card > svg{width:100%;height:auto}
+.food-doodle{
+  position:absolute;z-index:2;width:96px;pointer-events:none;
+  filter:drop-shadow(0 10px 14px rgba(75,51,42,.12));
+}
+.food-doodle svg{display:block;width:100%;height:auto}
+.food-doodle--pizza{left:-34px;top:44px;transform:rotate(-10deg)}
+.food-doodle--burger{right:-30px;bottom:118px;transform:rotate(8deg)}
 .cup-tag{
   position:absolute;bottom:22px;left:24px;right:24px;
   background:var(--cream);border-radius:18px;padding:13px 16px;
@@ -352,6 +359,9 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
 @media(max-width:980px){
   .hero{padding-top:100px}
   .hero-grid,.menu,.order{grid-template-columns:1fr}
+  .food-doodle{width:82px}
+  .food-doodle--pizza{left:-16px;top:24px}
+  .food-doodle--burger{right:-14px;bottom:110px}
   .places{grid-template-columns:1fr 1fr}
   .why{grid-template-columns:1fr 1fr}
   .foot{grid-template-columns:1fr 1fr}
@@ -362,6 +372,9 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
 @media(max-width:620px){
   .wrap{width:min(1160px,100% - 32px)}
   .hero{padding-top:92px}
+  .food-doodle{width:74px}
+  .food-doodle--pizza{left:-8px;top:8px}
+  .food-doodle--burger{right:-6px;bottom:100px}
   .site-header .nav{min-height:64px;gap:10px}
   .hero-facts{gap:20px}
   .places,.why,.foot,.menu-cards,.delivery-grid{grid-template-columns:1fr}
@@ -453,6 +466,27 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
     </div>
 
     <div class="cup-card">
+      <div class="food-doodle food-doodle--pizza" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none">
+          <path d="M18 34 60 108 102 34c-27-15-57-15-84 0Z" fill="#f0d29c" stroke="#4b332a" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M18 34c9-13 75-13 84 0" stroke="#c76f45" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="48" cy="55" r="7" fill="#c76f45"/>
+          <circle cx="73" cy="52" r="6" fill="#c76f45"/>
+          <circle cx="60" cy="76" r="5" fill="#8fa79b"/>
+          <path d="M38 70c6 3 11 3 17 0M67 82c5 2 9 2 13 0" stroke="#4b332a" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
+        </svg>
+      </div>
+      <div class="food-doodle food-doodle--burger" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none">
+          <path d="M22 48c0-17 17-30 38-30s38 13 38 30c0 5-4 8-9 8H31c-5 0-9-3-9-8Z" fill="#e8c58f" stroke="#4b332a" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M28 58c12-7 52-7 64 0" stroke="#8fa79b" stroke-width="7" stroke-linecap="round"/>
+          <rect x="24" y="64" width="72" height="14" rx="7" fill="#4b332a"/>
+          <path d="M28 84h64c0 8-7 14-15 14H43c-8 0-15-6-15-14Z" fill="#e8c58f" stroke="#4b332a" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="48" cy="34" r="2.2" fill="#4b332a"/>
+          <circle cx="60" cy="30" r="2.2" fill="#4b332a"/>
+          <circle cx="72" cy="35" r="2.2" fill="#4b332a"/>
+        </svg>
+      </div>
       <svg viewBox="0 0 360 300" fill="none" role="img" aria-label="Иллюстрация чашки кофе">
         <ellipse cx="180" cy="268" rx="118" ry="13" fill="#4b332a" opacity=".09"/>
         <path d="M96 150h150v58a44 44 0 0 1-44 44H140a44 44 0 0 1-44-44v-58Z" fill="#4b332a"/>

@@ -1146,6 +1146,26 @@ h3 {
   border-bottom: 1px solid var(--line);
   counter-increment: project-counter;
   transition: background 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+.project-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg) center / cover no-repeat;
+  opacity: 0.12;
+  filter: blur(1px);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.project-row:hover::before {
+  opacity: 0.22;
+}
+.project-row > * {
+  position: relative;
+  z-index: 1;
 }
 .project-row:last-child {
   border-bottom: none;
@@ -1203,8 +1223,12 @@ h3 {
    ======================================== */
 
 .notebook-section {
-  min-height: 250vh;
+  min-height: 300vh;
   overflow: visible;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0;
 }
 
 .notebook-section__head {
