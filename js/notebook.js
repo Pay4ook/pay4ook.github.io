@@ -70,14 +70,13 @@ function measure(){
 }
 
 function prog(){
-  var r=section.getBoundingClientRect();
-  var h=r.height;
-  var v=window.innerHeight;
-  if(h<=v)return 1;
-  var s=r.top;
-  var e=h-v;
-  if(e<=0)return Math.max(0,Math.min(1,-s/v));
-  return Math.max(0,Math.min(1,-s/e));
+  var r=notebook.getBoundingClientRect();
+  var vh=window.innerHeight||1;
+  var start=vh*0.85;
+  var end=-r.height*0.3;
+  var range=start-end;
+  if(range<=0)return 0;
+  return Math.max(0,Math.min(1,(start-r.top)/range));
 }
 
 function tick(){
@@ -109,7 +108,15 @@ function tick(){
     }
   }
 
-  if(pen){
+    // Покачивание блокнота при скролле
+    var sway=Math.sin(p*Math.PI*2)*8;
+    var tilt=-2+Math.sin(p*Math.PI*3)*1.8;
+    var lift=Math.cos(p*Math.PI*2)*5;
+    if(notebook&&!reduce){
+      notebook.style.transform='translate('+sway+'px,'+lift+'px) rotate('+tilt+'deg)';
+    }
+
+    if(pen){
     pen.style.opacity=on?"1":"0";
     if(on){
       var tilt=-14+Math.sin(p*90)*1.5;
