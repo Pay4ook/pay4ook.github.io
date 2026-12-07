@@ -71,11 +71,12 @@ function prog(){
   var r=section.getBoundingClientRect();
   var h=r.height;
   var v=window.innerHeight||1;
-  if(h<=v) return 1;
-  var s=r.top;
-  var e=h-v;
-  if(e<=0) return Math.max(0,Math.min(1,-s/v));
-  return Math.max(0,Math.min(1,-s/e));
+  var total=h-v;
+  if(total<=0) return 1;
+  // Start a bit early so text begins appearing once the notebook is in view.
+  var lead=Math.min(v*0.2, 180);
+  var p=(-r.top + lead) / (total + lead);
+  return Math.max(0,Math.min(1,p));
 }
 
 function tick(){
@@ -134,10 +135,14 @@ function init(){
   if(document.fonts && document.fonts.ready && document.fonts.ready.then){
     document.fonts.ready.then(function(){ rects=null; nbRect=null; tick(); }).catch(function(){});
   }
+  // Extra passes for late layout/font shifts.
+  requestAnimationFrame(function(){ rects=null; nbRect=null; tick(); });
+  setTimeout(function(){ rects=null; nbRect=null; tick(); }, 250);
 }
 
 window.addEventListener("scroll",onScroll,{passive:true});
 window.addEventListener("resize",function(){ rects=null; nbRect=null; tick(); });
+window.addEventListener("load",function(){ rects=null; nbRect=null; tick(); });
 
 function start(){
   if(document.readyState==="loading"){
