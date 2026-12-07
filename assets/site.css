@@ -1224,9 +1224,13 @@ h3 {
 
 .notebook-section {
   min-height: 300vh;
-  height: 300vh;
   position: relative;
   padding: 0;
+}
+.notebook-section::after {
+  content: "";
+  display: block;
+  height: 200vh;
 }
 .notebook-section__wrap {
   position: sticky;

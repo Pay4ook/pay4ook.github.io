@@ -56,11 +56,7 @@ function prog(){
   if(h<=v)return 1;
   var e=h-v;
   if(e<=0)return 0;
-  var p=Math.max(0,Math.min(1,-r.top/e));
-  if(typeof console!=="undefined"){
-    console.log("[n] p="+p.toFixed(3)+" s.h="+h.toFixed(0)+" win.h="+v.toFixed(0)+" s.top="+r.top.toFixed(0));
-  }
-  return p;
+  return Math.max(0,Math.min(1,-r.top/e));
 }
 
 function tick(){
