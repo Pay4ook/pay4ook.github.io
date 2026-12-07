@@ -1,5 +1,6 @@
 (function(){
 "use strict";
+
 var section=document.getElementById("notebook");
 if(!section)return;
 var notebook=section.querySelector(".notebook");
@@ -29,7 +30,7 @@ items.forEach(function(li){
     el.appendChild(sp);
     chars.push(sp);
   }
-  lines.push({chars:chars,rule:rule,done:false});
+  lines.push({el:el,rule:rule,chars:chars,shown:-1});
 });
 if(!lines.length)return;
 
@@ -49,50 +50,96 @@ function getPenPos(charEl){
   return{x:r.right-nbRect.left+2,y:r.top-nbRect.top+r.height*0.5};
 }
 
-function writeLine(idx,callback){
-  if(idx>=lines.length){if(pen)pen.style.opacity="0";if(callback)callback();return;}
-  var ln=lines[idx];
-  if(ln.done){writeLine(idx+1,callback);return;}
-  var ci=0;
-  var total=ln.chars.length;
-  var iv=setInterval(function(){
-    if(ci<total){
-      ln.chars[ci].style.opacity="1";
-      ln.chars[ci].style.color="#1c1e21";
-      var pos=getPenPos(ln.chars[ci]);
-      if(pen){
-        pen.style.opacity="1";
-        var tilt=-14+Math.sin(ci*0.3)*1.5;
-        pen.style.transform="translate("+pos.x+"px,"+pos.y+"px) rotate("+tilt+"deg)";
-      }
-      if(ln.rule)ln.rule.style.transform="scaleX("+((ci+1)/total).toFixed(4)+")";
-      ci++;
-    }else{
-      clearInterval(iv);
-      ln.done=true;
-      setTimeout(function(){writeLine(idx+1,callback);},200);
-    }
-  },45);
-}
+var PAUSE=0.06;
+var slot=1/lines.length;
+var writePart=slot*(1-PAUSE);
+var rects=null;
 
-var started=false;
-function start(){
-  if(started)return;
-  started=true;
+function measure(){
   nbRect=notebook.getBoundingClientRect();
-  writeLine(0);
+  rects=lines.map(function(l){
+    return l.chars.map(function(s){
+      var r=s.getBoundingClientRect();
+      if(r.width>0&&r.height>0){
+        return{x:r.left-nbRect.left,y:r.top-nbRect.top+r.height*0.5,
+               right:r.right-nbRect.left,midY:r.top-nbRect.top+r.height*0.5};
+      }
+      return null;
+    }).filter(Boolean);
+  });
 }
 
-if("IntersectionObserver"in window){
-  var obs=new IntersectionObserver(function(entries){
-    if(entries[0].isIntersecting){obs.disconnect();start();}
-  },{threshold:0.3});
-  obs.observe(notebook);
-}else{
-  start();
+function prog(){
+  var r=section.getBoundingClientRect();
+  var h=r.height;
+  var v=window.innerHeight;
+  if(h<=v)return 1;
+  var s=r.top;
+  var e=h-v;
+  if(e<=0)return Math.max(0,Math.min(1,-s/v));
+  return Math.max(0,Math.min(1,-s/e));
 }
 
-if(document.fonts&&document.fonts.ready){
-  document.fonts.ready.then(function(){nbRect=null;});
+function tick(){
+  if(!rects||!nbRect){measure();}
+  var p=prog();
+  var px=0,py=0,on=false;
+
+  for(var idx=0;idx<lines.length;idx++){
+    var ln=lines[idx];
+    var loc=Math.max(0,Math.min(1,(p-idx*slot)/writePart));
+    var cnt=Math.round(loc*ln.chars.length);
+    cnt=Math.max(0,Math.min(ln.chars.length,cnt));
+
+    if(cnt!==ln.shown){
+      for(var i=0;i<ln.chars.length;i++){
+        ln.chars[i].style.opacity=i<cnt?"1":"0";
+        if(i<cnt){ln.chars[i].style.color="#1c1e21";}
+        else{ln.chars[i].style.color="transparent";}
+      }
+      ln.shown=cnt;
+    }
+    if(ln.rule)ln.rule.style.transform="scaleX("+loc+")";
+
+    if(loc>0&&cnt>0&&rects[idx]&&rects[idx][cnt-1]){
+      var pt=rects[idx][cnt-1];
+      px=pt.right+2;
+      py=pt.midY;
+      on=true;
+    }
+  }
+
+  if(pen){
+    pen.style.opacity=on?"1":"0";
+    if(on){
+      var tilt=-14+Math.sin(p*90)*1.5;
+      pen.style.transform="translate("+px+"px,"+py+"px) rotate("+tilt+"deg)";
+    }
+  }
+
+  // Покачивание блокнота при скролле
+  var sway=Math.sin(p*Math.PI*3)*6;
+  var tiltSway=-2+Math.sin(p*Math.PI*2)*1.5;
+  var lift=Math.cos(p*Math.PI*2)*4;
+  if(p<1||p>0){
+    notebook.style.transform="translate("+sway+"px,"+lift+"px) rotate("+tiltSway+"deg)";
+  }else{
+    notebook.style.transform="";
+  }
 }
+
+var q=false;
+function onScroll(){
+  if(q)return;
+  q=true;
+  requestAnimationFrame(function(){q=false;tick();});
+}
+
+window.addEventListener("scroll",onScroll,{passive:true});
+window.addEventListener("resize",function(){rects=null;nbRect=null;tick();});
+
+setTimeout(function(){
+  measure();
+  tick();
+},50);
 })();
