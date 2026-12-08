@@ -50,13 +50,11 @@ function measure(){
 }
 
 function prog(){
-  var r=section.getBoundingClientRect();
-  var h=r.height;
-  var v=window.innerHeight;
-  if(h<=v)return 1;
-  var e=h-v;
-  if(e<=0)return 0;
-  return Math.max(0,Math.min(1,-r.top/e));
+  var secTop=section.offsetTop;
+  var scrollable=section.offsetHeight-window.innerHeight;
+  if(scrollable<=0)return 1;
+  var scrolled=window.scrollY-secTop;
+  return Math.max(0,Math.min(1,scrolled/scrollable));
 }
 
 function tick(){
@@ -93,10 +91,8 @@ function tick(){
   }
 
   if(notebook&&!reduce){
-    var sway=Math.sin(p*Math.PI*2)*10;
-    var tilt=-2+Math.sin(p*Math.PI*3)*2;
-    var lift=Math.cos(p*Math.PI*2)*6;
-    notebook.style.transform="translate("+sway+"px,"+lift+"px) rotate("+tilt+"deg)";
+    // Убрал покачивание блокнота — оно ломает координаты ручки (position:absolute внутри sticky+transform)
+    // Текст и ручка теперь работают стабильно внутри неподвижного .notebook
   }
 
   if(pen){
@@ -105,6 +101,13 @@ function tick(){
       var tiltPen=-14+Math.sin(p*90)*1.5;
       pen.style.transform="translate("+px+"px,"+py+"px) rotate("+tiltPen+"deg)";
     }
+  }
+
+  var sway=Math.sin(p*Math.PI*2)*10;
+  var tilt=-2+Math.sin(p*Math.PI*3)*2;
+  var lift=Math.cos(p*Math.PI*2)*5;
+  if(notebook&&!reduce){
+    notebook.style.transform="translate("+sway+"px,"+lift+"px) rotate("+tilt+"deg)";
   }
 }
 
