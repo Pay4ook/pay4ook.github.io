@@ -102,12 +102,22 @@ function tick(){
 
   if(notebook&&!reduce){
     var s=smoothP;
-    var maxX=Math.max(0,(window.innerWidth-notebook.offsetWidth)/2-10);
-    var x=Math.sin(s*Math.PI*2)*Math.min(window.innerWidth*0.05,maxX);
-    var y=Math.cos(s*Math.PI*1.5)*14;
-    var rz=-1+Math.sin(s*Math.PI*2)*3;
-    var ry=Math.sin(s*Math.PI*2)*10;
-    var rx=Math.cos(s*Math.PI*1.5)*4;
+    var vw=window.innerWidth;
+    // фаза 1 (0→0.5): уезжает влево и вниз
+    // фаза 2 (0.5→1): уезжает вправо и вверх, далеко
+    var x,y;
+    if(s<0.5){
+      var t=s/0.5;
+      x=-vw*0.16*t;
+      y=70*t;
+    }else{
+      var t=(s-0.5)/0.5;
+      x=-vw*0.16+vw*0.42*t;
+      y=70-190*t;
+    }
+    var rz=-2+s*8;
+    var ry=-12+s*30;
+    var rx=6-s*14;
     notebook.style.transform="perspective(1200px) translate3d("+x+"px,"+y+"px,0) rotateX("+rx+"deg) rotateY("+ry+"deg) rotateZ("+rz+"deg)";
   }
 }
