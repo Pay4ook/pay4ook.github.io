@@ -1,4 +1,4 @@
-﻿/* ==========================================
+﻿﻿﻿﻿/* ==========================================
    NOCTURNE — luxury perfume presentation
    ========================================== */
 :root {
@@ -239,7 +239,91 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
   gap: 40px;
 }
 .section--hero { min-height: 100svh; padding-top: calc(var(--header-h) + 40px); }
-.section--anatomy { min-height: 140vh; align-items: flex-start; padding-top: 18vh; }
+.section--anatomy {
+  min-height: 320vh;
+  height: 320vh;
+  padding: 0;
+  position: relative;
+  align-items: stretch;
+}
+.anatomy-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+}
+.anatomy-pin .section__inner {
+  width: 100%;
+  padding-top: var(--header-h);
+  min-height: 100vh;
+  align-items: center;
+}
+.anatomy__copy {
+  flex: 0 1 38%;
+  max-width: 38%;
+  min-width: 300px;
+  padding: clamp(18px, 2.4vw, 30px);
+  position: relative;
+  z-index: 3;
+  background: rgba(8,7,6,0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(236,231,223,0.04);
+}
+.anatomy__spacer {
+  flex: 0 1 62%;
+  min-height: 1px;
+}
+.anatomy__hint {
+  margin-top: 14px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: #cfc6b8;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.anatomy__hint::before {
+  content: "↕";
+  font-size: 14px;
+  color: var(--gold);
+}
+.anatomy__counter {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--serif);
+  color: var(--gold);
+  line-height: 1;
+}
+.anatomy__counter-num {
+  font-size: 40px;
+  font-weight: 500;
+  min-width: 1.4em;
+  display: inline-block;
+  text-align: right;
+}
+.anatomy__counter-sep {
+  font-size: 18px;
+  color: #8a8378;
+  letter-spacing: 0.05em;
+}
+.anatomy__counter-total {
+  font-size: 18px;
+  color: #8a8378;
+  letter-spacing: 0.05em;
+}
+.callout__num {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: #d5c7a6;
+  min-width: 18px;
+  flex: 0 0 auto;
+}
 .section--spray { min-height: 100vh; align-items: center; }
 .section--notes { min-height: 140vh; align-items: flex-start; padding-top: 16vh; }
 .section--details { min-height: 110vh; align-items: center; }
@@ -289,9 +373,9 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
   padding: clamp(20px, 3vw, 40px) clamp(18px, 2.2vw, 34px);
   position: relative;
   z-index: 3;
-  background: rgba(10,9,8,0.86);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(8,7,6,0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(236,231,223,0.04);
 }
 .hero__spacer { flex: 0 0 44%; min-height: 1px; }
@@ -464,9 +548,9 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
   padding: clamp(18px, 2.4vw, 30px);
   position: relative;
   z-index: 3;
-  background: rgba(10,9,8,0.86);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(8,7,6,0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(236,231,223,0.04);
 }
 .anatomy__spacer { flex: 0 0 46%; }
@@ -507,21 +591,16 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
 }
 .callout {
   position: absolute;
-  left: 0; top: 0;
+  left: 0;
+  top: 0;
   display: flex;
   align-items: center;
   gap: 10px;
   white-space: nowrap;
   opacity: 0;
-  transform: translate3d(0,10px,0);
-  transition: opacity .35s ease, transform .35s ease;
   pointer-events: none;
   z-index: 4;
   max-width: 220px;
-}
-.callout.is-visible {
-  opacity: 1;
-  transform: translateX(0);
 }
 .callout__dot {
   width: 5px; height: 5px; border-radius: 50%;
@@ -540,7 +619,7 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #c9bfae;
-  background: rgba(10,9,8,0.56);
+  background: rgba(8,7,6,0.92);
   padding: 6px 8px;
   border: 1px solid rgba(201,162,39,0.12);
   backdrop-filter: blur(4px);
@@ -564,7 +643,7 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
 /* ==========================================
    SPRAY SECTION
    ========================================== */
-.spray__copy { flex: 0 1 44%; max-width: 46%; min-width: 320px; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(10,9,8,0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(236,231,223,0.04); }
+.spray__copy { flex: 0 1 44%; max-width: 46%; min-width: 320px; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(10,9,8,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(236,231,223,0.04); }
 .spray__spacer { flex: 0 0 46%; }
 .spray__copy .btn { margin-top: 34px; }
 
@@ -573,7 +652,7 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
    ========================================== */
 .notes { align-items: flex-start; }
 .notes__spacer { flex: 0 0 42%; min-height: 1px; }
-.notes__copy { flex: 0 1 44%; max-width: 44%; min-width: 320px; margin-left: auto; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(10,9,8,0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(236,231,223,0.04); }
+.notes__copy { flex: 0 1 44%; max-width: 44%; min-width: 320px; margin-left: auto; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(8,7,6,0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(236,231,223,0.04); }
 .notes__groups {
   margin-top: 40px;
   display: flex;
@@ -650,7 +729,7 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
 /* ==========================================
    DETAILS
    ========================================== */
-.details__copy { flex: 0 1 46%; max-width: 46%; min-width: 320px; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(10,9,8,0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(236,231,223,0.04); }
+.details__copy { flex: 0 1 46%; max-width: 46%; min-width: 320px; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(10,9,8,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(236,231,223,0.04); }
 .details__spacer { flex: 0 0 44%; }
 .details__grid {
   margin-top: 40px;
@@ -693,7 +772,7 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
    ORDER
    ========================================== */
 .order { align-items: flex-start; gap: 48px; }
-.order__copy { flex: 0 1 40%; max-width: 44%; min-width: 300px; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(10,9,8,0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(236,231,223,0.04); }
+.order__copy { flex: 0 1 40%; max-width: 44%; min-width: 300px; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(10,9,8,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(236,231,223,0.04); }
 .order__price {
   margin: 10px 0 24px;
   display: flex;
@@ -727,8 +806,8 @@ body.notes-active .ing[data-note].is-active { opacity: 0.24; }
   padding: clamp(24px, 3vw, 40px);
   background: rgba(20, 16, 12, 0.52);
   border: 1px solid var(--line-soft);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 .field { margin-bottom: 20px; }
 .field__label {

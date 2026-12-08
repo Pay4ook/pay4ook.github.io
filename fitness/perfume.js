@@ -1,4 +1,4 @@
-﻿/* NOCTURNE вЂ” 3D perfume bottle presentation */
+﻿﻿﻿/* NOCTURNE вЂ” 3D perfume bottle presentation */
 (() => {
   'use strict';
 
@@ -1058,6 +1058,219 @@
   function easeInOutCubic(t) { t = clamp(t,0,1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; }
   function easeOutCubic(t) { t = clamp(t,0,1); return 1 - Math.pow(1-t,3); }
 
+  // Store last applied explode progress per part for callout reveal timing
+  const explodePartT = { cap:0, collar:0, atomizer:0, nozzle:0, spring:0, tube:0, glass:0, liquid:0, label:0 };
+
+  function getAnatomyProgress() {
+    const section = document.getElementById('anatomy');
+    if (!section) return { ap: 0, inView: false, active: false };
+    const r = section.getBoundingClientRect();
+    const total = Math.max(1, r.height - window.innerHeight);
+    const ap = clamp(-r.top / total, 0, 1);
+    const inView = r.bottom > 0 && r.top < window.innerHeight;
+    // Active disassembly zone: only while the pinned section is actually engaged.
+    const active = inView && ap > 0.001 && ap < 0.999;
+    return { ap, inView, active };
+  }
+
+  function applyExplode(ap) {
+    // Сброс, если за пределами секции anatomy
+    if (ap <= 0.01) {
+      setBasePose();
+      Object.keys(explodePartT).forEach(k => explodePartT[k] = 0);
+      return;
+    }
+
+    Object.keys(explodePartT).forEach(k => explodePartT[k] = 0);
+    if (prefersReduced()) return;
+
+    // ap 0..0.15 собран, 0.15..0.75 летит, 0.75..1 разложено
+    const phaseStart = 0.15;
+    const phaseEnd = 0.75;
+    const span = phaseEnd - phaseStart;
+
+    // Финальные позиции (смещения от базовых, как в ТЗ)
+    const finalPos = {
+      cap:      new THREE.Vector3(0.55, 1.05, 0.0),
+      collar:   new THREE.Vector3(-0.45, 0.78, 0.2),
+      atomizer: new THREE.Vector3(0.62, 0.52, 0.15),
+      nozzle:   new THREE.Vector3(0.85, 0.30, 0.3),
+      spring:   new THREE.Vector3(-0.55, 0.30, 0.1),
+      tube:     new THREE.Vector3(-0.70, -0.15, 0.0),
+      glass:    new THREE.Vector3(0.0, -0.75, 0.0),
+      liquid:   new THREE.Vector3(0.0, -0.75, 0.0),
+      label:    new THREE.Vector3(0.55, -0.45, 0.5)
+    };
+
+    const partsDef = [
+      { key: 'cap',      obj: () => parts.cap,       offset: 0 },
+      { key: 'collar',   obj: () => parts.collar,    offset: 0.05 },
+      { key: 'atomizer', obj: () => parts.atomizerBtn, offset: 0.10 },
+      { key: 'nozzle',   obj: () => parts.nozzleTip, offset: 0.15 },
+      { key: 'spring',   obj: () => parts.spring,    offset: 0.20 },
+      { key: 'tube',     obj: () => parts.tube,      offset: 0.25 },
+      { key: 'glass',    obj: () => parts.glass,     offset: 0.30 },
+      { key: 'liquid',   obj: () => parts.liquid,    offset: 0.35 },
+    ];
+
+    partsDef.forEach((d) => {
+      const o = d.obj();
+      if (!o || !o.userData.basePos) return;
+      const t = clamp((ap - phaseStart - d.offset) / (span - 0.10), 0, 1);
+      const e = easeInOutCubic(t);
+      explodePartT[d.key] = Math.max(explodePartT[d.key] || 0, e);
+
+      const start = o.userData.basePos.clone();
+      const end = start.clone().add(finalPos[d.key]);
+      // Дуга через контрольную точку
+      const ctrl = start.clone().lerp(end, 0.45);
+      ctrl.x += (Math.random() - 0.5) * 0.15; // легкая случайная боковая дуга
+      ctrl.y += 0.25;
+      ctrl.z += 0.10;
+      const curve = new THREE.QuadraticBezierCurve3(start, ctrl, end);
+      o.position.copy(curve.getPoint(e));
+
+      // Вращение во время полета
+      if (d.key === 'cap') {
+        o.rotation.y = o.userData.baseRot.y + e * 2.4;
+        o.rotation.z = o.userData.baseRot.z + e * 0.20;
+      } else if (d.key === 'collar') {
+        o.rotation.y = o.userData.baseRot.y + e * -1.8;
+        o.rotation.z = o.userData.baseRot.z + e * -0.12;
+      } else if (d.key === 'atomizer') {
+        o.rotation.z = o.userData.baseRot.z + e * 0.14;
+      } else if (d.key === 'nozzle') {
+        o.rotation.z = o.userData.baseRot.z + e * -0.16;
+      } else if (d.key === 'spring') {
+        o.rotation.y = o.userData.baseRot.y + e * -2.4;
+        o.rotation.z = o.userData.baseRot.z + e * 0.22;
+      } else if (d.key === 'tube') {
+        o.rotation.z = o.userData.baseRot.z + e * -0.18;
+      } else if (d.key === 'glass' || d.key === 'liquid') {
+        o.rotation.z = o.userData.baseRot.z + e * 0.02;
+      }
+    });
+
+    // Кап-top и cap-rim следуют за cap
+    if (parts.cap && (parts.capTop || parts.capRim)) {
+      const capE = explodePartT.cap;
+      ['capTop', 'capRim'].forEach((k) => {
+        const o = parts[k];
+        if (!o || !o.userData.basePos) return;
+        const delta = parts.cap.position.clone().sub(parts.cap.userData.basePos);
+        o.position.copy(o.userData.basePos).add(delta);
+        o.rotation.y = o.userData.baseRot.y + capE * 2.0;
+      });
+    }
+
+    // Этикетка лицевая к камере
+    if (parts.label && parts.label.userData.basePos) {
+      const t = clamp((ap - phaseStart - 0.55) / (span - 0.10), 0, 1);
+      const e = easeInOutCubic(t);
+      explodePartT.label = e;
+      const start = parts.label.userData.basePos.clone();
+      const end = start.clone().add(finalPos.label);
+      const ctrl = start.clone().lerp(end, 0.42);
+      ctrl.x += 0.35; ctrl.y += 0.35; ctrl.z += 0.35;
+      parts.label.position.copy(new THREE.QuadraticBezierCurve3(start, ctrl, end).getPoint(e));
+      // Поворачиваем лицевой стороной к камере
+      parts.label.rotation.y = parts.label.userData.baseRot.y + e * (-1.05);
+    }
+
+    // Стекло+дно следуют за стеклом
+    if (parts.glassBottom && parts.glass) {
+      const delta = parts.glass.position.clone().sub(parts.glass.userData.basePos);
+      parts.glassBottom.position.copy(parts.glassBottom.userData.basePos).add(delta);
+    }
+    if (parts.labelBack && parts.glass) {
+      const delta = parts.glass.position.clone().sub(parts.glass.userData.basePos);
+      parts.labelBack.position.copy(parts.labelBack.userData.basePos).add(delta);
+      parts.labelBack.position.z += -explodePartT.glass * 0.20;
+    }
+  }
+
+  function fitBottleToBounds(notesPhase, explode) {
+    if (!bottle || !camera) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    const mobile = w < 768;
+    let minX = 0.52, maxX = 0.96;
+    if (notesPhase > 0.25) { minX = 0.04; maxX = 0.46; } // notes: text on right
+    if (mobile) { minX = 0.18; maxX = 0.82; }
+    const minY = 0.08, maxY = 0.92;
+
+    bottle.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(bottle);
+    if (box.isEmpty()) return;
+    const corners = [
+      new THREE.Vector3(box.min.x, box.min.y, box.min.z),
+      new THREE.Vector3(box.min.x, box.min.y, box.max.z),
+      new THREE.Vector3(box.min.x, box.max.y, box.min.z),
+      new THREE.Vector3(box.min.x, box.max.y, box.max.z),
+      new THREE.Vector3(box.max.x, box.min.y, box.min.z),
+      new THREE.Vector3(box.max.x, box.min.y, box.max.z),
+      new THREE.Vector3(box.max.x, box.max.y, box.min.z),
+      new THREE.Vector3(box.max.x, box.max.y, box.max.z),
+    ];
+    const project = (v) => {
+      const p = v.clone().project(camera);
+      return { x: (p.x * 0.5 + 0.5), y: (-p.y * 0.5 + 0.5) };
+    };
+    const getBounds = (cs) => {
+      let b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+      cs.forEach(c => { const s = project(c); b.minX = Math.min(b.minX, s.x); b.maxX = Math.max(b.maxX, s.x); b.minY = Math.min(b.minY, s.y); b.maxY = Math.max(b.maxY, s.y); });
+      b.w = b.maxX - b.minX; b.h = b.maxY - b.minY;
+      return b;
+    };
+
+    let b = getBounds(corners);
+    // scale down if too big for zone
+    const zoneW = (maxX - minX) * 0.96;
+    const zoneH = (maxY - minY) * 0.94;
+    let scaleFix = 1;
+    if (b.w > zoneW) scaleFix = Math.min(scaleFix, zoneW / b.w);
+    if (b.h > zoneH) scaleFix = Math.min(scaleFix, zoneH / b.h);
+    // also limit absolute size to avoid giant bottle
+    const maxW = mobile ? 0.62 : 0.42;
+    const maxH = mobile ? 0.72 : 0.82;
+    if (b.w > maxW) scaleFix = Math.min(scaleFix, maxW / b.w);
+    if (b.h > maxH) scaleFix = Math.min(scaleFix, maxH / b.h);
+
+    if (scaleFix < 0.999) {
+      bottle.scale.multiplyScalar(scaleFix);
+      bottle.updateMatrixWorld(true);
+      const box2 = new THREE.Box3().setFromObject(bottle);
+      const c2 = [
+        new THREE.Vector3(box2.min.x, box2.min.y, box2.min.z),
+        new THREE.Vector3(box2.min.x, box2.min.y, box2.max.z),
+        new THREE.Vector3(box2.min.x, box2.max.y, box2.min.z),
+        new THREE.Vector3(box2.min.x, box2.max.y, box2.max.z),
+        new THREE.Vector3(box2.max.x, box2.min.y, box2.min.z),
+        new THREE.Vector3(box2.max.x, box2.min.y, box2.max.z),
+        new THREE.Vector3(box2.max.x, box2.max.y, box2.min.z),
+        new THREE.Vector3(box2.max.x, box2.max.y, box2.max.z),
+      ];
+      corners.length = 0; c2.forEach(x=>corners.push(x));
+      b = getBounds(corners);
+    }
+
+    // shift into zone
+    let shiftX = 0, shiftY = 0;
+    if (b.minX < minX) shiftX += (minX - b.minX);
+    if (b.maxX + shiftX > maxX) shiftX += (maxX - (b.maxX + shiftX));
+    if (b.minY < minY) shiftY += (minY - b.minY);
+    if (b.maxY + shiftY > maxY) shiftY += (maxY - (b.maxY + shiftY));
+
+    if (Math.abs(shiftX) > 0.0005 || Math.abs(shiftY) > 0.0005) {
+      // convert normalized screen shift to world approx at bottle depth
+      const center = new THREE.Vector3(); bottle.getWorldPosition(center);
+      const pC = center.clone().project(camera);
+      const p2 = new THREE.Vector3(pC.x + shiftX * 2, pC.y - shiftY * 2, pC.z).unproject(camera);
+      bottle.position.x += (p2.x - center.x);
+      bottle.position.y += (p2.y - center.y);
+      bottle.updateMatrixWorld(true);
+    }
+  }
+
   function applyLayout() {
     const p = smoothP;
     const layout = getLayout();
@@ -1069,6 +1282,22 @@
     const camZ = layout.camZ;
     const camY = layout.camY;
     camera.position.set(0, camY, camZ);
+    camera.fov = 45;
+    camera.updateProjectionMatrix();
+
+    // Local anatomy progress (only this section controls disassembly)
+    const apInfo = getAnatomyProgress();
+    const apRaw = apInfo.ap;
+    const inAnatomy = apInfo.active; // pinned/engaged only
+    const ap = inAnatomy ? apRaw : 0; // outside anatomy => always assembled
+    // explode used for visuals/camera: 0 at start, 1 when fully disassembled
+    const explodeVisual = clamp((ap - 0.15) / 0.60, 0, 1);
+    const explodeEase = easeInOutCubic(explodeVisual);
+
+    // Global phases by page scroll (for positioning outside anatomy)
+    const notesPhase = smoothstep(0.52, 0.68, p) * (1 - smoothstep(0.74, 0.82, p));
+    const detailsPhase = smoothstep(0.72, 0.84, p) * (1 - smoothstep(0.90, 0.96, p));
+    const finalPhase = smoothstep(0.88, 0.98, p);
 
     // Global bottle placement
     let bx = layout.x;
@@ -1086,147 +1315,116 @@
       return camera.position.x + dir.x * dist;
     };
 
-    // Phases
-    const explode = easeInOutCubic(smoothstep(0.16, 0.33, p)) * (1 - easeInOutCubic(smoothstep(0.36, 0.44, p)));
-    const notesPhase = smoothstep(0.52, 0.68, p) * (1 - smoothstep(0.74, 0.82, p));
-    const detailsPhase = smoothstep(0.74, 0.84, p) * (1 - smoothstep(0.90, 0.96, p));
-    const finalPhase = smoothstep(0.88, 0.98, p);
+    const rightX = layout.mode === 'mobile' ? 0 : worldFromScreenX(0.74);
+    const leftX = layout.mode === 'mobile' ? 0 : worldFromScreenX(0.25);
+    const centerX = 0;
 
-    // Layout targets by section
-    const rightX = layout.mode === 'mobile' ? 0 : worldFromScreenX(0.76);
-    const leftX = layout.mode === 'mobile' ? 0 : worldFromScreenX(0.24);
-    const heroX = rightX;
-    const anatomyX = rightX;
-    const notesX = leftX;
+    // Default: hero assembled on right
+    bx = layout.mode === 'mobile' ? 0 : rightX;
+    by = layout.mode === 'mobile' ? 0.95 : 0.0;
+    bs = layout.scale;
 
-    // base (hero/anatomy zone)
-    bx = layout.mode === 'mobile' ? 0 : heroX;
-
-    // D: notes - bottle left and slightly smaller (text is on the right)
-    if (notesPhase > 0) {
-      bx = lerp(bx, notesX, notesPhase);
-      by = lerp(by, layout.mode === 'mobile' ? 1.05 : -0.05, notesPhase);
-      bs = lerp(bs, layout.scale * (layout.mode === 'mobile' ? 0.55 : 0.75), notesPhase);
-      bottleRotX = lerp(bottleRotX, 0.14, notesPhase);
-    }
-
-    // E: details
-    if (detailsPhase > 0) {
-      bx = lerp(bx, layout.mode === 'mobile' ? 0 : rightX * 0.85, detailsPhase);
-      by = lerp(by, layout.mode === 'mobile' ? 1.0 : -0.08, detailsPhase);
-      bs = lerp(bs, layout.scale * 0.96, detailsPhase);
-      bottleRotX = lerp(bottleRotX, 0.12, detailsPhase);
-      // camera arc
-      const arc = Math.sin(p * Math.PI * 1.1) * 0.35 * detailsPhase;
-      camera.position.x = arc;
-      camera.position.z = camZ + 0.6 * explode - Math.abs(arc) * 0.12;
-      camera.position.y = camY + 0.08 * detailsPhase;
-      camera.lookAt(bx * 0.15, by * 0.15, 0);
+    // Anatomy section: keep bottle assembled outside but disassemble inside this section only
+    if (inAnatomy) {
+      bx = layout.mode === 'mobile' ? 0 : worldFromScreenX(0.69);
+      by = layout.mode === 'mobile' ? 0.8 : -0.08;
+      bs = layout.scale * (layout.mode === 'mobile' ? 0.64 : 0.84);
+      bottleRotX = lerp(bottleRotX, 0.06, 0.6);
+      // camera pullback for full exploded view (whole group fits)
+      const zTarget = 4.2;
+      camera.position.z = lerp(camZ, zTarget, easeInOutCubic(clamp((ap - 0.05) / 0.35, 0, 1)));
+      camera.position.y = lerp(camY, 0.0, easeInOutCubic(clamp((ap - 0.05) / 0.35, 0, 1)));
+      camera.position.x = lerp(camera.position.x, 0, 0.2);
+      camera.fov = lerp(45, 40, easeInOutCubic(clamp((ap - 0.05) / 0.35, 0, 1)));
+      camera.updateProjectionMatrix();
+      camera.lookAt(layout.mode === 'mobile' ? 0 : 0.05, -0.10, 0);
     } else {
-      camera.lookAt(0, 0, 0);
-    }
-
-    // F: final
-    if (finalPhase > 0) {
-      bx = lerp(bx, layout.mode === 'mobile' ? 0 : 0.0, finalPhase);
-      by = lerp(by, layout.mode === 'mobile' ? 1.0 : -0.05, finalPhase);
-      bs = lerp(bs, layout.scale * (layout.mode === 'mobile' ? 0.72 : 1.08), finalPhase);
-      bottleRotX = lerp(bottleRotX, 0.05, finalPhase);
-      camera.position.x = lerp(camera.position.x, 0, finalPhase);
-      camera.position.z = lerp(camera.position.z, camZ - 0.2 * finalPhase, finalPhase);
-      camera.lookAt(0, 0, 0);
-    }
-
-    // Explode: pull camera back so all parts fit fully
-    if (explode > 0) {
-      camera.position.z += explode * 2.0;
-      camera.position.y += explode * 0.05;
-      if (!(detailsPhase > 0) && !(finalPhase > 0)) camera.lookAt(bx * 0.08, 0.0, 0);
+      // Notes (outside anatomy) - assembled left
+      if (notesPhase > 0) {
+        bx = lerp(bx, leftX, notesPhase);
+        by = lerp(by, layout.mode === 'mobile' ? 0.95 : -0.08, notesPhase);
+        bs = lerp(bs, layout.scale * (layout.mode === 'mobile' ? 0.55 : 0.75), notesPhase);
+        bottleRotX = lerp(bottleRotX, 0.10, notesPhase);
+      }
+      // Details - assembled right
+      if (detailsPhase > 0) {
+        bx = lerp(bx, layout.mode === 'mobile' ? 0 : rightX * 0.9, detailsPhase);
+        by = lerp(by, layout.mode === 'mobile' ? 0.95 : -0.06, detailsPhase);
+        bs = lerp(bs, layout.scale * (layout.mode === 'mobile' ? 0.62 : 0.9), detailsPhase);
+        bottleRotX = lerp(bottleRotX, 0.10, detailsPhase);
+        if (!reduce) bottleRotY += detailsPhase * Math.sin(perfNow() * 0.00025) * 0.15; // slow turn
+      }
+      // Final - assembled center
+      if (finalPhase > 0) {
+        bx = lerp(bx, centerX, finalPhase);
+        by = lerp(by, layout.mode === 'mobile' ? 0.95 : -0.05, finalPhase);
+        bs = lerp(bs, layout.scale * (layout.mode === 'mobile' ? 0.72 : 1.05), finalPhase);
+        bottleRotX = lerp(bottleRotX, 0.05, finalPhase);
+        camera.position.x = lerp(camera.position.x, 0, finalPhase);
+        camera.position.z = lerp(camera.position.z, camZ - 0.2 * finalPhase, finalPhase);
+        camera.lookAt(0, 0, 0);
+      }
+      if (!(finalPhase > 0)) camera.lookAt(0, 0, 0);
     }
 
     // Gentle float (non-reduced)
     if (!reduce) {
-      by += Math.sin(perfNow() * 0.0006) * 0.02;
-      bottleRotZ += Math.sin(perfNow() * 0.00035) * 0.006;
+      by += Math.sin(perfNow() * 0.0006) * 0.015;
+      bottleRotZ += Math.sin(perfNow() * 0.00035) * 0.004;
     }
 
     bottle.position.set(bx, by, 0);
     bottle.scale.setScalar(bs);
     bottle.rotation.set(bottleRotX, bottleRotY, bottleRotZ);
 
-    // Label facing camera in hero/notes/final
-    if (parts.label) {
-      const face = clamp((1 - explode) * (1 - detailsPhase * 0.6) + finalPhase * 0.6 + (1 - notesPhase) * 0.15, 0, 1);
-      parts.label.rotation.y = lerp(parts.label.rotation.y, -bottleRotY * 0.35, 0.35);
-      // keep front label mostly toward viewer
-      parts.label.position.z = parts.label.userData.basePos.z + (1-face) * 0.0;
+    // Label facing camera when assembled
+    if (parts.label && explodeEase < 0.05) {
+      parts.label.rotation.y = lerp(parts.label.rotation.y, -bottleRotY * 0.35, 0.25);
     }
 
-    // Exploded view (fits in frame, staggered)
-    if (!reduce) {
-      const ex = explode;
-      const s = (delay, spread) => easeInOutCubic(clamp((ex - delay) / (1 - spread), 0, 1));
-      // stagger 0.09 between groups
-      const eCap = s(0.00, 0.55);
-      const eCollar = s(0.09, 0.55);
-      const eAtom = s(0.18, 0.55);
-      const eNozzle = s(0.24, 0.55);
-      const eSpring = s(0.32, 0.55);
-      const eTube = s(0.40, 0.55);
-      const eGlass = s(0.46, 0.55);
-      const eLiquid = s(0.52, 0.55);
+    // Disassembly ONLY inside anatomy section
+    applyExplode(ap);
 
-      if (parts.cap) { parts.cap.position.y += eCap * 1.3; parts.cap.position.x += eCap * 0.16; parts.cap.rotation.z += eCap * 0.10; parts.cap.rotation.x += eCap * 0.08; }
-      if (parts.capTop) { parts.capTop.position.y += eCap * 1.3; parts.capTop.position.x += eCap * 0.16; parts.capTop.rotation.z += eCap * 0.10; parts.capTop.rotation.x += eCap * 0.08; }
-      if (parts.capRim) { parts.capRim.position.y += eCap * 1.3; parts.capRim.position.x += eCap * 0.16; parts.capRim.rotation.z += eCap * 0.10; parts.capRim.rotation.x += eCap * 0.08; }
+    // Hard bounds: keep bottle inside allowed screen zone
+    fitBottleToBounds(notesPhase, explodeEase);
 
-      if (parts.collar) { parts.collar.position.y += eCollar * 0.95; parts.collar.position.x += eCollar * 0.10; }
-      if (parts.shoulder) { parts.shoulder.position.y += eCollar * 0.82; parts.shoulder.position.x += eCollar * -0.05; }
-
-      if (parts.atomizerBtn) { parts.atomizerBtn.position.y += eAtom * 0.72; parts.atomizerBtn.position.x += eAtom * -0.08; parts.atomizerBtn.rotation.z += eAtom * -0.06; }
-      if (parts.atomizer) { parts.atomizer.position.y += eAtom * 0.62; parts.atomizer.position.x += eAtom * -0.06; }
-
-      if (parts.nozzle) { parts.nozzle.position.y += eNozzle * 0.62; parts.nozzle.position.x += eNozzle * 0.22; }
-      if (parts.nozzleTip) { parts.nozzleTip.position.y += eNozzle * 0.62; parts.nozzleTip.position.x += eNozzle * 0.22; }
-
-      if (parts.spring) { parts.spring.position.y += eSpring * 0.30; parts.spring.position.x += eSpring * -0.14; parts.spring.rotation.z += eSpring * 0.12; }
-
-      if (parts.tube) { parts.tube.position.y += eTube * 0.12; parts.tube.position.x += eTube * -0.08; }
-
-      if (parts.glass) { parts.glass.position.y += eGlass * -0.10; }
-      if (parts.glassBottom) { parts.glassBottom.position.y += eGlass * -0.18; }
-      if (parts.label) { parts.label.position.z += eGlass * 0.75; parts.label.position.y += eGlass * 0.06; parts.label.rotation.y += eGlass * -0.15; }
-      if (parts.labelBack) { parts.labelBack.position.z += eGlass * -0.75; }
-
-      if (parts.liquid) { parts.liquid.position.y += eLiquid * -0.34; }
+    // Counter
+    const countEl = document.getElementById('anatomyCount');
+    if (countEl) {
+      let shown = 0;
+      if (ap > 0.15) {
+        const keys = ['cap','collar','atomizer','nozzle','spring','tube','glass','liquid'];
+        shown = keys.filter(k => (explodePartT[k] || 0) > 0.12).length;
+        // when settled at end, show 8
+        if (ap >= 0.75) shown = 8;
+      }
+      countEl.textContent = String(shown).padStart(2, '0');
     }
-
-    // Spray phase: atomizer press visual handled in updateSpray but keep cap subtle
-    // Spray is manual only (button / atomizer click). No auto trigger on scroll.
 
     // Callouts visibility/position
-    updateCallouts(explode);
+    updateCallouts(ap);
   }
 
   function perfNow() { return performance.now(); }
 
-  function updateCallouts(explode) {
+  function updateCallouts(ap) {
     if (!callouts.length) return;
-    const show = explode > 0.18 && !prefersReduced();
+    const inAnatomy = ap > 0.12 && ap < 0.995;
+    const show = inAnatomy && !prefersReduced();
     const v = new THREE.Vector3();
     const w = window.innerWidth;
     const h = window.innerHeight;
     const mobileList = w < 768;
 
     const map = {
-      cap:      { obj: () => parts.cap,       ox: 0.20, oy: 0.06 },
-      collar:   { obj: () => parts.collar,    ox: 0.22, oy: 0.02 },
-      atomizer: { obj: () => parts.atomizerBtn, ox: 0.24, oy: 0.00 },
-      nozzle:   { obj: () => parts.nozzleTip, ox: 0.26, oy: -0.02 },
-      spring:   { obj: () => parts.spring,    ox: 0.22, oy: -0.06 },
-      tube:     { obj: () => parts.tube,      ox: 0.28, oy: -0.16 },
-      glass:    { obj: () => parts.glass,     ox: 0.46, oy: -0.05 },
-      liquid:   { obj: () => parts.liquid,    ox: 0.44, oy: -0.30 }
+      cap:      { obj: () => parts.cap,       ox: 0.14, oy: 0.04 },
+      collar:   { obj: () => parts.collar,    ox: 0.16, oy: 0.02 },
+      atomizer: { obj: () => parts.atomizerBtn, ox: 0.18, oy: 0.00 },
+      nozzle:   { obj: () => parts.nozzleTip, ox: 0.20, oy: -0.02 },
+      spring:   { obj: () => parts.spring,    ox: 0.16, oy: -0.06 },
+      tube:     { obj: () => parts.tube,      ox: 0.20, oy: -0.16 },
+      glass:    { obj: () => parts.glass,     ox: 0.34, oy: -0.05 },
+      liquid:   { obj: () => parts.liquid,    ox: 0.34, oy: -0.28 }
     };
 
     const order = ['cap','collar','atomizer','nozzle','spring','tube','glass','liquid'];
@@ -1234,39 +1432,62 @@
       const key = el.getAttribute('data-part');
       const m = map[key];
       const obj = m && m.obj ? m.obj() : null;
-      if (!obj || !show) {
+      // Подписи появляются когда деталь долетела (t > 0.85), stagger 0.05
+      const partT = explodePartT[key] || 0;
+      const local = clamp((partT - 0.85) / 0.15, 0, 1);
+      
+      if (!obj || !show || local <= 0) {
         el.classList.remove('is-visible');
         el.style.opacity = '0';
+        const line = el.querySelector('.callout__line');
+        if (line) line.style.transform = 'scaleX(0)';
         return;
       }
-      const idx = Math.max(0, order.indexOf(key));
-      const local = clamp((explode - 0.15 - idx * 0.035) / 0.22, 0, 1);
+
       if (mobileList) {
+        // На мобилке подписи просто поверх
         el.style.transform = '';
         el.style.left = '';
         el.style.top = '';
         el.style.opacity = String(local);
+        const line = el.querySelector('.callout__line');
+        if (line) line.style.transform = 'scaleX(' + local.toFixed(3) + ')';
         el.classList.toggle('is-visible', local > 0.02);
         return;
       }
-      // Strict: all callouts on right side, stacked vertically with >=60px spacing
-      const minX = Math.round(w * 0.62); // left boundary not left of 62%
+
+      // Десктоп: два столбца, чтобы не наезжать на бутылку
+      const idx = Math.max(0, order.indexOf(key));
+      const col = (idx < 4) ? 0 : 1; // 0 = левый столбец, 1 = правый
+      const row = (idx < 4) ? idx : (idx - 4);
       const maxW = 220;
-      const rightPad = Math.round(w * 0.03);
-      let x = w - maxW - rightPad;
+      // Координаты для подписей (правее бутылки, в зоне справа)
+      let x = col === 0 ? Math.round(w * 0.50) : Math.round(w * 0.74);
+      const minX = Math.round(w * 0.48);
       if (x < minX) x = minX;
-      let y = 110 + idx * 64; // 64px step (>=60)
-      const maxY = h - 90;
+      if (x + maxW > w - 16) x = w - 16 - maxW;
+      // Минимум 64px между строками
+      let y = 140 + row * 86; 
+      const maxY = h - 100;
       if (y > maxY) y = maxY;
-      // anchor projection (used only to decide visibility)
+
       obj.getWorldPosition(v);
       v.x += m.ox; v.y += m.oy;
       v.project(camera);
-      const onScreen = v.z < 1;
+      const onScreen = v.z < 1 && v.z > -1;
+
       el.style.left = '0px';
       el.style.top = '0px';
-      el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translateX(' + ((1-local)*10).toFixed(1) + 'px)';
+      // Плавное появление
+      el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
       el.style.opacity = String(local);
+      const line = el.querySelector('.callout__line');
+      if (line) {
+        line.style.transformOrigin = 'left center';
+        // Золотая линия к детали
+        line.style.background = 'linear-gradient(90deg, rgba(201,162,39,0.85), rgba(201,162,39,0.15))';
+        line.style.transform = 'scaleX(' + (0.2 + local * 0.8).toFixed(3) + ')';
+      }
       el.classList.toggle('is-visible', onScreen && local > 0.02);
     });
   }

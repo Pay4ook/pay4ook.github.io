@@ -164,48 +164,56 @@
       </div>
     </section>
 
-    <!-- ANATOMY / EXPLODED VIEW -->
+        <!-- ANATOMY / EXPLODED VIEW (pinned) -->
     <section class="section section--anatomy" id="anatomy" aria-labelledby="anatomy-title">
-      <div class="section__inner anatomy">
-        <div class="anatomy__copy">
-          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>01 / Анатомия</span></p>
-          <h2 class="section__title" id="anatomy-title">Устройство<br><span class="gold">флакона</span></h2>
-          <p class="section__lead">Каждая деталь собрана вручную. Материалы подобраны так, чтобы аромат оставался неизменным от первого до последнего нажатия.</p>
-          <ul class="anatomy__list">
-            <li class="anatomy__item">
-              <span class="anatomy__name">Крышка</span>
-              <span class="anatomy__desc">Латунь с гальваническим покрытием, магнитная фиксация</span>
-            </li>
-            <li class="anatomy__item">
-              <span class="anatomy__name">Атомайзер</span>
-              <span class="anatomy__desc">Дозатор 0.1 мл за нажатие, тефлоновое уплотнение</span>
-            </li>
-            <li class="anatomy__item">
-              <span class="anatomy__name">Стекло</span>
-              <span class="anatomy__desc">Ручное литьё, полировка, толщина стенки 4 мм</span>
-            </li>
-            <li class="anatomy__item">
-              <span class="anatomy__name">Экстракт</span>
-              <span class="anatomy__desc">Концентрация 28%, масло высшей очистки</span>
-            </li>
-          </ul>
+      <div class="anatomy-pin">
+        <div class="section__inner anatomy">
+          <div class="anatomy__copy">
+            <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>01 / ????????</span></p>
+            <h2 class="section__title" id="anatomy-title">??????????<br><span class="gold">???????</span></h2>
+            <p class="section__lead">?????? ?????? ??????? ???????. ???????? ???????? ???, ????? ?????? ????????? ?????????? ?? ??????? ?? ?????????? ???????.</p>
+            <p class="anatomy__hint">????????????? ? ?????? ?????????? ?? ?????</p>
+            <div class="anatomy__counter" aria-live="polite">
+              <span class="anatomy__counter-num" id="anatomyCount">00</span>
+              <span class="anatomy__counter-sep">/</span>
+              <span class="anatomy__counter-total">08</span>
+            </div>
+            <ul class="anatomy__list">
+              <li class="anatomy__item">
+                <span class="anatomy__name">??????</span>
+                <span class="anatomy__desc">?????? ? ????????? ?????????, ????????? ????????</span>
+              </li>
+              <li class="anatomy__item">
+                <span class="anatomy__name">?????????</span>
+                <span class="anatomy__desc">?????? 0.1 ?? ?? ???????, ??????????? ????????</span>
+              </li>
+              <li class="anatomy__item">
+                <span class="anatomy__name">??????</span>
+                <span class="anatomy__desc">??????? ??????, ????????, ??????? ?????? 4 ??</span>
+              </li>
+              <li class="anatomy__item">
+                <span class="anatomy__name">????????</span>
+                <span class="anatomy__desc">???????????? 28%, ????? ?????? ???????</span>
+              </li>
+            </ul>
+          </div>
+          <div class="anatomy__spacer" aria-hidden="true"></div>
         </div>
-        <div class="anatomy__spacer" aria-hidden="true"></div>
-      </div>
-      <!-- callouts positioned by JS over the canvas area -->
-      <div class="callouts" id="callouts" aria-hidden="true">
-        <div class="callout" data-part="cap"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Крышка</strong><small>латунь, гальваника, магнитная фиксация</small></span></div>
-        <div class="callout" data-part="collar"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Ободок</strong><small>резьба 18 мм, латунь</small></span></div>
-        <div class="callout" data-part="atomizer"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Атомайзер</strong><small>дозатор 0.1 мл, ход 2 мм</small></span></div>
-        <div class="callout" data-part="nozzle"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Сопло</strong><small>диаметр 0.25 мм, угол факела 26°</small></span></div>
-        <div class="callout" data-part="spring"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Пружина</strong><small>нержавеющая сталь, 4 витка</small></span></div>
-        <div class="callout" data-part="tube"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Трубка</strong><small>ПЭТ, диаметр 1.2 мм, до дна</small></span></div>
-        <div class="callout" data-part="glass"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Стекло</strong><small>ручное литьё, стенка 4 мм, дно 12 мм</small></span></div>
-        <div class="callout" data-part="liquid"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Экстракт</strong><small>28% концентрации, мацерация 6 недель</small></span></div>
+        <!-- callouts positioned by JS over the canvas area -->
+        <div class="callouts" id="callouts" aria-hidden="true">
+          <div class="callout" data-part="cap"><span class="callout__num">01</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>??????</strong><small>??????, ????????? ????????, ????????? ????????</small></span></div>
+          <div class="callout" data-part="collar"><span class="callout__num">02</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>??????</strong><small>?????? 18 ??, ??????</small></span></div>
+          <div class="callout" data-part="atomizer"><span class="callout__num">03</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>?????????</strong><small>?????? 0.1 ??, ??? 2 ??</small></span></div>
+          <div class="callout" data-part="nozzle"><span class="callout__num">04</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>?????</strong><small>????????? 0.25 ??, ???? ?????? 26?</small></span></div>
+          <div class="callout" data-part="spring"><span class="callout__num">05</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>???????</strong><small>??????????? ?????, 4 ?????</small></span></div>
+          <div class="callout" data-part="tube"><span class="callout__num">06</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>??????</strong><small>???, ??????? 1.2 ??, ?? ???</small></span></div>
+          <div class="callout" data-part="glass"><span class="callout__num">07</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>??????</strong><small>??????? ??????, ?????? 4 ??, ??? 120 ?</small></span></div>
+          <div class="callout" data-part="liquid"><span class="callout__num">08</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>????????</strong><small>28% ????????????, ????? 6 ???????</small></span></div>
+        </div>
       </div>
     </section>
 
-    <!-- SPRAY MOMENT (spacer for animation phase) -->
+<!-- SPRAY MOMENT (spacer for animation phase) -->
     <section class="section section--spray" id="spray" aria-label="Распыление аромата">
       <div class="section__inner spray">
         <div class="spray__copy">
