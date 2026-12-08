@@ -1,363 +1,393 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IRONFORGE — Премиальный фитнес-клуб в Москве</title>
-<meta name="description" content="IRONFORGE — премиальный фитнес-клуб в центре Москвы. Силовые тренировки, HIIT, бокс, персональный тректоринг. Зал 2000 м² с оборудованием Hammer Strength.">
-<meta name="theme-color" content="#0A0A0B">
-<link rel="canonical" href="https://pay4ook.github.io/fitness/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=saturn2026">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOCTURNE — Extrait de Parfum | нишевый парфюм</title>
+  <meta name="description" content="NOCTURNE — extrait de parfum, 50 мл. Тёмный древесно-амбровый аромат с концентрацией 28%. Ручная сборка, лимит 300 флаконов в год.">
+  <meta name="theme-color" content="#0a0908">
+  <link rel="canonical" href="https://pay4ook.github.io/fitness/">
+  <meta property="og:title" content="NOCTURNE — Extrait de Parfum">
+  <meta property="og:description" content="Тишина после полуночи. Extrait de parfum, 50 мл, концентрация 28%. Лимитированная ручная сборка.">
+  <meta property="og:type" content="product">
+  <meta property="og:url" content="https://pay4ook.github.io/fitness/">
+  <meta property="og:image" content="https://pay4ook.github.io/fitness/og.svg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "NOCTURNE Extrait de Parfum",
+    "description": "Тёмный древесно-амбровый extrait de parfum. 50 мл, концентрация 28%, стойкость 10–12 часов.",
+    "brand": {"@type": "Brand", "name": "NOCTURNE"},
+    "image": "https://pay4ook.github.io/fitness/og.svg",
+    "offers": {
+      "@type": "Offer",
+      "price": "18900",
+      "priceCurrency": "RUB",
+      "availability": "https://schema.org/LimitedAvailability",
+      "url": "https://pay4ook.github.io/fitness/#order"
+    }
+  }
+  </script>
 </head>
 <body>
+  <!-- Ingredient atmosphere background -->
+  <div class="ingredients-bg" id="ingredientsBg" aria-hidden="true">
+    <!-- 2 in hero corners -->
+    <figure class="ing ing--bergamot" data-note="top" style="--x:-2vw;--y:4vh;--w:360px;--r:-8deg;--s:0.03;">
+      <img src="assets/ingredients/bergamot.svg" alt="" loading="lazy" decoding="async">
+    </figure>
+    <figure class="ing ing--pepper" data-note="top" style="--x:76vw;--y:6vh;--w:320px;--r:10deg;--s:0.05;">
+      <img src="assets/ingredients/pepper.svg" alt="" loading="lazy" decoding="async">
+    </figure>
 
-<!-- ===== GLOBAL COSMIC BACKGROUND ===== -->
-<div class="cosmic-bg" aria-hidden="true">
-  <!-- Stars scattered across page -->
-  <div class="star" style="top:5%;left:10%;width:2px;height:2px;--d:2.5s;--d-delay:0s"></div>
-  <div class="star" style="top:12%;left:25%;width:1.5px;height:1.5px;--d:3.2s;--d-delay:0.5s"></div>
-  <div class="star" style="top:8%;left:40%;width:2.5px;height:2.5px;--d:2.8s;--d-delay:1s"></div>
-  <div class="star" style="top:20%;left:60%;width:2px;height:2px;--d:3.5s;--d-delay:1.5s"></div>
-  <div class="star" style="top:15%;left:75%;width:1.5px;height:1.5px;--d:4s;--d-delay:2s"></div>
-  <div class="star" style="top:30%;left:85%;width:2px;height:2px;--d:2.5s;--d-delay:0.3s"></div>
-  <div class="star" style="top:35%;left:15%;width:1px;height:1px;--d:3s;--d-delay:0.8s"></div>
-  <div class="star" style="top:45%;left:50%;width:2px;height:2px;--d:2.7s;--d-delay:1.2s"></div>
-  <div class="star" style="top:50%;left:30%;width:1.5px;height:1.5px;--d:3.8s;--d-delay:1.8s"></div>
-  <div class="star" style="top:60%;left:70%;width:2.5px;height:2.5px;--d:2.4s;--d-delay:2.2s"></div>
-  <div class="star" style="top:70%;left:20%;width:2px;height:2px;--d:3.1s;--d-delay:0.6s"></div>
-  <div class="star" style="top:75%;left:55%;width:1px;height:1px;--d:2.9s;--d-delay:1.4s"></div>
-  <div class="star" style="top:85%;left:40%;width:2px;height:2px;--d:3.6s;--d-delay:2.5s"></div>
-  <div class="star" style="top:90%;left:80%;width:1.5px;height:1.5px;--d:2.3s;--d-delay:0.9s"></div>
-  <div class="star" style="top:95%;left:15%;width:2px;height:2px;--d:3.4s;--d-delay:1.7s"></div>
-  
-  <!-- Star bursts -->
-  <div class="star-burst" style="top:10%;left:30%;"></div>
-  <div class="star-burst" style="top:25%;left:70%;animation-delay:-1s"></div>
-  <div class="star-burst" style="top:40%;left:10%;animation-delay:-2s"></div>
-  <div class="star-burst" style="top:55%;left:50%;animation-delay:-0.5s"></div>
-  <div class="star-burst" style="top:70%;left:85%;animation-delay:-1.5s"></div>
-  <div class="star-burst" style="top:80%;left:25%;animation-delay:-2.5s"></div>
-  
-  <!-- Meteors -->
-  <div class="meteor" style="top:5%;right:15%;--d:5s;--delay:0s"></div>
-  <div class="meteor" style="top:25%;right:35%;--d:6s;--delay:2s"></div>
-  <div class="meteor" style="top:45%;right:55%;--d:4.5s;--delay:4s"></div>
-  <div class="meteor" style="top:65%;right:75%;--d:5.5s;--delay:6s"></div>
-  <div class="meteor" style="top:85%;right:20%;--d:6.5s;--delay:8s"></div>
-  
-  <!-- Comets -->
-  <div class="comet" style="top:8%;left:20%;--delay:1s;"></div>
-  <div class="comet" style="top:35%;left:60%;--delay:4s;"></div>
-  <div class="comet" style="top:62%;left:10%;--delay:7s;"></div>
-  <div class="comet" style="top:88%;left:45%;--delay:10s;"></div>
-  
-  <!-- Asteroids -->
-  <div class="asteroid" style="top:18%;left:45%;--delay:0s;"></div>
-  <div class="asteroid" style="top:52%;left:25%;--delay:-5s;"></div>
-  <div class="asteroid" style="top:78%;left:65%;--delay:-10s;"></div>
-</div>
+    <!-- 3 along left edge in notes zone -->
+    <figure class="ing ing--rose" data-note="heart" style="--x:-3vw;--y:46vh;--w:340px;--r:-6deg;--s:0.04;">
+      <img src="assets/ingredients/rose.svg" alt="" loading="lazy" decoding="async">
+    </figure>
+    <figure class="ing ing--saffron" data-note="heart" style="--x:2vw;--y:68vh;--w:280px;--r:12deg;--s:0.06;">
+      <img src="assets/ingredients/saffron.svg" alt="" loading="lazy" decoding="async">
+    </figure>
+    <figure class="ing ing--oud" data-note="base" style="--x:-1vw;--y:92vh;--w:360px;--r:-10deg;--s:0.035;">
+      <img src="assets/ingredients/oud.svg" alt="" loading="lazy" decoding="async">
+    </figure>
 
-<!-- ========== HEADER ========== -->
-<header class="header" id="header">
-  <div class="container header-inner">
-    <a href="#top" class="logo">IRON<span class="logo-accent">FORGE</span></a>
-    <nav class="nav" id="nav">
-      <a href="#programs">Программы</a>
-      <a href="#trainers">Тренеры</a>
-      <a href="#pricing">Клубы</a>
-      <a href="#about">О клубе</a>
+    <!-- 3 in lower right part -->
+    <figure class="ing ing--sandal" data-note="base" style="--x:72vw;--y:70vh;--w:340px;--r:7deg;--s:0.045;">
+      <img src="assets/ingredients/sandalwood.svg" alt="" loading="lazy" decoding="async">
+    </figure>
+    <figure class="ing ing--vetiver" data-note="base" style="--x:82vw;--y:88vh;--w:300px;--r:-14deg;--s:0.07;">
+      <img src="assets/ingredients/vetiver.svg" alt="" loading="lazy" decoding="async">
+    </figure>
+    <figure class="ing ing--amber" data-note="base" style="--x:58vw;--y:96vh;--w:280px;--r:4deg;--s:0.055;">
+      <img src="assets/ingredients/amber.svg" alt="" loading="lazy" decoding="async">
+    </figure>
+  </div>
+
+  <!-- Fixed 3D canvas (always on screen) -->
+  <canvas id="scene-canvas" aria-hidden="true"></canvas>
+
+  <!-- CSS/SVG fallback when WebGL unavailable / no JS -->
+  <div class="bottle-fallback" id="bottleFallback" aria-hidden="true">
+    <svg viewBox="0 0 220 360" width="220" height="360" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e8cf8a"/>
+          <stop offset="100%" stop-color="#a07a1e"/>
+        </linearGradient>
+        <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d4a85a" stop-opacity=".75"/>
+          <stop offset="100%" stop-color="#7a4a1a" stop-opacity=".85"/>
+        </linearGradient>
+      </defs>
+      <rect x="96" y="18" width="28" height="38" rx="2" fill="url(#fg)"/>
+      <rect x="88" y="54" width="44" height="10" rx="2" fill="#b8921f"/>
+      <rect x="52" y="64" width="116" height="10" rx="1" fill="url(#fg)"/>
+      <rect x="46" y="74" width="128" height="240" rx="3" fill="rgba(236,231,223,.04)" stroke="#c9a227" stroke-width="1.2"/>
+      <rect x="52" y="150" width="116" height="156" rx="2" fill="url(#lg)"/>
+      <rect x="74" y="190" width="72" height="44" rx="1" fill="none" stroke="#e8cf8a" stroke-width=".8" opacity=".7"/>
+      <text x="110" y="210" font-family="Georgia,'Times New Roman',serif" font-size="9" fill="#e8cf8a" text-anchor="middle" letter-spacing="3">NOCTURNE</text>
+      <text x="110" y="224" font-family="Georgia,'Times New Roman',serif" font-size="4.2" fill="#c9b07a" text-anchor="middle" letter-spacing="2">EXTRAIT DE PARFUM</text>
+    </svg>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#hero" aria-label="NOCTURNE — на главную">
+      <span class="brand__name">NOCTURNE</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Открыть меню">
+      <span></span><span></span>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Основная навигация">
+      <a class="site-nav__link" href="#anatomy">Анатомия</a>
+      <a class="site-nav__link" href="#notes">Ноты</a>
+      <a class="site-nav__link" href="#details">Детали</a>
+      <a class="site-nav__link site-nav__link--accent" href="#order">Заказать</a>
     </nav>
-    <a href="#booking" class="btn btn-lime btn-sm">Записаться</a>
-    <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
-  </div>
-  <div class="mnav" id="mnav">
-    <a href="#programs">Программы</a>
-    <a href="#trainers">Тренеры</a>
-    <a href="#pricing">Клубы</a>
-    <a href="#about">О клубе</a>
-    <a href="#booking" class="btn btn-lime btn-sm">Записаться</a>
-  </div>
-  <div class="mnav-overlay" id="mnavOverlay"></div>
-</header>
+  </header>
 
-<!-- ========== HERO ========== -->
-<section class="hero" id="top">
-  <div class="hero-bg">
-    <div class="hero-gradient"></div>
-    <div class="hero-grain"></div>
-    <div class="hero-mesh"></div>
-  </div>
-  <div class="container hero-inner">
-    <div class="hero-content">
-      <div class="hero-line"></div>
-      <h1>Место, где<br>рождается <span class="accent">дисциплина</span></h1>
-      <p>2000 м² пространства с оборудованием Hammer Strength. Тренеры с опытом от 10 лет. Место, где серьёзно относятся к своему телу.</p>
-      <div class="hero-actions">
-        <a href="#booking" class="btn btn-lime">Пробная тренировка</a>
-        <a href="#programs" class="btn btn-ghost">Программы</a>
+  <main id="main">
+    <!-- HERO -->
+    <section class="section section--hero" id="hero" aria-label="NOCTURNE — Extrait de Parfum">
+      <div class="section__inner hero">
+        <div class="hero__copy">
+          <p class="eyebrow hero__eyebrow">
+            <span class="eyebrow__line" aria-hidden="true"></span>
+            <span>Extrait de Parfum · 50 мл</span>
+          </p>
+          <h1 class="hero__title">
+            <span class="hero__title-main">NOCTURNE</span>
+          </h1>
+          <p class="hero__tagline">Тишина после полуночи</p>
+          <p class="hero__lead">Тёмный древесно-амбровый экстракт. Плотный шлейф, который остаётся после того, как вы уже вышли.</p>
+          <div class="hero__actions">
+            <a class="btn btn--gold" href="#anatomy" id="btnReveal">
+              <span>Раскрыть состав</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m0 0 5-5m-5 5-5-5" stroke="currentColor" stroke-width="1.2"/></svg>
+            </a>
+            <button class="btn btn--spray" type="button" id="btnSpray" aria-label="Пшикнуть аромат">
+              <span class="btn__spray-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 10h4l2-2h3v2l2 1-2 1v2h-3l-2-2H7v-2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="M17 9c1.2-.6 2.2-1.2 3.2-2M17.5 12H21M17 15c1.2.6 2.2 1.2 3.2 2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+              </span>
+              <span class="btn__spray-label">Пшикнуть</span>
+            </button>
+          </div>
+          <p class="hero__spray-hint">Нажмите на флакон, чтобы распылить</p>
+          <div class="hero__meta">
+            <div class="hero__meta-item">
+              <span class="hero__meta-value">28%</span>
+              <span class="hero__meta-label">концентрация</span>
+            </div>
+            <div class="hero__meta-item">
+              <span class="hero__meta-value">10–12 ч</span>
+              <span class="hero__meta-label">стойкость</span>
+            </div>
+            <div class="hero__meta-item">
+              <span class="hero__meta-value">300</span>
+              <span class="hero__meta-label">флаконов в год</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero__spacer" aria-hidden="true"></div>
       </div>
-      <div class="hero-metrics">
-        <div class="metric">
-          <span class="metric-value">2000</span>
-          <span class="metric-label">м² площадь</span>
+      <div class="scroll-cue" aria-hidden="true">
+        <span class="scroll-cue__line"></span>
+        <span class="scroll-cue__text">Scroll</span>
+      </div>
+    </section>
+
+    <!-- ANATOMY / EXPLODED VIEW -->
+    <section class="section section--anatomy" id="anatomy" aria-labelledby="anatomy-title">
+      <div class="section__inner anatomy">
+        <div class="anatomy__copy">
+          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>01 / Анатомия</span></p>
+          <h2 class="section__title" id="anatomy-title">Устройство<br><span class="gold">флакона</span></h2>
+          <p class="section__lead">Каждая деталь собрана вручную. Материалы подобраны так, чтобы аромат оставался неизменным от первого до последнего нажатия.</p>
+          <ul class="anatomy__list">
+            <li class="anatomy__item">
+              <span class="anatomy__name">Крышка</span>
+              <span class="anatomy__desc">Латунь с гальваническим покрытием, магнитная фиксация</span>
+            </li>
+            <li class="anatomy__item">
+              <span class="anatomy__name">Атомайзер</span>
+              <span class="anatomy__desc">Дозатор 0.1 мл за нажатие, тефлоновое уплотнение</span>
+            </li>
+            <li class="anatomy__item">
+              <span class="anatomy__name">Стекло</span>
+              <span class="anatomy__desc">Ручное литьё, полировка, толщина стенки 4 мм</span>
+            </li>
+            <li class="anatomy__item">
+              <span class="anatomy__name">Экстракт</span>
+              <span class="anatomy__desc">Концентрация 28%, масло высшей очистки</span>
+            </li>
+          </ul>
         </div>
-        <div class="metric">
-          <span class="metric-value">12</span>
-          <span class="metric-label">тренеров</span>
+        <div class="anatomy__spacer" aria-hidden="true"></div>
+      </div>
+      <!-- callouts positioned by JS over the canvas area -->
+      <div class="callouts" id="callouts" aria-hidden="true">
+        <div class="callout" data-part="cap"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Крышка</strong><small>латунь, гальваника, магнитная фиксация</small></span></div>
+        <div class="callout" data-part="collar"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Ободок</strong><small>резьба 18 мм, латунь</small></span></div>
+        <div class="callout" data-part="atomizer"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Атомайзер</strong><small>дозатор 0.1 мл, ход 2 мм</small></span></div>
+        <div class="callout" data-part="nozzle"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Сопло</strong><small>диаметр 0.25 мм, угол факела 26°</small></span></div>
+        <div class="callout" data-part="spring"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Пружина</strong><small>нержавеющая сталь, 4 витка</small></span></div>
+        <div class="callout" data-part="tube"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Трубка</strong><small>ПЭТ, диаметр 1.2 мм, до дна</small></span></div>
+        <div class="callout" data-part="glass"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Стекло</strong><small>ручное литьё, стенка 4 мм, дно 12 мм</small></span></div>
+        <div class="callout" data-part="liquid"><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>Экстракт</strong><small>28% концентрации, мацерация 6 недель</small></span></div>
+      </div>
+    </section>
+
+    <!-- SPRAY MOMENT (spacer for animation phase) -->
+    <section class="section section--spray" id="spray" aria-label="Распыление аромата">
+      <div class="section__inner spray">
+        <div class="spray__copy">
+          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>02 / Момент</span></p>
+          <h2 class="section__title">Одно нажатие.<br><span class="gold">Долгий след.</span></h2>
+          <p class="section__lead">Микродисперсный распыл создаёт облако, которое садится на кожу и ткань ровно — без резкого alcohol-удара в первую секунду.</p>
+          <button class="btn btn--ghost" type="button" id="btnSpray2">
+            <span class="btn__dot" aria-hidden="true"></span>
+            <span>Пшикнуть ещё раз</span>
+          </button>
         </div>
-        <div class="metric">
-          <span class="metric-value">24/7</span>
-          <span class="metric-label">доступ</span>
+        <div class="spray__spacer" aria-hidden="true"></div>
+      </div>
+    </section>
+    <!-- NOTES -->
+    <section class="section section--notes" id="notes" aria-labelledby="notes-title">
+      <div class="section__inner notes">
+        <div class="notes__spacer" aria-hidden="true"></div>
+        <div class="notes__copy">
+          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>03 / Ольфакторная пирамида</span></p>
+          <h2 class="section__title" id="notes-title">Ноты, которые<br><span class="gold">раскрываются</span></h2>
+          <p class="section__lead">Аромат строится медленно: от пряного всплеска к тёплой древесной базе, которая держится до утра.</p>
+
+          <div class="notes__groups">
+            <div class="note-group">
+              <div class="note-group__head">
+                <span class="note-group__label">Верхние ноты</span>
+                <span class="note-group__time">0–15 мин</span>
+              </div>
+              <ul class="note-list">
+                <li class="note"><span class="note__name">Бергамот Калабрия</span><span class="note__desc">сухая цитрусовая горечь, первый акцент</span></li>
+                <li class="note"><span class="note__name">Розовый перец</span><span class="note__desc">тёплая пряность, не острая</span></li>
+                <li class="note"><span class="note__name">Чёрная смородина</span><span class="note__desc">тёмная ягода, лёгкая кислинка</span></li>
+              </ul>
+            </div>
+            <div class="note-group">
+              <div class="note-group__head">
+                <span class="note-group__label">Сердце</span>
+                <span class="note-group__time">15 мин – 4 ч</span>
+              </div>
+              <ul class="note-list">
+                <li class="note"><span class="note__name">Болгарская роза</span><span class="note__desc">бархатная, не сладкая</span></li>
+                <li class="note"><span class="note__name">Ирис</span><span class="note__desc">пудровая сухость, чистота</span></li>
+                <li class="note"><span class="note__name">Шафран</span><span class="note__desc">кожаный, пряный оттенок</span></li>
+              </ul>
+            </div>
+            <div class="note-group">
+              <div class="note-group__head">
+                <span class="note-group__label">База</span>
+                <span class="note-group__time">4 – 12 ч</span>
+              </div>
+              <ul class="note-list">
+                <li class="note"><span class="note__name">Уд Лаос</span><span class="note__desc">глубокая смолистая древесина</span></li>
+                <li class="note"><span class="note__name">Амбра</span><span class="note__desc">тёплая, обволакивающая</span></li>
+                <li class="note"><span class="note__name">Сандал</span><span class="note__desc">сливочная древесная мягкость</span></li>
+                <li class="note"><span class="note__name">Ветивер и мускус</span><span class="note__desc">сухой землистый шлейф</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="notes__meters">
+            <div class="meter">
+              <div class="meter__row"><span class="meter__label">Стойкость</span><span class="meter__value">10–12 часов</span></div>
+              <div class="meter__track" aria-hidden="true"><span class="meter__fill" style="--w:85%"></span></div>
+            </div>
+            <div class="meter">
+              <div class="meter__row"><span class="meter__label">Шлейф</span><span class="meter__value">плотный, вечерний</span></div>
+              <div class="meter__track" aria-hidden="true"><span class="meter__fill" style="--w:78%"></span></div>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- DETAILS -->
+    <section class="section section--details" id="details" aria-labelledby="details-title">
+      <div class="section__inner details">
+        <div class="details__copy">
+          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>04 / Характеристики</span></p>
+          <h2 class="section__title" id="details-title">Сделан, чтобы<br><span class="gold">оставаться</span></h2>
+          <p class="section__lead">Небольшой тираж, ручная сборка и концентрация, которую чувствуют — а не ищут.</p>
+
+          <dl class="details__grid">
+            <div class="detail">
+              <dt class="detail__label">Объём</dt>
+              <dd class="detail__value">50 мл</dd>
+            </div>
+            <div class="detail">
+              <dt class="detail__label">Концентрация</dt>
+              <dd class="detail__value">28% extrait</dd>
+            </div>
+            <div class="detail">
+              <dt class="detail__label">Стойкость</dt>
+              <dd class="detail__value">10–12 часов</dd>
+            </div>
+            <div class="detail">
+              <dt class="detail__label">Шлейф</dt>
+              <dd class="detail__value">высокий</dd>
+            </div>
+            <div class="detail">
+              <dt class="detail__label">Сезон</dt>
+              <dd class="detail__value">осень / зима</dd>
+            </div>
+            <div class="detail">
+              <dt class="detail__label">Характер</dt>
+              <dd class="detail__value">унисекс</dd>
+            </div>
+          </dl>
+
+          <p class="details__note">Ручная сборка. Лимит — 300 флаконов в год. Каждый флакон пронумерован.</p>
+        </div>
+        <div class="details__spacer" aria-hidden="true"></div>
+      </div>
+    </section>
+    <!-- ORDER / FINAL -->
+    <section class="section section--order" id="order" aria-labelledby="order-title">
+      <div class="section__inner order">
+        <div class="order__copy">
+          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>05 / Заказ</span></p>
+          <h2 class="section__title" id="order-title">Забрать<br><span class="gold">свой флакон</span></h2>
+          <p class="order__price"><span class="order__price-value">18 900</span> <span class="order__price-currency">₽</span></p>
+          <p class="section__lead">50 мл, extrait de parfum. Доставка по России в защитной упаковке. Оплата после подтверждения заказа.</p>
+          <p class="order__note">Лимитированная партия. Демонстрационный проект.</p>
+        </div>
+
+        <form class="order__form" id="orderForm" novalidate>
+          <div class="field">
+            <label class="field__label" for="orderName">Имя</label>
+            <input class="field__input" id="orderName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required>
+          </div>
+          <div class="field">
+            <label class="field__label" for="orderPhone">Телефон</label>
+            <input class="field__input" id="orderPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 ___ ___-__-__" required>
+          </div>
+          <div class="field">
+            <label class="field__label" for="orderComment">Комментарий <span class="field__optional">(необязательно)</span></label>
+            <textarea class="field__input field__input--area" id="orderComment" name="comment" rows="3" placeholder="Удобное время для связи"></textarea>
+          </div>
+          <label class="consent">
+            <input class="consent__input" id="orderConsent" name="consent" type="checkbox" required>
+            <span class="consent__box" aria-hidden="true"></span>
+            <span class="consent__text">Согласен на обработку данных для связи по заказу. <span class="consent__muted">Демонстрационная форма, данные никуда не отправляются.</span></span>
+          </label>
+          <button class="btn btn--gold btn--full" type="submit">Оставить заявку</button>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+          <p class="form-fine">Нажимая кнопку, вы подтверждаете заявку. Это демонстрационный проект — данные не отправляются и не сохраняются.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__logo">NOCTURNE</span>
+        <p class="footer__tag">Extrait de Parfum · 50 мл</p>
+      </div>
+      <nav class="footer__nav" aria-label="Навигация в подвале">
+        <a href="#anatomy">Анатомия</a>
+        <a href="#notes">Ноты</a>
+        <a href="#details">Детали</a>
+        <a href="#order">Заказать</a>
+      </nav>
+      <div class="footer__meta">
+        <p class="footer__copy">© 2026 NOCTURNE. Учебный демонстрационный проект.</p>
+        <p class="footer__disclaimer">Бренд, аромат и форма заказа вымышлены. Сайт не собирает и не передаёт персональные данные.</p>
       </div>
     </div>
-    <div class="hero-visual" aria-hidden="true">
-      <div class="silhouette"></div>
-      <div class="rim-light"></div>
-    </div>
-  </div>
-  <div class="hero-bottom-mist" aria-hidden="true"></div>
-</section>
+  </footer>
 
-<!-- ========== PROGRAMS ========== -->
-<section class="programs" id="programs">
-  <div class="container">
-    <div class="section-label">Направления</div>
-    <h2>Программы тренировок</h2>
-    <div class="programs-grid">
-      <div class="program-card large">
-        <div class="program-bg" style="background: linear-gradient(135deg, rgba(198,255,0,0.08), rgba(10,10,11,0.95))"></div>
-        <div class="program-content">
-          <span class="program-tag">Силовые</span>
-          <h3>Силовые тренировки</h3>
-          <p>Прогрессия нагрузки от базовых до продвинутых движений. Тренажёры Hammer Strength, свободные веса до 60 кг, силовая рама для приседов и жима.</p>
-          <div class="program-meta"><span>⏱ 60 мин</span><span>🔥 Интенсивно</span></div>
-        </div>
-      </div>
-      <div class="program-card">
-        <div class="program-bg" style="background: linear-gradient(135deg, rgba(255,61,0,0.08), rgba(10,10,11,0.95))"></div>
-        <div class="program-content">
-          <span class="program-tag accent-red">HIIT</span>
-          <h3>Интервальная</h3>
-          <p>Сжигай до 800 ккал. Чередование мощных интервалов и короткого отдыха.</p>
-          <div class="program-meta"><span>⏱ 45 мин</span><span>💧 Супер интенсивно</span></div>
-        </div>
-      </div>
-      <div class="program-card">
-        <div class="program-bg" style="background: linear-gradient(135deg, rgba(198,255,0,0.06), rgba(10,10,11,0.95))"></div>
-        <div class="program-content">
-          <span class="program-tag">Единоборства</span>
-          <h3>Бокс и ММА</h3>
-          <p>Ударная техника, спарринги, выносливость. Кольцо и ринг.</p>
-          <div class="program-meta"><span>⏱ 90 мин</span><span>🥊 Для всех</span></div>
-        </div>
-      </div>
-      <div class="program-card">
-        <div class="program-bg" style="background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(10,10,11,0.95))"></div>
-        <div class="program-content">
-          <span class="program-tag calm">Восстановление</span>
-          <h3>Йога и стретчинг</h3>
-          <p>Гибкость, осанка, ментальное равновесие после тяжёлых дней.</p>
-          <div class="program-meta"><span>⏱ 60 мин</span><span>🧘 Спокойно</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+  <noscript>
+    <style>
+      #scene-canvas{display:none !important;}
+      .bottle-fallback{display:flex !important; opacity:1 !important; position:fixed;}
+      .site-header{opacity:1 !important; transform:none !important;}
+      .reveal{opacity:1 !important; transform:none !important;}
+    </style>
+  </noscript>
 
-<!-- ========== TRAINERS ========== -->
-<section class="trainers" id="trainers">
-  <div class="container">
-    <div class="section-label">Команда</div>
-    <h2>Тренеры</h2>
-    <p class="section-sub">Средний стаж — 10 лет. Каждый — призер соревнований или мастер спорта.</p>
-    <div class="trainers-grid">
-      <div class="trainer-card">
-        <div class="trainer-img">
-          <div class="trainer-avatar" style="background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0b 100%)"></div>
-          <div class="trainer-rim"></div>
-        </div>
-        <div class="trainer-info">
-          <h3>Алексей Волков</h3>
-          <span class="trainer-spec">Силовые · Пауэрлифтинг</span>
-          <p>Мастер спорта, 12 лет опыта. Техника важнее веса — это его главный принцип.</p>
-        </div>
-      </div>
-      <div class="trainer-card">
-        <div class="trainer-img">
-          <div class="trainer-avatar" style="background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0b 100%)"></div>
-          <div class="trainer-rim"></div>
-        </div>
-        <div class="trainer-info">
-          <h3>Мария Соколова</h3>
-          <span class="trainer-spec">Йога · Восстановление</span>
-          <p>RYT-200 сертифицирована. 10 лет помогает людям снимать напряжение и восстанавливаться.</p>
-        </div>
-      </div>
-      <div class="trainer-card">
-        <div class="trainer-img">
-          <div class="trainer-avatar" style="background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0b 100%)"></div>
-          <div class="trainer-rim"></div>
-        </div>
-        <div class="trainer-info">
-          <h3>Дмитрий Орлов</h3>
-          <span class="trainer-spec">Бокс · ММА</span>
-          <p>Кандидат в мастера спорта. 8 лет тренерского стажа, от базовой техники до спаррингов.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== PRICING ========== -->
-<section class="pricing" id="pricing">
-  <div class="container">
-    <div class="section-label">Клубы</div>
-    <h2>Выбери свой формат</h2>
-    <div class="pricing-grid">
-      <div class="price-card">
-        <div class="price-header">
-          <span class="price-name">Day Pass</span>
-          <span class="price-sub">Разовый визит</span>
-        </div>
-        <div class="price-value">2 500 ₽</div>
-        <ul class="price-features">
-          <li>Полный доступ к тренажёрному залу</li>
-          <li>1 групповое занятие</li>
-          <li>Раздевалка, душ, полотенце</li>
-          <li>Фитнес-бар</li>
-        </ul>
-        <a href="#booking" class="btn btn-outline btn-block">Выбрать</a>
-      </div>
-      <div class="price-card featured">
-        <div class="price-badge">Популярный</div>
-        <div class="price-header">
-          <span class="price-name">Monthly</span>
-          <span class="price-sub">Безлимит на месяц</span>
-        </div>
-        <div class="price-value">12 000 ₽<span>/мес</span></div>
-        <ul class="price-features">
-          <li>Безлимитный доступ 24/7</li>
-          <li>Все групповые занятия</li>
-          <li>Заморозка до 7 дней</li>
-          <li>Фитнес-тестирование</li>
-          <li>2 персональные тренировки</li>
-        </ul>
-        <a href="#booking" class="btn btn-lime btn-block">Выбрать</a>
-      </div>
-      <div class="price-card">
-        <div class="price-header">
-          <span class="price-name">Annual</span>
-          <span class="price-sub">На год — экономия 20%</span>
-        </div>
-        <div class="price-value">115 000 ₽<span>/год</span></div>
-        <ul class="price-features">
-          <li>Всё из Monthly</li>
-          <li>Заморозка до 30 дней</li>
-          <li>12 персональных тренировок</li>
-          <li>Персональный менеджер</li>
-          <li>Приоритетная запись</li>
-        </ul>
-        <a href="#booking" class="btn btn-outline btn-block">Выбрать</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== ABOUT ========== -->
-<section class="about" id="about">
-  <div class="container">
-    <div class="about-grid">
-      <div class="about-text">
-        <div class="section-label">О клубе</div>
-        <h2>Не просто зал.<br>Место силы.</h2>
-        <p>Мы открылись в 2019 году с одной целью: создать пространство, где серьёзно относятся к тренировкам. Без токсичной мотивации и стоковых улыбающихся людей — только работа, результат и дисциплина.</p>
-        <ul class="about-list">
-          <li>Оборудование Hammer Strength и Rogue — без китайских подделок</li>
-          <li>Вентиляция Daikin — всегда свежий воздух, даже в час пик</li>
-          <li>Фитнес-бар с протеиновыми коктейлями и здоровыми снеками</li>
-          <li>Сауна и бассейн — восстановление после тренировок</li>
-        </ul>
-      </div>
-      <div class="about-visual">
-        <div class="about-image" style="background: linear-gradient(135deg, #1a1a1a, #0a0a0b)"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== 3D DUMBBELL ========== -->
-<section class="dumbbell-3d-section">
-  <div class="dumbbell-canvas-wrapper">
-    <canvas id="dumbbell-canvas"></canvas>
-  </div>
-</section>
-
-<!-- ========== BOOKING ========== -->
-<section class="booking" id="booking">
-  <div class="container">
-    <div class="booking-inner">
-      <div class="booking-content">
-        <div class="section-label">Запись</div>
-        <h2>Запишись на бесплатную<br>пробную тренировку</h2>
-        <p>Оставь контакты — подберём программу под твою цель, покажем зал и ответим на вопросы в течение 15 минут.</p>
-        <div class="booking-checklist">
-          <div class="check-item">✓ Пробная тренировка бесплатно</div>
-          <div class="check-item">✓ Консультация тренера</div>
-          <div class="check-item">✓ Фитнес-тестирование при записи</div>
-          <div class="check-item">✓ Без навязчивых продаж</div>
-        </div>
-      </div>
-      <form class="booking-form" id="bookingForm">
-        <input type="text" placeholder="Имя" required>
-        <input type="tel" placeholder="Телефон" required>
-        <select required>
-          <option value="" disabled selected>Направление</option>
-          <option>Силовые тренировки</option>
-          <option>HIIT</option>
-          <option>Бокс и ММА</option>
-          <option>Йога и стретчинг</option>
-        </select>
-        <button type="submit" class="btn btn-lime btn-block">Отправить заявку</button>
-        <p class="form-note">Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности.</p>
-      </form>
-    </div>
-  </div>
-</section>
-
-<!-- ========== FOOTER ========== -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a href="#top" class="logo">IRON<span class="logo-accent">FORGE</span></a>
-        <p>Премиальный фитнес-клуб в центре Москвы. С 2019 года.</p>
-      </div>
-      <div class="footer-links">
-        <a href="#programs">Программы</a>
-        <a href="#trainers">Тренеры</a>
-        <a href="#pricing">Клубы</a>
-        <a href="#about">О клубе</a>
-        <a href="#booking">Записаться</a>
-      </div>
-      <div class="footer-contact">
-        <p><a href="tel:+74951234567">+7 (495) 123-45-67</a></p>
-        <p>Москва, ул. Спортивная, 12</p>
-        <p>Ежедневно 6:00 — 00:00</p>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>IRONFORGE · 2019–2026</p>
-    </div>
-  </div>
-</footer>
-
-<script src="script.js"></script>
+  <script src="/vendor/three.min.js"></script>
+  <script src="perfume.js?v=1"></script>
 </body>
 </html>
+
+

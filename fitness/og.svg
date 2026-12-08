@@ -1,0 +1,26 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14100c"/>
+      <stop offset="100%" stop-color="#0a0908"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8cf8a"/>
+      <stop offset="100%" stop-color="#a07a1e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="860" cy="315" r="220" fill="none" stroke="#c9a227" stroke-width="0.6" opacity=".25"/>
+  <circle cx="860" cy="315" r="160" fill="none" stroke="#c9a227" stroke-width="0.4" opacity=".18"/>
+  <rect x="812" y="120" width="96" height="44" rx="2" fill="url(#gold)" opacity=".9"/>
+  <rect x="792" y="162" width="136" height="18" rx="1" fill="#b8921f" opacity=".9"/>
+  <rect x="770" y="180" width="180" height="320" rx="3" fill="rgba(236,231,223,.03)" stroke="#c9a227" stroke-width="1.5"/>
+  <rect x="782" y="290" width="156" height="198" rx="2" fill="#b8863b" opacity=".35"/>
+  <rect x="812" y="340" width="96" height="60" rx="1" fill="none" stroke="#e8cf8a" stroke-width="1" opacity=".6"/>
+  <text x="860" y="366" font-family="Georgia,serif" font-size="14" fill="#e8cf8a" text-anchor="middle" letter-spacing="6">NOCTURNE</text>
+  <text x="860" y="386" font-family="Georgia,serif" font-size="6" fill="#c9b07a" text-anchor="middle" letter-spacing="4">EXTRAIT DE PARFUM</text>
+  <text x="120" y="290" font-family="Georgia,serif" font-size="96" fill="#ece7df" letter-spacing="8">NOCTURNE</text>
+  <text x="124" y="340" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#8a8378" letter-spacing="10">EXTRAIT DE PARFUM · 50 ML</text>
+  <line x1="124" y1="380" x2="260" y2="380" stroke="#c9a227" stroke-width="1" opacity=".7"/>
+  <text x="124" y="420" font-family="Georgia,serif" font-size="28" fill="#c9b07a" letter-spacing="2" font-style="italic">Тишина после полуночи</text>
+</svg>
