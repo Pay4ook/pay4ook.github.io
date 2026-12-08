@@ -103,11 +103,15 @@ function tick(){
     }
   }
 
-  var sway=Math.sin(p*Math.PI*2)*10;
-  var tilt=-2+Math.sin(p*Math.PI*3)*2;
-  var lift=Math.cos(p*Math.PI*2)*5;
   if(notebook&&!reduce){
-    notebook.style.transform="translate("+sway+"px,"+lift+"px) rotate("+tilt+"deg)";
+    var vw=window.innerWidth;
+    var x=Math.sin(p*Math.PI*2)*(vw*0.18);
+    var y=Math.cos(p*Math.PI*1.5)*60;
+    var rz=-4+Math.sin(p*Math.PI*2)*14;
+    var ry=Math.sin(p*Math.PI*2)*35;
+    var rx=Math.cos(p*Math.PI*1.5)*18;
+    var sc=1+Math.sin(p*Math.PI)*0.12;
+    notebook.style.transform="perspective(900px) translate3d("+x+"px,"+y+"px,0) rotateX("+rx+"deg) rotateY("+ry+"deg) rotateZ("+rz+"deg) scale("+sc+")";
   }
 }
 
