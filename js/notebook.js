@@ -35,6 +35,7 @@ if(!lines.length)return;
 
 var PAUSE=0.06,slot=1/lines.length,wp=slot*(1-PAUSE);
 var rects=null,nbRect=null;
+var smoothP=0;
 
 function measure(){
   nbRect=notebook.getBoundingClientRect();
@@ -60,6 +61,7 @@ function prog(){
 function tick(){
   if(!rects||!nbRect)measure();
   var p=prog();
+  smoothP+=(p-smoothP)*0.08;
   var px=0,py=0,on=false;
 
   for(var idx=0;idx<lines.length;idx++){
@@ -90,11 +92,6 @@ function tick(){
     }
   }
 
-  if(notebook&&!reduce){
-    // Убрал покачивание блокнота — оно ломает координаты ручки (position:absolute внутри sticky+transform)
-    // Текст и ручка теперь работают стабильно внутри неподвижного .notebook
-  }
-
   if(pen){
     pen.style.opacity=on?"1":"0";
     if(on){
@@ -104,23 +101,18 @@ function tick(){
   }
 
   if(notebook&&!reduce){
-    var vw=window.innerWidth;
-    var x=Math.sin(p*Math.PI*2)*(vw*0.18);
-    var y=Math.cos(p*Math.PI*1.5)*60;
-    var rz=-4+Math.sin(p*Math.PI*2)*14;
-    var ry=Math.sin(p*Math.PI*2)*35;
-    var rx=Math.cos(p*Math.PI*1.5)*18;
-    var sc=1+Math.sin(p*Math.PI)*0.12;
-    notebook.style.transform="perspective(900px) translate3d("+x+"px,"+y+"px,0) rotateX("+rx+"deg) rotateY("+ry+"deg) rotateZ("+rz+"deg) scale("+sc+")";
+    var s=smoothP;
+    var maxX=Math.max(0,(window.innerWidth-notebook.offsetWidth)/2-10);
+    var x=Math.sin(s*Math.PI*2)*Math.min(window.innerWidth*0.05,maxX);
+    var y=Math.cos(s*Math.PI*1.5)*14;
+    var rz=-1+Math.sin(s*Math.PI*2)*3;
+    var ry=Math.sin(s*Math.PI*2)*10;
+    var rx=Math.cos(s*Math.PI*1.5)*4;
+    notebook.style.transform="perspective(1200px) translate3d("+x+"px,"+y+"px,0) rotateX("+rx+"deg) rotateY("+ry+"deg) rotateZ("+rz+"deg)";
   }
 }
 
-var q=false;
-function onScroll(){
-  if(q)return;
-  q=true;
-  requestAnimationFrame(function(){q=false;tick();});
-}
+function loop(){tick();requestAnimationFrame(loop);}
 
 function init(){
   measure();
@@ -129,11 +121,11 @@ function init(){
     document.fonts.ready.then(function(){rects=null;nbRect=null;tick();}).catch(function(){});
   }
   setTimeout(function(){rects=null;nbRect=null;tick();},250);
+  loop();
 }
 
-window.addEventListener("scroll",onScroll,{passive:true});
-window.addEventListener("resize",function(){rects=null;nbRect=null;tick();});
-window.addEventListener("load",function(){rects=null;nbRect=null;tick();});
+window.addEventListener("resize",function(){rects=null;nbRect=null;});
+window.addEventListener("load",function(){rects=null;nbRect=null;});
 
 if(reduce){
   lines.forEach(function(l){
