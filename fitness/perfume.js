@@ -859,72 +859,127 @@
 
   /* -------------------- SPRAY PARTICLES -------------------- */
   function makeSpraySystem(count, opts) {
-    const geo = new THREE.BufferGeometry();
-    const pos = new Float32Array(count * 3);
-    const vel = new Float32Array(count * 3);
-    const life = new Float32Array(count);
-    const maxLife = new Float32Array(count);
-    const size = new Float32Array(count);
-    const seed = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      pos[i*3] = pos[i*3+1] = pos[i*3+2] = 9999;
-      life[i] = -1; maxLife[i] = 1; size[i] = 1; seed[i] = Math.random()*Math.PI*2;
+    // Single shared BufferGeometry for all sprays (reuse if exists)
+    let geo;
+    if (window.__sprayGeo) {
+      geo = window.__sprayGeo;
+      // clear old data
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count*3), 3));
+      geo.setAttribute('aLife', new THREE.BufferAttribute(new Float32Array(count), 1));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(count), 1));
+      geo.setAttribute('aAge', new THREE.BufferAttribute(new Float32Array(count), 1));
+    } else {
+      geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count*3), 3));
+      geo.setAttribute('aLife', new THREE.BufferAttribute(new Float32Array(count), 1));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(count), 1));
+      geo.setAttribute('aAge', new THREE.BufferAttribute(new Float32Array(count), 1));
+      window.__sprayGeo = geo;
     }
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('aLife', new THREE.BufferAttribute(life, 1));
-    geo.setAttribute('aMaxLife', new THREE.BufferAttribute(maxLife, 1));
-    geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
-    geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+
+    // velocity & age arrays (shared)
+    if (!window.__sprayVel) {
+      window.__sprayVel = new Float32Array(count * 3);
+      window.__sprayLife = new Float32Array(count);
+      window.__spraySize = new Float32Array(count);
+      window.__sprayAge = new Float32Array(count);
+    } else {
+      // reset reused arrays
+      window.__sprayVel.fill(0, 0, count*3);
+      window.__sprayLife.fill(-1, 0, count);
+      window.__spraySize.fill(0, 0, count);
+      window.__sprayAge.fill(0, 0, count);
+    }
+
+    // particle data
+    const pos = geo.getAttribute('position').array;
+    const life = geo.getAttribute('aLife').array;
+    const size = geo.getAttribute('aSize').array;
+    const age = geo.getAttribute('aAge').array;
+
+    // Initialize particles with three size tiers
+    const nTiny = Math.max(1, Math.floor(count * 0.55));   // ~55% tiny, almost invisible
+    const nMedium = Math.max(1, Math.floor(count * 0.35)); // ~35% medium
+    const nGlint = count - nTiny - nMedium;                // remainder as glints
+
+    let idx = 0;
+    // Tier 1: Tiny particles (dense core) - start small, fast, short life
+    for (let i = 0; i < nTiny; i++) {
+      pos[idx*3+0] = pos[idx*3+1] = pos[idx*3+2] = 9999; // hidden initially
+      life[idx] = Math.random() * (opts.lifeMax - opts.lifeMin) + opts.lifeMin;
+      size[idx] = Math.random() * (opts.sizeEnd - opts.sizeStart) + opts.sizeStart;
+      // tiny: 10-15% of medium size
+      size[idx] *= 0.12; // almost invisible
+      idx++;
+    }
+    // Tier 2: Medium droplets - the main body of the spray
+    for (let i = 0; i < nMedium; i++) {
+      pos[idx*3+0] = pos[idx*3+1] = pos[idx*3+2] = 9999;
+      life[idx] = Math.random() * (opts.lifeMax - opts.lifeMin) + opts.lifeMin;
+      size[idx] = Math.random() * (opts.sizeEnd - opts.sizeStart) + opts.sizeStart;
+      idx++;
+    }
+    // Tier 3: Glints/sparkles - larger, longer-lived, fewer
+    for (let i = 0; i < nGlint; i++) {
+      pos[idx*3+0] = pos[idx*3+1] = pos[idx*3+2] = 9999;
+      life[idx] = Math.random() * (opts.lifeMax * 1.3 - opts.lifeMin) + opts.lifeMin; // longer
+      size[idx] = Math.random() * (opts.sizeEnd * 1.5 - opts.sizeStart * 0.8) + opts.sizeStart * 0.8; // larger
+      idx++;
+    }
+
+    // Initialize velocity/turbulence arrays for reused particles
+    const vel = window.__sprayVel;
+    vel.fill(0, 0, count*3);
+
+    // Store opts for updateOneSpray
+    window.__sprayOpts = opts;
+    window.__sprayCount = count;
+    window.__sprayTierStart = [nTiny, nTiny + nMedium];
+
     const mat = new THREE.PointsMaterial({
-      color: opts.color || 0xefe4d2,
-      size: opts.size || 0.012,
+      color: opts.color || 0xffe8d5,
+      size: opts.size || 0.02,
       map: makeParticleTexture(),
       transparent: true,
-      opacity: opts.opacity || 0.5,
+      opacity: opts.opacity || 0.7,
       depthWrite: false,
-      blending: THREE.NormalBlending,
-      sizeAttenuation: true
+      blending: THREE.AdditiveBlending, // more realistic for spray/caustics
+      sizeAttenuation: true,
+      vertexColors: false
     });
     const points = new THREE.Points(geo, mat);
     points.frustumCulled = false;
     points.visible = false;
     points.userData = {
-      vel, count, active: false, age: 0,
-      gravity: opts.gravity ?? 0.45,
-      drag: opts.drag ?? 0.945,
-      turb: opts.turb ?? 0.05,
-      sizeStart: opts.sizeStart ?? 0.005,
-      sizeEnd: opts.sizeEnd ?? 0.018,
-      fadeIn: opts.fadeIn ?? 0.08,
-      lifeMin: opts.lifeMin ?? 0.7,
-      lifeMax: opts.lifeMax ?? 1.6,
-      speedMin: opts.speedMin ?? 1.8,
-      speedMax: opts.speedMax ?? 4.6,
-      cone: opts.cone ?? 0.49,
-      opacityMax: opts.opacityMax ?? 0.5
+      type: 'spray',
+      active: false, age: 0,
+      tierStart: window.__sprayTierStart,
+      cone: opts.cone ?? 0.45,
+      spreads: false // flag for continuous spray mode
     };
     scene.add(points);
     return points;
   }
 
   function buildSpray() {
-    const mistCount = isMobile() ? 2500 : 6000;
-    const dropCount = isMobile() ? 220 : 500;
-    // mist: soft haze, sideways-up
+    // Reduced counts for performance; the new tiered system sells the effect with fewer particles
+    const mistCount = isMobile() ? 1200 : 2000;
+    const dropCount = isMobile() ? 100 : 200;
+    // mist: very fine haze, upward-back angle
     spraySystem = makeSpraySystem(mistCount, {
-      color: 0xefe4d2, size: 0.012, opacity: 0.5, opacityMax: 0.5,
-      gravity: 0.45, drag: 0.945, turb: 0.05,
-      sizeStart: 0.005, sizeEnd: 0.018,
-      fadeIn: 0.08, lifeMin: 0.8, lifeMax: 1.6,
-      speedMin: 1.8, speedMax: 4.6, cone: 0.49
+      color: 0xfff0e0, opacity: 0.45,
+      gravity: 0.35, drag: 0.95, turb: 0.07,
+      sizeStart: 0.003, sizeEnd: 0.008,
+      fadeIn: 0.05, lifeMin: 0.5, lifeMax: 1.1,
+      speedMin: 1.2, speedMax: 3.5, cone: 0.55
     });
-    // droplets: heavier, shorter
+    // droplets: heavier, short-cone main body
     sprayDrops = makeSpraySystem(dropCount, {
-      color: 0xefe4d2, size: 0.028, opacity: 0.35, opacityMax: 0.35,
-      gravity: 0.85, drag: 0.955, turb: 0.02,
-      sizeStart: 0.02, sizeEnd: 0.045,
-      fadeIn: 0.03, lifeMin: 0.35, lifeMax: 0.8,
-      speedMin: 2.0, speedMax: 4.0, cone: 0.32
+      color: 0xffe8d0, opacity: 0.6,
+      gravity: 0.65, drag: 0.96, turb: 0.03,
+      sizeStart: 0.015, sizeEnd: 0.035,
+      fadeIn: 0.04, lifeMin: 0.4, lifeMax: 0.9,
+      speedMin: 1.8, speedMax: 3.2, cone: 0.35
     });
   }
 
@@ -1070,12 +1125,136 @@
   }
 
   function updateSpray(dt, now) {
-    if (!spraySystem && !sprayDrops) return;
+    // advance cooldown so button‑hold doesn’t refill instantly
     sprayCooldown = Math.max(0, sprayCooldown - dt);
-    updateOneSpray(spraySystem, dt, now);
-    updateOneSpray(sprayDrops, dt, now);
 
-    // atomizer press animation (down 90ms, return)
+    // --- update existing particles ---
+    [spraySystem, sprayDrops].forEach((spray) => {
+      if (!spray) return;
+      const opts = window.__sprayOpts;
+      if (!opts) return;
+
+      const tierStart = window.__sprayTierStart; // [nTiny, nMedium]
+      const count = spray.userData.count;
+      const pos = spray.geometry.getAttribute('position').array;
+      const life = spray.geometry.getAttribute('aLife').array;
+      const size = spray.geometry.getAttribute('aSize').array;
+      const age = spray.geometry.getAttribute('aAge').array;
+      const vel = window.__sprayVel;
+
+      // compute nozzle position/rotation (follows bottle)
+      const nozzlePos = getNozzleWorldPos();
+      const nozzleQ = new THREE.Quaternion();
+      if (parts.nozzleTip) parts.nozzleTip.getWorldQuaternion(nozzleQ);
+      else if (parts.nozzle) parts.nozzle.getWorldQuaternion(nozzleQ);
+
+      // spray cone basis: forward = -Z of nozzle, right = X of nozzle
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(nozzleQ);
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(nozzleQ);
+
+      // how many particles are currently active
+      let active = 0;
+      for (let i = 0; i < count; i++) {
+        if (life[i] > 0) active++;
+      }
+
+      // --- re-emit when button pressed AND cooldown expired ---
+      const canEmit = atomizerPress > 0 || (spreads && now % 120 < dt);
+      // spawn at most a few particles per frame to avoid spam
+      const maxNewPerFrame = 2;
+
+      for (let i = 0; i < count && (canEmit || life[i] > 0); i++) {
+        if (life[i] > 0) {
+          // particle is alive – update it
+          active++;
+
+          // delta time step
+          const dt2 = Math.min(dt, 1/30);
+
+          // gravity & drag
+          vel[i*3+1] -= opts.gravity * dt2; // Y component
+          // horizontal drag from turbulence
+          const turbX = (Math.random() - 0.5) * opts.turb * dt2;
+          const turbZ = (Math.random() - 0.5) * opts.turb * dt2;
+          vel[i*3+0] += turbX; // X
+          vel[i*3+2] += turbZ; // Z
+
+          vel[i*3+0] *= opts.drag; // horizontal drag
+          vel[i*3+2] *= opts.drag;
+
+          // integrate position – start from nozzle world pos each frame for clean trail
+          pos[i*3+0] = nozzlePos.x + vel[i*3+0] * dt2;
+          pos[i*3+1] = nozzlePos.y + vel[i*3+1] * dt2;
+          pos[i*3+2] = nozzlePos.z + vel[i*3+2] * dt2;
+
+          // life decreases
+          life[i] -= dt2;
+          age[i] += dt2;
+
+          // size based on tier and life progress
+          const tier = (i < tierStart[1]) ? 'tiny' : 'medium';
+          const lifeF = Math.max(0, life[i] / (opts.lifeMax || 1));
+          // tiny particles fade quickly
+          if (tier === 'tiny') {
+            size[i] = opts.sizeStart * (1 - lifeF * 0.9); // shrink then vanish
+          } else {
+            // medium: start full, spread a little, then fade
+            const spreadFactor = 0.5 + 0.5 * Math.sin(age[i] * 3); // gentle wobble
+            size[i] = (opts.sizeStart * (1 - lifeF * 0.8) * spreadFactor);
+          }
+
+          // if life expired, hide particle (reset to 9999)
+          if (life[i] <= 0) {
+            pos[i*3+0] = pos[i*3+1] = pos[i*3+2] = 9999;
+            life[i] = -1;
+          }
+        } else {
+          // particle dead – try to re-emit if allowed
+          const emitted = (canEmit && active < count - 1);
+          if (canEmit && i >= tierStart[0] && i < tierStart[1] && active < count - 1) {
+            // tiny core particles emit first
+            life[i] = Math.random() * (opts.lifeMax - opts.lifeMin) + opts.lifeMin;
+            size[i] = Math.random() * (opts.sizeEnd - opts.sizeStart) + opts.sizeStart;
+            // initial velocity cone: spread around forward direction
+            const spreadAngle = Math.random() * opts.cone; // cone half-angle in radians
+            const spin = Math.random() * Math.PI * 2;
+            const cosA = Math.cos(spreadAngle);
+            const sinA = Math.sin(spreadAngle);
+            // direction in local cone, then rotated by spin
+            const dirX = forward.x * cosA + (forward.z * sinA * Math.cos(spin) - forward.y * Math.sin(spin)) * 0.5;
+            const dirZ = forward.z * cosA - (forward.x * sinA + forward.z * Math.cos(spin)) * 0.5;
+            const dirY = -forward.y; // slightly upward
+            vel[i*3+0] = dirX * (Math.random() * (opts.speedMax - opts.speedMin) + opts.speedMin);
+            vel[i*3+1] = dirY * (Math.random() * 0.5 + 0.3); // small upward boost
+            vel[i*3+2] = dirZ * (Math.random() * (opts.speedMax - opts.speedMin) + opts.speedMin);
+            age[i] = 0;
+          } else if (canEmit && i >= tierStart[1]) {
+            // glint particles emit later, larger, longer-lived
+            life[i] = Math.random() * (opts.lifeMax * 1.2 - opts.lifeMin) + opts.lifeMin;
+            size[i] = Math.random() * (opts.sizeEnd * 1.3 - opts.sizeStart * 0.7) + opts.sizeStart * 0.7;
+            // glints shot further out at wider angle
+            const spreadAngle = opts.cone * 1.5; // wider spread
+            const spin = Math.random() * Math.PI * 2;
+            const cosA = Math.cos(spreadAngle);
+            const sinA = Math.sin(spreadAngle);
+            const dirX = forward.x * cosA + (forward.z * sinA * Math.cos(spin) - forward.y * Math.sin(spin)) * 0.5;
+            const dirZ = forward.z * cosA - (forward.x * sinA + forward.z * Math.cos(spin)) * 0.5;
+            const dirY = -forward.y * 0.7; // more horizontal
+            vel[i*3+0] = dirX * (Math.random() * (opts.speedMax - opts.speedMin) + opts.speedMin);
+            vel[i*3+1] = dirY * (Math.random() * 0.4 + 0.2);
+            vel[i*3+2] = dirZ * (Math.random() * (opts.speedMax - opts.speedMin) + opts.speedMin);
+            age[i] = 0;
+          }
+        }
+      }
+    });
+
+    // after loop – if nothing active and not pressing, hide the whole system
+    if (active === 0 && atomizerPress <= 0 && !spreads) {
+      spray.visible = false;
+    }
+
+    // --- atomizer press animation (down 90ms, return)
     if (atomizerPress > 0) {
       atomizerPress -= dt * 6.5;
       if (atomizerPress < 0) atomizerPress = 0;
