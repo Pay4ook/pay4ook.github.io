@@ -1,8 +1,8 @@
 ﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="8" fill="#0a0908"/>
-  <rect x="25" y="10" width="14" height="8" rx="1.5" fill="#c9a227"/>
-  <rect x="22" y="18" width="20" height="4" rx="1" fill="#b8921f"/>
-  <path d="M20 22h24v28a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V22z" fill="none" stroke="#c9a227" stroke-width="1.5"/>
+  <rect x="25" y="10" width="14" height="8" rx="1.5" fill="#a67c52"/>
+  <rect x="22" y="18" width="20" height="4" rx="1" fill="#a67c52"/>
+  <path d="M20 22h24v28a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V22z" fill="none" stroke="#a67c52" stroke-width="1.5"/>
   <path d="M22 34h20v14a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2V34z" fill="#b8863b" opacity=".55"/>
   <text x="32" y="45" font-family="Georgia,serif" font-size="4.2" fill="#e8cf8a" text-anchor="middle" letter-spacing="1.2">NOCTURNE</text>
 </svg>

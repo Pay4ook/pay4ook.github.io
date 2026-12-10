@@ -6,13 +6,13 @@
   </linearGradient>
   <filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' result='n'/><feColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .08 0' /><feBlend in='SourceGraphic' mode='multiply'/></filter>
   <radialGradient id='glow' cx='35%' cy='35%' r='70%'>
-    <stop offset='0%' stop-color='#e7b9c8' stop-opacity='0.55'/>
-    <stop offset='100%' stop-color='#e7b9c8' stop-opacity='0'/>
+    <stop offset='0%' stop-color='#c9a8a8' stop-opacity='0.55'/>
+    <stop offset='100%' stop-color='#c9a8a8' stop-opacity='0'/>
   </radialGradient>
 </defs>
 <rect width='800' height='1000' fill='url(#g)'/>
 <ellipse cx='280' cy='320' rx='320' ry='260' fill='url(#glow)'/>
-<g filter='url(#n)' opacity='0.9'><g fill='none' stroke='#e8c2cd' stroke-width='5'>
+<g filter='url(#n)' opacity='0.9'><g fill='none' stroke='#c9a8a8' stroke-width='5'>
 <path d='M400 260c70 0 130 50 150 120 10 40-10 90-50 130-40 40-90 60-100 120-10-60-60-80-100-120-40-40-60-90-50-130 20-70 80-120 150-120z'/>
 <path d='M400 320c45 0 85 35 95 80 8 28-6 60-32 88-28 28-60 42-63 84-3-42-35-56-63-84-26-28-40-60-32-88 10-45 50-80 95-80z'/>
 <path d='M400 390c25 0 48 20 54 46 4 16-4 34-18 50-16 16-34 24-36 48-2-24-20-32-36-48-14-16-22-34-18-50 6-26 29-46 54-46z'/>

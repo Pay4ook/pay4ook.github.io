@@ -239,7 +239,7 @@
     if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
     else renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.08; // luxury dark glass sweet spot
     renderer.setClearColor(0x000000, 0);
 
     scene = new THREE.Scene();
@@ -315,26 +315,18 @@
   }
 
   function addLights() {
-    const amb = new THREE.AmbientLight(0xe6d7bd, 0.42);
+    const amb = new THREE.AmbientLight(0xffffff, 0.35); // soft ambient
     scene.add(amb);
 
-    const key = new THREE.DirectionalLight(0xfff2d8, 1.65);
+    const key = new THREE.DirectionalLight(0xfff4e6, 1.4); // warm key
     key.position.set(4.5, 5.5, 5.5);
     scene.add(key);
 
-    const fill = new THREE.DirectionalLight(0xb8c8ff, 0.45);
-    fill.position.set(-5, 1.5, 3.5);
-    scene.add(fill);
-
-    const rim = new THREE.DirectionalLight(0xe8cf8a, 1.35);
+    const rim = new THREE.DirectionalLight(0xc8d4ff, 0.3); // cool rim
     rim.position.set(-4, 3.5, -4.5);
     scene.add(rim);
 
-    const back = new THREE.PointLight(0xc9a227, 0.9, 20);
-    back.position.set(0.5, 1.0, -3.5);
-    scene.add(back);
-
-    sprayLight = new THREE.PointLight(0xffe9c4, 0, 7);
+    sprayLight = new THREE.PointLight(0xffe9c4, 0, 7); // manual spray only; no permanent glow
     sprayLight.position.set(0.25, 2.2, 0.6);
     scene.add(sprayLight);
   }
@@ -409,7 +401,7 @@
       }
 
       // border
-      g.strokeStyle = '#c9a227';
+      g.strokeStyle = '#a67c52';
       g.lineWidth = 4;
       g.strokeRect(72, 72, c.width - 144, c.height - 144);
       g.strokeStyle = 'rgba(201,162,39,0.35)';
@@ -478,6 +470,36 @@
     return tex;
   }
 
+  function makeContactShadowTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(64,64,4,64,64,58);
+    grad.addColorStop(0, 'rgba(0,0,0,0.55)');
+    grad.addColorStop(0.45, 'rgba(0,0,0,0.24)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.fillRect(0,0,128,128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeFloorReflectionTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 64;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(64,32,2,64,32,48);
+    grad.addColorStop(0, 'rgba(255,244,230,0.55)');
+    grad.addColorStop(0.35, 'rgba(201,162,39,0.12)');
+    grad.addColorStop(1, 'rgba(255,244,230,0)');
+    g.fillStyle = grad;
+    g.fillRect(0,0,128,64);
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   function buildBottle() {
     bottle = new THREE.Group();
     bottle.name = 'bottle';
@@ -486,7 +508,7 @@
     const envMap = scene.environment || scene.userData.fallbackEnv || null;
 
     const goldMat = new THREE.MeshPhysicalMaterial({
-      color: 0xc9a227,
+      color: 0xa67c52,
       metalness: 1.0,
       roughness: 0.18,
       envMap: envMap,
@@ -497,12 +519,12 @@
       emissiveIntensity: 0.18
     });
     const goldMat2 = new THREE.MeshPhysicalMaterial({
-      color: 0xb8921f,
+      color: 0xa67c52,
       metalness: 1.0,
       roughness: 0.3,
       envMap: envMap,
       envMapIntensity: 1.8,
-      emissive: 0x1f1503,
+      emissive: 0x1a0f02,
       emissiveIntensity: 0.12
     });
     // NOTE: the local three.min.js renders `transmission` against a transparent
@@ -512,9 +534,9 @@
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xe9f1ea,
       metalness: 0.0,
-      roughness: 0.04,
+      roughness: 0.02,
       transparent: true,
-      opacity: 0.18,
+      opacity: 0.30, // crystal, not plastic; readable walls + reflections
       ior: 1.52,
       clearcoat: 1.0,
       clearcoatRoughness: 0.02,
@@ -543,17 +565,17 @@
       metalness: 0.0,
       roughness: 0.34,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.95,
       ior: 1.36,
       clearcoat: 0.0,
       clearcoatRoughness: 0.4,
       specularIntensity: 0.45,
-      attenuationColor: new THREE.Color(0x3a1a03),
+      attenuationColor: new THREE.Color(0x4a3008),
       attenuationDistance: 0.5,
       envMap: envMap,
       envMapIntensity: 0.16,
-      emissive: 0x0e0500,
-      emissiveIntensity: 0.1,
+      emissive: 0x1a0f02,
+      emissiveIntensity: 0.2, // restrained amber glow
       depthWrite: true
     });
     const liquidSurfaceMat = new THREE.MeshPhysicalMaterial({
@@ -638,6 +660,35 @@
     bottle.add(glassBottom);
     parts.glassBottom = glassBottom;
 
+    // Lightweight contact shadow + fake floor reflection (no second render pass).
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.55, 0.72),
+      new THREE.MeshBasicMaterial({
+        map: makeContactShadowTexture(), transparent: true, opacity: 0.55,
+        depthWrite: false, color: 0x000000
+      })
+    );
+    contactShadow.name = 'contactShadow';
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.y = bodyY - BH/2 - 0.025;
+    contactShadow.renderOrder = -1;
+    bottle.add(contactShadow);
+    parts.contactShadow = contactShadow;
+
+    const floorReflection = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.25, 0.55),
+      new THREE.MeshBasicMaterial({
+        map: makeFloorReflectionTexture(), transparent: true, opacity: 0.12,
+        depthWrite: false
+      })
+    );
+    floorReflection.name = 'floorReflection';
+    floorReflection.rotation.x = -Math.PI / 2;
+    floorReflection.position.y = bodyY - BH/2 - 0.04;
+    floorReflection.renderOrder = -2;
+    bottle.add(floorReflection);
+    parts.floorReflection = floorReflection;
+
     // ---- Extract: parented to the glass so it can never leave its part ----
     const liquidGroup = new THREE.Group();
     liquidGroup.name = 'liquidGroup';
@@ -653,8 +704,8 @@
     const liquidGeo = makeRoundedPrismGeo(liquidW, liquidH, liquidD, 0.028, weak ? 3 : 5);
     {
       const p = liquidGeo.attributes.position;
-      const colBottom = new THREE.Color(0x160701);
-      const colTop = new THREE.Color(0x532709);
+      const colBottom = new THREE.Color(0x6b4a1e); // amber bottom
+      const colTop = new THREE.Color(0xa67c52);    // lighter amber top
       const colors = new Float32Array(p.count * 3);
       const c = new THREE.Color();
       for (let i = 0; i < p.count; i++) {
@@ -705,7 +756,7 @@
     // Cheap warm caustic pool at the bottom (no bloom)
     const caustic = new THREE.Mesh(
       new THREE.PlaneGeometry(liquidW * 0.62, liquidD * 0.55),
-      new THREE.MeshBasicMaterial({ color: 0xf5c06a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0xa67c52, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     caustic.rotation.x = -Math.PI / 2;
     caustic.position.set(0, floorY + 0.006, 0);
@@ -767,7 +818,7 @@
     parts.nozzle = nozzle;
 
     const nozzleTipGeo = new THREE.CylinderGeometry(0.018, 0.025, 0.03, 24);
-    const nozzleTip = new THREE.Mesh(nozzleTipGeo, new THREE.MeshPhysicalMaterial({color:0xd8c07a, metalness:1, roughness:0.15, envMap, envMapIntensity:1.8}));
+    const nozzleTip = new THREE.Mesh(nozzleTipGeo, new THREE.MeshPhysicalMaterial({color:0xa67c52, metalness:1, roughness:0.15, envMap, envMapIntensity:1.8}));
     nozzleTip.rotation.z = Math.PI / 2;
     nozzleTip.position.set(0.225, nozzle.position.y, 0);
     bottle.add(nozzleTip);
@@ -783,7 +834,7 @@
 
     // Cap top
     const capTopGeo = new THREE.CylinderGeometry(0.255, 0.255, 0.02, 64);
-    const capTop = new THREE.Mesh(capTopGeo, new THREE.MeshPhysicalMaterial({ color: 0xe4c96a, metalness: 1, roughness: 0.14, envMap, envMapIntensity: 2.2, emissive: 0x4a360a, emissiveIntensity: 0.2 }));
+    const capTop = new THREE.Mesh(capTopGeo, new THREE.MeshPhysicalMaterial({ color: 0xa67c52, metalness: 1, roughness: 0.14, envMap, envMapIntensity: 2.2, emissive: 0x1a0f02, emissiveIntensity: 0.2 }));
     capTop.position.y = cap.position.y + 0.22;
     bottle.add(capTop);
     parts.capTop = capTop;
@@ -859,82 +910,31 @@
 
   /* -------------------- SPRAY PARTICLES -------------------- */
   function makeSpraySystem(count, opts) {
-    // Single shared BufferGeometry for all sprays (reuse if exists)
-    let geo;
-    if (window.__sprayGeo) {
-      geo = window.__sprayGeo;
-      // clear old data
-      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count*3), 3));
-      geo.setAttribute('aLife', new THREE.BufferAttribute(new Float32Array(count), 1));
-      geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(count), 1));
-      geo.setAttribute('aAge', new THREE.BufferAttribute(new Float32Array(count), 1));
-    } else {
-      geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count*3), 3));
-      geo.setAttribute('aLife', new THREE.BufferAttribute(new Float32Array(count), 1));
-      geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(count), 1));
-      geo.setAttribute('aAge', new THREE.BufferAttribute(new Float32Array(count), 1));
-      window.__sprayGeo = geo;
+    // Independent per-system BufferGeometry + velocity buffers
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(count * 3);
+    const life = new Float32Array(count);
+    const size = new Float32Array(count);
+    const age = new Float32Array(count);
+    const vel = new Float32Array(count * 3);
+
+    for (let i = 0; i < count; i++) {
+      pos[i*3+0] = pos[i*3+1] = pos[i*3+2] = 9999; // hidden initially
+      life[i] = -1;   // inactive
+      size[i] = 0;
+      age[i] = 0;
+      vel[i*3+0] = vel[i*3+1] = vel[i*3+2] = 0;
     }
 
-    // velocity & age arrays (shared)
-    if (!window.__sprayVel) {
-      window.__sprayVel = new Float32Array(count * 3);
-      window.__sprayLife = new Float32Array(count);
-      window.__spraySize = new Float32Array(count);
-      window.__sprayAge = new Float32Array(count);
-    } else {
-      // reset reused arrays
-      window.__sprayVel.fill(0, 0, count*3);
-      window.__sprayLife.fill(-1, 0, count);
-      window.__spraySize.fill(0, 0, count);
-      window.__sprayAge.fill(0, 0, count);
-    }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('aLife', new THREE.BufferAttribute(life, 1));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    geo.setAttribute('aAge', new THREE.BufferAttribute(age, 1));
 
-    // particle data
-    const pos = geo.getAttribute('position').array;
-    const life = geo.getAttribute('aLife').array;
-    const size = geo.getAttribute('aSize').array;
-    const age = geo.getAttribute('aAge').array;
-
-    // Initialize particles with three size tiers
-    const nTiny = Math.max(1, Math.floor(count * 0.55));   // ~55% tiny, almost invisible
-    const nMedium = Math.max(1, Math.floor(count * 0.35)); // ~35% medium
-    const nGlint = count - nTiny - nMedium;                // remainder as glints
-
-    let idx = 0;
-    // Tier 1: Tiny particles (dense core) - start small, fast, short life
-    for (let i = 0; i < nTiny; i++) {
-      pos[idx*3+0] = pos[idx*3+1] = pos[idx*3+2] = 9999; // hidden initially
-      life[idx] = Math.random() * (opts.lifeMax - opts.lifeMin) + opts.lifeMin;
-      size[idx] = Math.random() * (opts.sizeEnd - opts.sizeStart) + opts.sizeStart;
-      // tiny: 10-15% of medium size
-      size[idx] *= 0.12; // almost invisible
-      idx++;
-    }
-    // Tier 2: Medium droplets - the main body of the spray
-    for (let i = 0; i < nMedium; i++) {
-      pos[idx*3+0] = pos[idx*3+1] = pos[idx*3+2] = 9999;
-      life[idx] = Math.random() * (opts.lifeMax - opts.lifeMin) + opts.lifeMin;
-      size[idx] = Math.random() * (opts.sizeEnd - opts.sizeStart) + opts.sizeStart;
-      idx++;
-    }
-    // Tier 3: Glints/sparkles - larger, longer-lived, fewer
-    for (let i = 0; i < nGlint; i++) {
-      pos[idx*3+0] = pos[idx*3+1] = pos[idx*3+2] = 9999;
-      life[idx] = Math.random() * (opts.lifeMax * 1.3 - opts.lifeMin) + opts.lifeMin; // longer
-      size[idx] = Math.random() * (opts.sizeEnd * 1.5 - opts.sizeStart * 0.8) + opts.sizeStart * 0.8; // larger
-      idx++;
-    }
-
-    // Initialize velocity/turbulence arrays for reused particles
-    const vel = window.__sprayVel;
-    vel.fill(0, 0, count*3);
-
-    // Store opts for updateOneSpray
-    window.__sprayOpts = opts;
-    window.__sprayCount = count;
-    window.__sprayTierStart = [nTiny, nTiny + nMedium];
+    // Three size tiers: ~55% tiny + ~35% medium + remainder glints
+    const nTiny = Math.max(1, Math.floor(count * 0.55));
+    const nMedium = Math.max(1, Math.floor(count * 0.35));
+    const tierStart = [nTiny, nTiny + nMedium];
 
     const mat = new THREE.PointsMaterial({
       color: opts.color || 0xffe8d5,
@@ -953,9 +953,12 @@
     points.userData = {
       type: 'spray',
       active: false, age: 0,
-      tierStart: window.__sprayTierStart,
+      tierStart,
       cone: opts.cone ?? 0.45,
-      spreads: false // flag for continuous spray mode
+      spreads: false, // flag for continuous spray mode
+      vel,            // per-system velocity array (was window.__sprayVel)
+      count,          // per-system particle count
+      opts            // per-system spray options (was window.__sprayOpts)
     };
     scene.add(points);
     return points;
@@ -1052,14 +1055,21 @@
   function triggerSpray() {
     if (!spraySystem || prefersReduced()) return;
     if (sprayCooldown > 0) return;
-    const origin = getNozzleWorldPos();
-    const dir = getNozzleWorldDir();
-    emitSystem(spraySystem, origin, dir, 1);
-    emitSystem(sprayDrops, origin, dir, 1);
-    sprayCooldown = 1.2;
-    sprayBurst = 1;
-    atomizerPress = 1;
+
+    // Press atomizer; updateSpray() emits cone particles from the nozzle.
+    atomizerPress = 1.0;
     atomizerPressVel = 0;
+    sprayBurst = 1;
+    sprayCooldown = 1.2;
+
+    spraySystem.visible = true;
+    spraySystem.userData.active = true;
+
+    if (sprayDrops) {
+      sprayDrops.visible = true;
+      sprayDrops.userData.active = true;
+    }
+
     // button feedback
     if (btnSpray) {
       btnSpray.classList.add('is-pressed');
@@ -1131,16 +1141,19 @@
     // --- update existing particles ---
     [spraySystem, sprayDrops].forEach((spray) => {
       if (!spray) return;
-      const opts = window.__sprayOpts;
+      const opts = spray.userData.opts;
       if (!opts) return;
 
-      const tierStart = window.__sprayTierStart; // [nTiny, nMedium]
-      const count = spray.userData.count;
+      // spreads flag from points userData (prevents ReferenceError)
+      let spreads = spray.userData.spreads || false;
+
+      const tierStart = spray.userData.tierStart || [0, 0]; // [nTiny, nMedium]
+      const count = spray.userData.count || spray.geometry.getAttribute('position').count || 0;
       const pos = spray.geometry.getAttribute('position').array;
       const life = spray.geometry.getAttribute('aLife').array;
       const size = spray.geometry.getAttribute('aSize').array;
       const age = spray.geometry.getAttribute('aAge').array;
-      const vel = window.__sprayVel;
+      const vel = spray.userData.vel;
 
       // compute nozzle position/rotation (follows bottle)
       const nozzlePos = getNozzleWorldPos();
@@ -1152,18 +1165,16 @@
       const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(nozzleQ);
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(nozzleQ);
 
-      // how many particles are currently active
+      // how many particles are currently active + emitted this frame
       let active = 0;
-      for (let i = 0; i < count; i++) {
-        if (life[i] > 0) active++;
-      }
+      let emittedThisFrame = 0;
 
       // --- re-emit when button pressed AND cooldown expired ---
       const canEmit = atomizerPress > 0 || (spreads && now % 120 < dt);
       // spawn at most a few particles per frame to avoid spam
       const maxNewPerFrame = 2;
 
-      for (let i = 0; i < count && (canEmit || life[i] > 0); i++) {
+      for (let i = 0; i < count; i++) {
         if (life[i] > 0) {
           // particle is alive – update it
           active++;
@@ -1182,10 +1193,10 @@
           vel[i*3+0] *= opts.drag; // horizontal drag
           vel[i*3+2] *= opts.drag;
 
-          // integrate position – start from nozzle world pos each frame for clean trail
-          pos[i*3+0] = nozzlePos.x + vel[i*3+0] * dt2;
-          pos[i*3+1] = nozzlePos.y + vel[i*3+1] * dt2;
-          pos[i*3+2] = nozzlePos.z + vel[i*3+2] * dt2;
+          // integrate position – accumulate velocity (was resetting to nozzle each frame)
+          pos[i*3+0] += vel[i*3+0] * dt2;
+          pos[i*3+1] += vel[i*3+1] * dt2;
+          pos[i*3+2] += vel[i*3+2] * dt2;
 
           // life decreases
           life[i] -= dt2;
@@ -1210,9 +1221,12 @@
           }
         } else {
           // particle dead – try to re-emit if allowed
-          const emitted = (canEmit && active < count - 1);
-          if (canEmit && i >= tierStart[0] && i < tierStart[1] && active < count - 1) {
+          if (canEmit && i >= tierStart[0] && i < tierStart[1] && emittedThisFrame < maxNewPerFrame) {
+            emittedThisFrame++;
             // tiny core particles emit first
+            pos[i*3+0] = nozzlePos.x;
+            pos[i*3+1] = nozzlePos.y;
+            pos[i*3+2] = nozzlePos.z;
             life[i] = Math.random() * (opts.lifeMax - opts.lifeMin) + opts.lifeMin;
             size[i] = Math.random() * (opts.sizeEnd - opts.sizeStart) + opts.sizeStart;
             // initial velocity cone: spread around forward direction
@@ -1228,8 +1242,12 @@
             vel[i*3+1] = dirY * (Math.random() * 0.5 + 0.3); // small upward boost
             vel[i*3+2] = dirZ * (Math.random() * (opts.speedMax - opts.speedMin) + opts.speedMin);
             age[i] = 0;
-          } else if (canEmit && i >= tierStart[1]) {
+          } else if (canEmit && i >= tierStart[1] && emittedThisFrame < maxNewPerFrame) {
+            emittedThisFrame++;
             // glint particles emit later, larger, longer-lived
+            pos[i*3+0] = nozzlePos.x;
+            pos[i*3+1] = nozzlePos.y;
+            pos[i*3+2] = nozzlePos.z;
             life[i] = Math.random() * (opts.lifeMax * 1.2 - opts.lifeMin) + opts.lifeMin;
             size[i] = Math.random() * (opts.sizeEnd * 1.3 - opts.sizeStart * 0.7) + opts.sizeStart * 0.7;
             // glints shot further out at wider angle
@@ -1247,12 +1265,18 @@
           }
         }
       }
-    });
 
-    // after loop – if nothing active and not pressing, hide the whole system
-    if (active === 0 && atomizerPress <= 0 && !spreads) {
-      spray.visible = false;
-    }
+      // upload updated attribute buffers
+      spray.geometry.attributes.position.needsUpdate = true;
+      spray.geometry.attributes.aLife.needsUpdate = true;
+      spray.geometry.attributes.aSize.needsUpdate = true;
+      spray.geometry.attributes.aAge.needsUpdate = true;
+
+      // after loop – if nothing active and not pressing, hide this system
+      if (active === 0 && emittedThisFrame === 0 && atomizerPress <= 0 && !spreads) {
+        spray.visible = false;
+      }
+    });
 
     // --- atomizer press animation (down 90ms, return)
     if (atomizerPress > 0) {
@@ -1482,17 +1506,16 @@
     const phaseEnd = 0.75;
     const span = phaseEnd - phaseStart;
 
-    // Финальные позиции (смещения от базовых, как в ТЗ)
+    // Финальные позиции: ровная вертикальная разборка строго по оси Y.
     const finalPos = {
-      cap:      new THREE.Vector3(0.32, 1.00, 0.0),
-      collar:   new THREE.Vector3(-0.28, 0.72, 0.12),
-      atomizer: new THREE.Vector3(0.38, 0.48, 0.10),
-      nozzle:   new THREE.Vector3(0.52, 0.28, 0.18),
-      spring:   new THREE.Vector3(-0.34, 0.28, 0.06),
-      tube:     new THREE.Vector3(-0.42, -0.10, 0.0),
-      glass:    new THREE.Vector3(0.0, -0.62, 0.0),
-      liquid:   new THREE.Vector3(0.0, -0.62, 0.0),
-      label:    new THREE.Vector3(0.40, -0.38, 0.3)
+      cap:      new THREE.Vector3(0, 1.2, 0),
+      collar:   new THREE.Vector3(0, 0.9, 0),
+      atomizer: new THREE.Vector3(0, 0.6, 0),
+      nozzle:   new THREE.Vector3(0, 0.4, 0),
+      spring:   new THREE.Vector3(0, 0.2, 0),
+      tube:     new THREE.Vector3(0, 0.0, 0),   // на месте
+      glass:    new THREE.Vector3(0, -0.3, 0),
+      liquid:   new THREE.Vector3(0, -0.3, 0)   // следует за glass
     };
 
     const partsDef = [
@@ -1514,63 +1537,39 @@
 
       const start = o.userData.basePos.clone();
       const end = start.clone().add(finalPos[d.key]);
-      // Дуга через контрольную точку (детерминированная, без дрожания кадр-к-кадру)
-      const ctrl = start.clone().lerp(end, 0.45);
-      const seed = ((d.key.charCodeAt(0) * 7) % 5 - 2) * 0.045;
-      ctrl.x += seed;
-      ctrl.y += 0.25;
-      ctrl.z += 0.10;
+      // Плавная QuadraticBezierCurve3, но контрольная точка только над деталью:
+      // ctrl.x == start.x и ctrl.z == start.z, поэтому разброса по X/Z нет.
+      const ctrl = start.clone();
+      ctrl.y += 0.25; // контрольная точка точно над деталью
+      ctrl.x = start.x;
+      ctrl.z = start.z;
       const curve = new THREE.QuadraticBezierCurve3(start, ctrl, end);
       o.position.copy(curve.getPoint(e));
 
-      // Вращение во время полета
-      if (d.key === 'cap') {
-        o.rotation.y = o.userData.baseRot.y + e * 2.4;
-        o.rotation.z = o.userData.baseRot.z + e * 0.20;
-      } else if (d.key === 'collar') {
-        o.rotation.y = o.userData.baseRot.y + e * -1.8;
-        o.rotation.z = o.userData.baseRot.z + e * -0.12;
-      } else if (d.key === 'atomizer') {
-        o.rotation.z = o.userData.baseRot.z + e * 0.14;
-      } else if (d.key === 'nozzle') {
-        o.rotation.z = o.userData.baseRot.z + e * -0.16;
-      } else if (d.key === 'spring') {
-        o.rotation.y = o.userData.baseRot.y + e * -2.4;
-        o.rotation.z = o.userData.baseRot.z + e * 0.22;
-      } else if (d.key === 'tube') {
-        o.rotation.z = o.userData.baseRot.z + e * -0.18;
-      } else if (d.key === 'glass' || d.key === 'liquid') {
-        o.rotation.z = o.userData.baseRot.z + e * 0.02;
-      }
+      // Перемещение вертикальное; поперечных смещений X/Z нет.
     });
 
     // The extract is a child of the glass, so it stays inside its part.
     explodePartT.liquid = explodePartT.glass;
 
-    // Кап-top и cap-rim следуют за cap
+    // Кап-top и cap-rim следуют за cap по вертикали
     if (parts.cap && (parts.capTop || parts.capRim)) {
-      const capE = explodePartT.cap;
       ['capTop', 'capRim'].forEach((k) => {
         const o = parts[k];
         if (!o || !o.userData.basePos) return;
         const delta = parts.cap.position.clone().sub(parts.cap.userData.basePos);
         o.position.copy(o.userData.basePos).add(delta);
-        o.rotation.y = o.userData.baseRot.y + capE * 2.0;
       });
     }
 
-    // Этикетка лицевая к камере
+    // Этикетка следует за glass строго по вертикали
     if (parts.label && parts.label.userData.basePos) {
-      const t = clamp((ap - phaseStart - 0.55) / (span - 0.10), 0, 1);
-      const e = easeInOutCubic(t);
-      explodePartT.label = e;
-      const start = parts.label.userData.basePos.clone();
-      const end = start.clone().add(finalPos.label);
-      const ctrl = start.clone().lerp(end, 0.42);
-      ctrl.x += 0.35; ctrl.y += 0.35; ctrl.z += 0.35;
-      parts.label.position.copy(new THREE.QuadraticBezierCurve3(start, ctrl, end).getPoint(e));
-      // Поворачиваем лицевой стороной к камере
-      parts.label.rotation.y = parts.label.userData.baseRot.y + e * (-1.05);
+      explodePartT.label = explodePartT.glass;
+      const glassDelta = parts.glass
+        ? parts.glass.position.clone().sub(parts.glass.userData.basePos)
+        : new THREE.Vector3(0, 0, 0);
+      parts.label.position.copy(parts.label.userData.basePos).add(glassDelta);
+      parts.label.rotation.copy(parts.label.userData.baseRot);
     }
 
     // Стекло+дно следуют за стеклом
@@ -1581,7 +1580,6 @@
     if (parts.labelBack && parts.glass) {
       const delta = parts.glass.position.clone().sub(parts.glass.userData.basePos);
       parts.labelBack.position.copy(parts.labelBack.userData.basePos).add(delta);
-      parts.labelBack.position.z += -explodePartT.glass * 0.20;
     }
   }
 
@@ -1605,17 +1603,17 @@
       return;
     }
 
-    // Light spring/damper: surface lags the bottle, overshoots a little, settles.
-    const tTiltZ = clamp(vx * 0.0026 + wz * 0.010, -0.05, 0.05);
-    const tTiltX = clamp(-vy * 0.0022, -0.04, 0.04);
-    const stiff = 46, damp = 8.5;
+    // Spring/damper: stronger excitation, lighter damping, quicker return; settles when idle.
+    const tTiltZ = clamp(vx * 0.008 + wz * 0.025, -0.08, 0.08);
+    const tTiltX = clamp(-vy * 0.0022, -0.08, 0.08);
+    const stiff = 60, damp = 5.0;
     liquidFX.vX += (tTiltZ - liquidFX.tiltZ) * stiff * sdt - liquidFX.vX * damp * sdt;
     liquidFX.vZ += (tTiltX - liquidFX.tiltX) * stiff * sdt - liquidFX.vZ * damp * sdt;
-    liquidFX.tiltZ = clamp(liquidFX.tiltZ + liquidFX.vX * sdt, -0.035, 0.035);
-    liquidFX.tiltX = clamp(liquidFX.tiltX + liquidFX.vZ * sdt, -0.03, 0.03);
+    liquidFX.tiltZ = clamp(liquidFX.tiltZ + liquidFX.vX * sdt, -0.08, 0.08);
+    liquidFX.tiltX = clamp(liquidFX.tiltX + liquidFX.vZ * sdt, -0.08, 0.08);
 
-    // Damped ripples: tiny amplitude, fades out after movement stops.
-    const excite = Math.min(0.006, Math.abs(vx) * 0.0014 + Math.abs(vy) * 0.0010);
+    // Damped ripples: higher amplitude on sharp mouse/scroll movement, fades out after motion stops.
+    const excite = Math.min(0.012, Math.abs(vx) * 0.0024 + Math.abs(vy) * 0.0016 + Math.abs(wz) * 0.004);
     liquidFX.amp += (excite - liquidFX.amp) * 0.06;
     liquidFX.phase += sdt * 4.2;
     if (liquidFX.amp < 0.00015) liquidFX.amp = 0;
@@ -1864,6 +1862,7 @@
         el.style.transform = '';
         el.style.left = '';
         el.style.top = '';
+        el.style.right = '';
         el.style.opacity = String(local);
         const line = el.querySelector('.callout__line');
         if (line) line.style.transform = 'scaleX(' + local.toFixed(3) + ')';
@@ -1871,20 +1870,13 @@
         return;
       }
 
-      // Десктоп: подписи не должны наезжать на флакон
+      // Десктоп: одна правая колонка, одинаковый отступ справа
       const idx = Math.max(0, order.indexOf(key));
-      const col = (idx < 4) ? 0 : 1;
-      const row = (idx < 4) ? idx : (idx - 4);
-      const maxW = 200;
-      const narrowList = w < 1180;
-      let x = narrowList
-        ? (w - maxW - 20)
-        : (col === 0 ? Math.round(w * 0.405) : Math.round(w * 0.79));
-      let y = narrowList ? (120 + idx * 76) : (150 + row * 86);
-      const minX = Math.round(w * 0.40);
-      if (x < minX) x = minX;
-      if (x + maxW > w - 16) x = w - 16 - maxW;
+      const rightPad = 24; // единый отступ справа
+      const topPad = 120;
       const maxY = h - 100;
+      const gap = Math.max(48, (maxY - topPad) / Math.max(1, order.length - 1));
+      let y = topPad + idx * gap;
       if (y > maxY) y = maxY;
 
       obj.getWorldPosition(v);
@@ -1892,16 +1884,17 @@
       v.project(camera);
       const onScreen = v.z < 1 && v.z > -1;
 
-      el.style.left = '0px';
-      el.style.top = '0px';
+      el.style.left = 'auto';
+      el.style.top = y.toFixed(1) + 'px';
+      el.style.right = rightPad + 'px';
+      el.style.transform = '';
       // Плавное появление
-      el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
       el.style.opacity = String(local);
       const line = el.querySelector('.callout__line');
       if (line) {
         line.style.transformOrigin = 'left center';
         // Золотая линия к детали
-        line.style.background = 'linear-gradient(90deg, rgba(201,162,39,0.85), rgba(201,162,39,0.15))';
+        line.style.background = 'linear-gradient(90deg, rgba(139,109,71,0.85), rgba(139,109,71,0.15))';
         line.style.transform = 'scaleX(' + (0.2 + local * 0.8).toFixed(3) + ')';
       }
       el.classList.toggle('is-visible', onScreen && local > 0.02);
