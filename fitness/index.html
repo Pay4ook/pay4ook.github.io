@@ -1,52 +1,64 @@
-﻿<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="ru" class="no-js">
 <head>
   <meta charset="utf-8">
+  <script>document.documentElement.classList.remove('no-js');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NOCTURNE — Extrait de Parfum | нишевый парфюм</title>
-  <meta name="description" content="NOCTURNE — extrait de parfum, 50 мл. Тёмный древесно-амбровый аромат с концентрацией 28%. Ручная сборка, лимит 300 флаконов в год.">
-  <meta name="theme-color" content="#0a0908">
-  <link rel="canonical" href="https://pay4ook.github.io/fitness/">
+  <meta name="description" content="NOCTURNE — extrait de parfum, 50 мл. Тёмный древесно-амбровый аромат с бергамотом, розой и удом. Интерактивная 3D-презентация флакона.">
   <meta property="og:title" content="NOCTURNE — Extrait de Parfum">
-  <meta property="og:description" content="Тишина после полуночи. Extrait de parfum, 50 мл, концентрация 28%. Лимитированная ручная сборка.">
+  <meta property="og:description" content="Тёмный древесно-амбровый аромат. 50 мл, extrait de parfum.">
   <meta property="og:type" content="product">
-  <meta property="og:url" content="https://pay4ook.github.io/fitness/">
-  <meta property="og:image" content="https://pay4ook.github.io/fitness/og.svg">
+  <meta property="og:image" content="og.svg">
+  <meta name="theme-color" content="#f7f4ee">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": "NOCTURNE Extrait de Parfum",
-    "description": "Тёмный древесно-амбровый extrait de parfum. 50 мл, концентрация 28%, стойкость 10–12 часов.",
+    "description": "Нишевый древесно-амбровый экстракт духов, 50 мл",
     "brand": {"@type": "Brand", "name": "NOCTURNE"},
-    "image": "https://pay4ook.github.io/fitness/og.svg",
+    "image": "og.svg",
     "offers": {
       "@type": "Offer",
       "price": "18900",
       "priceCurrency": "RUB",
-      "availability": "https://schema.org/LimitedAvailability",
-      "url": "https://pay4ook.github.io/fitness/#order"
-    }
+      "availability": "https://schema.org/InStock"
+    },
+    "category": "Fragrance",
+    "additionalProperty": [
+      {"@type": "PropertyValue", "name": "Объём", "value": "50 ml"},
+      {"@type": "PropertyValue", "name": "Концентрация", "value": "Extrait de Parfum"}
+    ]
   }
   </script>
 </head>
 <body>
-  <!-- Ingredient atmosphere background -->
+  <svg class="fx-defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <filter id="grainFilter" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" stitchTiles="stitch" result="noise"/>
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="grayNoise"/>
+        <feComponentTransfer in="grayNoise" result="softNoise">
+          <feFuncA type="table" tableValues="0 0.35"/>
+        </feComponentTransfer>
+        <feBlend in="SourceGraphic" in2="softNoise" mode="soft-light"/>
+      </filter>
+    </defs>
+  </svg>
+
   <div class="ingredients-bg" id="ingredientsBg" aria-hidden="true">
-    <!-- 2 in hero corners -->
     <figure class="ing ing--bergamot" data-note="top" style="--x:-2vw;--y:4vh;--w:360px;--r:-8deg;--s:0.03;">
       <img src="assets/ingredients/bergamot.svg" alt="" loading="lazy" decoding="async">
     </figure>
     <figure class="ing ing--pepper" data-note="top" style="--x:76vw;--y:6vh;--w:320px;--r:10deg;--s:0.05;">
       <img src="assets/ingredients/pepper.svg" alt="" loading="lazy" decoding="async">
     </figure>
-
-    <!-- 3 along left edge in notes zone -->
     <figure class="ing ing--rose" data-note="heart" style="--x:-3vw;--y:46vh;--w:340px;--r:-6deg;--s:0.04;">
       <img src="assets/ingredients/rose.svg" alt="" loading="lazy" decoding="async">
     </figure>
@@ -56,8 +68,6 @@
     <figure class="ing ing--oud" data-note="base" style="--x:-1vw;--y:92vh;--w:360px;--r:-10deg;--s:0.035;">
       <img src="assets/ingredients/oud.svg" alt="" loading="lazy" decoding="async">
     </figure>
-
-    <!-- 3 in lower right part -->
     <figure class="ing ing--sandal" data-note="base" style="--x:72vw;--y:70vh;--w:340px;--r:7deg;--s:0.045;">
       <img src="assets/ingredients/sandalwood.svg" alt="" loading="lazy" decoding="async">
     </figure>
@@ -69,39 +79,14 @@
     </figure>
   </div>
 
-  <!-- Fixed 3D canvas (always on screen) -->
+  <div class="btl-glow" aria-hidden="true"></div>
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
-
-  <!-- CSS/SVG fallback when WebGL unavailable / no JS -->
-  <div class="bottle-fallback" id="bottleFallback" aria-hidden="true">
-    <svg viewBox="0 0 220 360" width="220" height="360" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e8cf8a"/>
-          <stop offset="100%" stop-color="#a07a1e"/>
-        </linearGradient>
-        <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#d4a85a" stop-opacity=".75"/>
-          <stop offset="100%" stop-color="#7a4a1a" stop-opacity=".85"/>
-        </linearGradient>
-      </defs>
-      <rect x="96" y="18" width="28" height="38" rx="2" fill="url(#fg)"/>
-      <rect x="88" y="54" width="44" height="10" rx="2" fill="#b8921f"/>
-      <rect x="52" y="64" width="116" height="10" rx="1" fill="url(#fg)"/>
-      <rect x="46" y="74" width="128" height="240" rx="3" fill="rgba(236,231,223,.04)" stroke="#c9a227" stroke-width="1.2"/>
-      <rect x="52" y="150" width="116" height="156" rx="2" fill="url(#lg)"/>
-      <rect x="74" y="190" width="72" height="44" rx="1" fill="none" stroke="#e8cf8a" stroke-width=".8" opacity=".7"/>
-      <text x="110" y="210" font-family="Georgia,'Times New Roman',serif" font-size="9" fill="#e8cf8a" text-anchor="middle" letter-spacing="3">NOCTURNE</text>
-      <text x="110" y="224" font-family="Georgia,'Times New Roman',serif" font-size="4.2" fill="#c9b07a" text-anchor="middle" letter-spacing="2">EXTRAIT DE PARFUM</text>
-    </svg>
-  </div>
-
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- Navigation -->
-  <header class="site-header" id="siteHeader">
+  <header class="site-header" id="site-header">
     <a class="brand" href="#hero" aria-label="NOCTURNE — на главную">
       <span class="brand__name">NOCTURNE</span>
+      <span class="brand__sub">Extrait de Parfum</span>
     </a>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Открыть меню">
       <span></span><span></span>
@@ -109,13 +94,12 @@
     <nav class="site-nav" id="siteNav" aria-label="Основная навигация">
       <a class="site-nav__link" href="#anatomy">Анатомия</a>
       <a class="site-nav__link" href="#notes">Ноты</a>
-      <a class="site-nav__link" href="#details">Детали</a>
-      <a class="site-nav__link site-nav__link--accent" href="#order">Заказать</a>
+      <a class="site-nav__link" href="#details">Характер</a>
+      <a class="site-nav__link site-nav__link--order" href="#order">Заказать</a>
     </nav>
   </header>
 
   <main id="main">
-    <!-- HERO -->
     <section class="section section--hero" id="hero" aria-label="NOCTURNE — Extrait de Parfum">
       <div class="section__inner hero">
         <div class="hero__copy">
@@ -126,11 +110,11 @@
           <h1 class="hero__title">
             <span class="hero__title-main">NOCTURNE</span>
           </h1>
-          <p class="hero__tagline">Тишина после полуночи</p>
-          <p class="hero__lead">Тёмный древесно-амбровый экстракт. Плотный шлейф, который остаётся после того, как вы уже вышли.</p>
+          <p class="hero__tagline">Аромат после полуночи</p>
+          <p class="hero__lead">Тёмный древесно-амбровый экстракт. Тёплый шлейф, который остаётся после того, как вы уже ушли.</p>
           <div class="hero__actions">
             <a class="btn btn--gold" href="#anatomy" id="btnReveal">
-              <span>Раскрыть состав</span>
+              <span>Разобрать состав</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m0 0 5-5m-5 5-5-5" stroke="currentColor" stroke-width="1.2"/></svg>
             </a>
             <button class="btn btn--spray" type="button" id="btnSpray" aria-label="Пшикнуть аромат">
@@ -152,7 +136,7 @@
             </div>
             <div class="hero__meta-item">
               <span class="hero__meta-value">300</span>
-              <span class="hero__meta-label">флаконов в год</span>
+              <span class="hero__meta-label">нажатий на флакон</span>
             </div>
           </div>
         </div>
@@ -164,15 +148,14 @@
       </div>
     </section>
 
-        <!-- ANATOMY / EXPLODED VIEW (pinned) -->
     <section class="section section--anatomy" id="anatomy" aria-labelledby="anatomy-title">
       <div class="anatomy-pin">
         <div class="section__inner anatomy">
           <div class="anatomy__copy">
-            <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>01 / ????????</span></p>
-            <h2 class="section__title" id="anatomy-title">??????????<br><span class="gold">???????</span></h2>
-            <p class="section__lead">?????? ?????? ??????? ???????. ???????? ???????? ???, ????? ?????? ????????? ?????????? ?? ??????? ?? ?????????? ???????.</p>
-            <p class="anatomy__hint">????????????? ? ?????? ?????????? ?? ?????</p>
+            <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>01 / Анатомия</span></p>
+            <h2 class="section__title" id="anatomy-title">Устройство<br><span class="gold">флакона</span></h2>
+            <p class="section__lead">Каждая деталь собрана вручную. Механика выверена так, чтобы аромат оставался неизменным от первого до последнего нажатия.</p>
+            <p class="anatomy__hint">Прокручивайте — флакон разберётся на части</p>
             <div class="anatomy__counter" aria-live="polite">
               <span class="anatomy__counter-num" id="anatomyCount">00</span>
               <span class="anatomy__counter-sep">/</span>
@@ -180,46 +163,44 @@
             </div>
             <ul class="anatomy__list">
               <li class="anatomy__item">
-                <span class="anatomy__name">??????</span>
-                <span class="anatomy__desc">?????? ? ????????? ?????????, ????????? ????????</span>
+                <span class="anatomy__name">Крышка</span>
+                <span class="anatomy__desc">Металл с сатиновым покрытием, магнитная фиксация</span>
               </li>
               <li class="anatomy__item">
-                <span class="anatomy__name">?????????</span>
-                <span class="anatomy__desc">?????? 0.1 ?? ?? ???????, ??????????? ????????</span>
+                <span class="anatomy__name">Атомайзер</span>
+                <span class="anatomy__desc">Дозинг 0.1 мл за нажатие, аэрозольное распыление</span>
               </li>
               <li class="anatomy__item">
-                <span class="anatomy__name">??????</span>
-                <span class="anatomy__desc">??????? ??????, ????????, ??????? ?????? 4 ??</span>
+                <span class="anatomy__name">Стекло</span>
+                <span class="anatomy__desc">Матовое чёрное, литьевое, толщина стенки 4 мм</span>
               </li>
               <li class="anatomy__item">
-                <span class="anatomy__name">????????</span>
-                <span class="anatomy__desc">???????????? 28%, ????? ?????? ???????</span>
+                <span class="anatomy__name">Экстракт</span>
+                <span class="anatomy__desc">Концентрация 28%, масло высшей очистки</span>
               </li>
             </ul>
           </div>
           <div class="anatomy__spacer" aria-hidden="true"></div>
         </div>
-        <!-- callouts positioned by JS over the canvas area -->
         <div class="callouts" id="callouts" aria-hidden="true">
-          <div class="callout" data-part="cap"><span class="callout__num">01</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>??????</strong><small>??????, ????????? ????????, ????????? ????????</small></span></div>
-          <div class="callout" data-part="collar"><span class="callout__num">02</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>??????</strong><small>?????? 18 ??, ??????</small></span></div>
-          <div class="callout" data-part="atomizer"><span class="callout__num">03</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>?????????</strong><small>?????? 0.1 ??, ??? 2 ??</small></span></div>
-          <div class="callout" data-part="nozzle"><span class="callout__num">04</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>?????</strong><small>????????? 0.25 ??, ???? ?????? 26?</small></span></div>
-          <div class="callout" data-part="spring"><span class="callout__num">05</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>???????</strong><small>??????????? ?????, 4 ?????</small></span></div>
-          <div class="callout" data-part="tube"><span class="callout__num">06</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>??????</strong><small>???, ??????? 1.2 ??, ?? ???</small></span></div>
-          <div class="callout" data-part="glass"><span class="callout__num">07</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>??????</strong><small>??????? ??????, ?????? 4 ??, ??? 120 ?</small></span></div>
-          <div class="callout" data-part="liquid"><span class="callout__num">08</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>????????</strong><small>28% ????????????, ????? 6 ???????</small></span></div>
+          <div class="callout" data-part="cap"><span class="callout__num">01</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>КРЫШКА</strong><small>Металл, сатиновое покрытие, магнитная фиксация</small></span></div>
+          <div class="callout" data-part="collar"><span class="callout__num">02</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>ОБОДОК</strong><small>Резьба 18 мм, латунь</small></span></div>
+          <div class="callout" data-part="atomizer"><span class="callout__num">03</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>АТОМАЙЗЕР</strong><small>Дозинг 0.1 мл, ход 2 мм</small></span></div>
+          <div class="callout" data-part="nozzle"><span class="callout__num">04</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>СОПЛО</strong><small>Отверстие 0.25 мм, угол факела 26°</small></span></div>
+          <div class="callout" data-part="spring"><span class="callout__num">05</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>ПРУЖИНА</strong><small>Нержавеющая сталь, 4 витка</small></span></div>
+          <div class="callout" data-part="tube"><span class="callout__num">06</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>ТРУБКА</strong><small>ПЭТ, диаметр 1.2 мм, до дна</small></span></div>
+          <div class="callout" data-part="glass"><span class="callout__num">07</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>СТЕКЛО</strong><small>Матовое чёрное, стенка 4 мм, вес 120 г</small></span></div>
+          <div class="callout" data-part="liquid"><span class="callout__num">08</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>ЭКСТРАКТ</strong><small>28% концентрации, масло 6 месяцев</small></span></div>
         </div>
       </div>
     </section>
 
-<!-- SPRAY MOMENT (spacer for animation phase) -->
     <section class="section section--spray" id="spray" aria-label="Распыление аромата">
       <div class="section__inner spray">
         <div class="spray__copy">
           <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>02 / Момент</span></p>
           <h2 class="section__title">Одно нажатие.<br><span class="gold">Долгий след.</span></h2>
-          <p class="section__lead">Микродисперсный распыл создаёт облако, которое садится на кожу и ткань ровно — без резкого alcohol-удара в первую секунду.</p>
+          <p class="section__lead">Микродисперсный пшик создаёт облако, которое садится на кожу и ткань ровно — без резкого alcohol-удара в первые секунды.</p>
           <button class="btn btn--ghost" type="button" id="btnSpray2">
             <span class="btn__dot" aria-hidden="true"></span>
             <span>Пшикнуть ещё раз</span>
@@ -228,15 +209,14 @@
         <div class="spray__spacer" aria-hidden="true"></div>
       </div>
     </section>
-    <!-- NOTES -->
+
     <section class="section section--notes" id="notes" aria-labelledby="notes-title">
       <div class="section__inner notes">
         <div class="notes__spacer" aria-hidden="true"></div>
         <div class="notes__copy">
           <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>03 / Ольфакторная пирамида</span></p>
-          <h2 class="section__title" id="notes-title">Ноты, которые<br><span class="gold">раскрываются</span></h2>
-          <p class="section__lead">Аромат строится медленно: от пряного всплеска к тёплой древесной базе, которая держится до утра.</p>
-
+          <h2 class="section__title" id="notes-title">Аромат, который<br><span class="gold">раскрывается</span></h2>
+          <p class="section__lead">Аромат проявляется постепенно: от пряного всплеска к тёплой древесной базе, которая остаётся на коже.</p>
           <div class="notes__groups">
             <div class="note-group">
               <div class="note-group__head">
@@ -244,43 +224,42 @@
                 <span class="note-group__time">0–15 мин</span>
               </div>
               <ul class="note-list">
-                <li class="note"><span class="note__name">Бергамот Калабрия</span><span class="note__desc">сухая цитрусовая горечь, первый акцент</span></li>
+                <li class="note"><span class="note__name">Бергамот Калабрия</span><span class="note__desc">сухая цитрусовая искра, без кислоты</span></li>
                 <li class="note"><span class="note__name">Розовый перец</span><span class="note__desc">тёплая пряность, не острая</span></li>
-                <li class="note"><span class="note__name">Чёрная смородина</span><span class="note__desc">тёмная ягода, лёгкая кислинка</span></li>
+                <li class="note"><span class="note__name">Чёрная смородина</span><span class="note__desc">тёмная ягода, лёгкая терпкость</span></li>
               </ul>
             </div>
             <div class="note-group">
               <div class="note-group__head">
                 <span class="note-group__label">Сердце</span>
-                <span class="note-group__time">15 мин – 4 ч</span>
+                <span class="note-group__time">15 мин — 4 ч</span>
               </div>
               <ul class="note-list">
                 <li class="note"><span class="note__name">Болгарская роза</span><span class="note__desc">бархатная, не сладкая</span></li>
-                <li class="note"><span class="note__name">Ирис</span><span class="note__desc">пудровая сухость, чистота</span></li>
-                <li class="note"><span class="note__name">Шафран</span><span class="note__desc">кожаный, пряный оттенок</span></li>
+                <li class="note"><span class="note__name">Ирис</span><span class="note__desc">пудровая глубина, кожа</span></li>
+                <li class="note"><span class="note__name">Шафран</span><span class="note__desc">сухой, слегка дымный</span></li>
               </ul>
             </div>
             <div class="note-group">
               <div class="note-group__head">
                 <span class="note-group__label">База</span>
-                <span class="note-group__time">4 – 12 ч</span>
+                <span class="note-group__time">4 — 12 ч</span>
               </div>
               <ul class="note-list">
-                <li class="note"><span class="note__name">Уд Лаос</span><span class="note__desc">глубокая смолистая древесина</span></li>
-                <li class="note"><span class="note__name">Амбра</span><span class="note__desc">тёплая, обволакивающая</span></li>
+                <li class="note"><span class="note__name">Уд Ассам</span><span class="note__desc">глубокая смолистая древесина</span></li>
+                <li class="note"><span class="note__name">Кедр</span><span class="note__desc">тёплый, структурный</span></li>
                 <li class="note"><span class="note__name">Сандал</span><span class="note__desc">сливочная древесная мягкость</span></li>
-                <li class="note"><span class="note__name">Ветивер и мускус</span><span class="note__desc">сухой землистый шлейф</span></li>
+                <li class="note"><span class="note__name">Ветивер и амбра</span><span class="note__desc">земной минеральный шлейф</span></li>
               </ul>
             </div>
           </div>
-
           <div class="notes__meters">
             <div class="meter">
               <div class="meter__row"><span class="meter__label">Стойкость</span><span class="meter__value">10–12 часов</span></div>
               <div class="meter__track" aria-hidden="true"><span class="meter__fill" style="--w:85%"></span></div>
             </div>
             <div class="meter">
-              <div class="meter__row"><span class="meter__label">Шлейф</span><span class="meter__value">плотный, вечерний</span></div>
+              <div class="meter__row"><span class="meter__label">Шлейф</span><span class="meter__value">умеренный, плотный</span></div>
               <div class="meter__track" aria-hidden="true"><span class="meter__fill" style="--w:78%"></span></div>
             </div>
           </div>
@@ -288,57 +267,35 @@
       </div>
     </section>
 
-    <!-- DETAILS -->
     <section class="section section--details" id="details" aria-labelledby="details-title">
       <div class="section__inner details">
         <div class="details__copy">
           <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>04 / Характеристики</span></p>
           <h2 class="section__title" id="details-title">Сделан, чтобы<br><span class="gold">оставаться</span></h2>
-          <p class="section__lead">Небольшой тираж, ручная сборка и концентрация, которую чувствуют — а не ищут.</p>
-
+          <p class="section__lead">Тяжёлое стекло, точная сборка и концентрация, которая звучит — а не кричит.</p>
           <dl class="details__grid">
-            <div class="detail">
-              <dt class="detail__label">Объём</dt>
-              <dd class="detail__value">50 мл</dd>
-            </div>
-            <div class="detail">
-              <dt class="detail__label">Концентрация</dt>
-              <dd class="detail__value">28% extrait</dd>
-            </div>
-            <div class="detail">
-              <dt class="detail__label">Стойкость</dt>
-              <dd class="detail__value">10–12 часов</dd>
-            </div>
-            <div class="detail">
-              <dt class="detail__label">Шлейф</dt>
-              <dd class="detail__value">высокий</dd>
-            </div>
-            <div class="detail">
-              <dt class="detail__label">Сезон</dt>
-              <dd class="detail__value">осень / зима</dd>
-            </div>
-            <div class="detail">
-              <dt class="detail__label">Характер</dt>
-              <dd class="detail__value">унисекс</dd>
-            </div>
+            <div class="detail"><dt class="detail__label">Объём</dt><dd class="detail__value">50 мл</dd></div>
+            <div class="detail"><dt class="detail__label">Концентрация</dt><dd class="detail__value">28% extrait</dd></div>
+            <div class="detail"><dt class="detail__label">Стойкость</dt><dd class="detail__value">10–12 часов</dd></div>
+            <div class="detail"><dt class="detail__label">Шлейф</dt><dd class="detail__value">высокий</dd></div>
+            <div class="detail"><dt class="detail__label">Сезон</dt><dd class="detail__value">осень / зима</dd></div>
+            <div class="detail"><dt class="detail__label">Упаковка</dt><dd class="detail__value">унисекс</dd></div>
           </dl>
-
-          <p class="details__note">Ручная сборка. Лимит — 300 флаконов в год. Каждый флакон пронумерован.</p>
+          <p class="details__note">Ручная сборка. Флакон — 300 нажатий на флакон. Номер флакона гравируется.</p>
         </div>
         <div class="details__spacer" aria-hidden="true"></div>
       </div>
     </section>
-    <!-- ORDER / FINAL -->
+
     <section class="section section--order" id="order" aria-labelledby="order-title">
       <div class="section__inner order">
         <div class="order__copy">
           <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>05 / Заказ</span></p>
-          <h2 class="section__title" id="order-title">Забрать<br><span class="gold">свой флакон</span></h2>
+          <h2 class="section__title" id="order-title">Оставьте<br><span class="gold">свой флакон</span></h2>
           <p class="order__price"><span class="order__price-value">18 900</span> <span class="order__price-currency">₽</span></p>
-          <p class="section__lead">50 мл, extrait de parfum. Доставка по России в защитной упаковке. Оплата после подтверждения заказа.</p>
-          <p class="order__note">Лимитированная партия. Демонстрационный проект.</p>
-        </div>
+          <p class="section__lead">50 мл, extrait de parfum. Доставка по России в плотной упаковке. Номер после подтверждения заказа.</p>
 
+        </div>
         <form class="order__form" id="orderForm" novalidate>
           <div class="field">
             <label class="field__label" for="orderName">Имя</label>
@@ -348,54 +305,61 @@
             <label class="field__label" for="orderPhone">Телефон</label>
             <input class="field__input" id="orderPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 ___ ___-__-__" required>
           </div>
-          <div class="field">
-            <label class="field__label" for="orderComment">Комментарий <span class="field__optional">(необязательно)</span></label>
-            <textarea class="field__input field__input--area" id="orderComment" name="comment" rows="3" placeholder="Удобное время для связи"></textarea>
+          <div class="field field--row">
+            <label class="field__check">
+              <input type="checkbox" id="orderAgree" name="consent" required>
+              <span class="field__check-box" aria-hidden="true"></span>
+              <span class="field__check-text">Согласен с обработкой данных</span>
+            </label>
           </div>
-          <label class="consent">
-            <input class="consent__input" id="orderConsent" name="consent" type="checkbox" required>
-            <span class="consent__box" aria-hidden="true"></span>
-            <span class="consent__text">Согласен на обработку данных для связи по заказу. <span class="consent__muted">Демонстрационная форма, данные никуда не отправляются.</span></span>
-          </label>
-          <button class="btn btn--gold btn--full" type="submit">Оставить заявку</button>
+          <button class="btn btn--gold btn--full" type="submit">
+            <span>Оформить предзаказ</span>
+          </button>
           <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
-          <p class="form-fine">Нажимая кнопку, вы подтверждаете заявку. Это демонстрационный проект — данные не отправляются и не сохраняются.</p>
         </form>
       </div>
     </section>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="site-footer__brand">
+          <span class="site-footer__logo">NOCTURNE</span>
+          <span class="site-footer__tag">Extrait de Parfum</span>
+        </div>
+        <a class="site-footer__top" href="#hero">Наверх ↑</a>
+      </div>
+    </footer>
   </main>
 
-  <footer class="footer">
-    <div class="footer__inner">
-      <div class="footer__brand">
-        <span class="footer__logo">NOCTURNE</span>
-        <p class="footer__tag">Extrait de Parfum · 50 мл</p>
-      </div>
-      <nav class="footer__nav" aria-label="Навигация в подвале">
-        <a href="#anatomy">Анатомия</a>
-        <a href="#notes">Ноты</a>
-        <a href="#details">Детали</a>
-        <a href="#order">Заказать</a>
-      </nav>
-      <div class="footer__meta">
-        <p class="footer__copy">© 2026 NOCTURNE. Учебный демонстрационный проект.</p>
-        <p class="footer__disclaimer">Бренд, аромат и форма заказа вымышлены. Сайт не собирает и не передаёт персональные данные.</p>
-      </div>
-    </div>
-  </footer>
+  <div class="bottle-fallback" id="bottleFallback" aria-hidden="true">
+    <svg viewBox="0 0 280 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Флакон NOCTURNE">
+      <defs>
+        <linearGradient id="gCap" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#e0c27a"/><stop offset="50%" stop-color="#b08d3f"/><stop offset="100%" stop-color="#9c7a33"/>
+        </linearGradient>
+        <linearGradient id="gGlass" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
+          <stop offset="45%" stop-color="#ffffff" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#e8dfcd" stop-opacity="0.5"/>
+        </linearGradient>
+        <linearGradient id="gLiquid" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#c98d3c" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#7a4a18" stop-opacity="0.95"/>
+        </linearGradient>
+      </defs>
+      <rect x="118" y="28" width="44" height="95" rx="2" fill="url(#gCap)"/>
+      <rect x="124" y="120" width="32" height="20" rx="1" fill="#a8842f"/>
+      <rect x="75" y="140" width="130" height="18" rx="2" fill="#b08d3f"/>
+      <rect x="60" y="158" width="160" height="290" rx="4" fill="url(#gGlass)" stroke="#b6a37b" stroke-width="1"/>
+      <rect x="68" y="230" width="144" height="210" rx="2" fill="url(#gLiquid)"/>
+      <rect x="95" y="290" width="90" height="70" rx="1" fill="#f8f4ea" fill-opacity="0.82" stroke="#c9a227" stroke-width="0.8" opacity="0.95"/>
+      <text x="140" y="322" font-family="Georgia,'Times New Roman',serif" font-size="15" fill="#41341f" text-anchor="middle" letter-spacing="4">NOCTURNE</text>
+      <text x="140" y="342" font-family="Arial,Helvetica,sans-serif" font-size="5.5" fill="#a8842f" text-anchor="middle" letter-spacing="3">EXTRAIT DE PARFUM</text>
+      <rect x="68" y="165" width="18" height="270" rx="2" fill="#ffffff" opacity="0.25"/>
+    </svg>
+  </div>
 
-  <noscript>
-    <style>
-      #scene-canvas{display:none !important;}
-      .bottle-fallback{display:flex !important; opacity:1 !important; position:fixed;}
-      .site-header{opacity:1 !important; transform:none !important;}
-      .reveal{opacity:1 !important; transform:none !important;}
-    </style>
-  </noscript>
-
-  <script src="/vendor/three.min.js"></script>
-  <script src="perfume.js?v=1"></script>
+  <script src="../vendor/three.min.js" defer></script>
+  <script src="perfume.js" defer></script>
 </body>
 </html>
-
-

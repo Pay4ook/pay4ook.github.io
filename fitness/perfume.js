@@ -1,4 +1,4 @@
-﻿﻿﻿/* NOCTURNE вЂ” 3D perfume bottle presentation */
+/* NOCTURNE вЂ" 3D perfume bottle presentation */
 (() => {
   'use strict';
 
@@ -148,16 +148,16 @@
       const consent = form.elements.consent.checked;
       formStatus.className = 'form-status';
       if (!name || !phone) {
-        formStatus.textContent = 'РџРѕР¶Р°Р»СѓР№СЃС‚Р°, СѓРєР°Р¶РёС‚Рµ РёРјСЏ Рё С‚РµР»РµС„РѕРЅ.';
+        formStatus.textContent = 'Пожалуйста, укажите имя и телефон.';
         formStatus.classList.add('is-error');
         return;
       }
       if (!consent) {
-        formStatus.textContent = 'РќСѓР¶РЅРѕ РїРѕРґС‚РІРµСЂРґРёС‚СЊ СЃРѕРіР»Р°СЃРёРµ, С‡С‚РѕР±С‹ РјС‹ РјРѕРіР»Рё СЃРІСЏР·Р°С‚СЊСЃСЏ СЃ РІР°РјРё.';
+        formStatus.textContent = 'Нужно подтвердить согласие, чтобы мы могли связаться с вами.';
         formStatus.classList.add('is-error');
         return;
       }
-      formStatus.textContent = 'Р—Р°СЏРІРєР° РїСЂРёРЅСЏС‚Р° (РґРµРјРѕ). Р’ СЂРµР°Р»СЊРЅРѕРј РїСЂРѕРµРєС‚Рµ Р·РґРµСЃСЊ Р±СѓРґРµС‚ РѕС‚РїСЂР°РІРєР° РІ CRM РёР»Рё РјРµСЃСЃРµРЅРґР¶РµСЂ.';
+      formStatus.textContent = 'Заявка принята — мы свяжемся с вами в ближайшее время.';
       form.reset();
     });
   }
@@ -210,6 +210,21 @@
   let exposureBoost = 0;
   let atomizerPress = 0;
   let atomizerPressVel = 0;
+
+  // Liquid surface spring/damper state + refs (filled by buildBottle)
+  let liquidSurfaceMesh = null;
+  let liquidMeniscusMesh = null;
+  let liquidCausticMesh = null;
+  const liquidFX = {
+    tiltX: 0, tiltZ: 0, vX: 0, vZ: 0,
+    amp: 0, phase: 0, px: null, py: null, pry: null, frame: 0
+  };
+
+  // Smooth transform pipeline: phases set targets only; clamp touches x/y only.
+  const target = { x: 1.0, y: 0.0, scale: 1.0, camZ: 5.8, camY: 0.12, fov: 45, rotX: 0.08, rotY: 0.45 };
+  const cur    = { x: 1.0, y: 0.0, scale: 1.0, camZ: 5.8, camY: 0.12, fov: 45, rotX: 0.08, rotY: 0.45 };
+  let targetExplode = 0;
+  let currentExplode = 0;
 
   function getScrollP() {
     const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -357,6 +372,20 @@
     return geo;
   }
 
+  function makeRoundedPrismGeo(w, h, d, r, curveSeg) {
+    // Extrude with no bevel => exact outer dimensions (safe for liquid containment).
+    const shape = roundedRectShape(w, h, r);
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: d,
+      bevelEnabled: false,
+      curveSegments: curveSeg || 4,
+      steps: 1
+    });
+    geo.translate(0, 0, -d / 2);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
   function makeLabelTexture() {
     const c = document.createElement('canvas');
     c.width = 2048; c.height = 1640;
@@ -476,86 +505,227 @@
       emissive: 0x1f1503,
       emissiveIntensity: 0.12
     });
+    // NOTE: the local three.min.js renders `transmission` against a transparent
+    // canvas, which turns glass and liquid invisible. We approximate real glass
+    // with layered alpha + strong specular/clearcoat reflections instead, and
+    // give the extract its own amber absorbing body so the two read differently.
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
+      color: 0xe9f1ea,
       metalness: 0.0,
-      roughness: 0.02,
-      transmission: 1.0,
-      thickness: 2.2,
+      roughness: 0.04,
+      transparent: true,
+      opacity: 0.18,
       ior: 1.52,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
+      clearcoatRoughness: 0.02,
+      specularIntensity: 1.0,
+      specularColor: 0xffffff,
       envMap: envMap,
-      envMapIntensity: 1.6,
-      transparent: true,
-      opacity: 1,
-      specularIntensity: 1,
-      specularColor: 0xffffff
+      envMapIntensity: 2.8,
+      depthWrite: false
     });
     const glassBottomMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
+      color: 0xf3eee2,
       metalness: 0.0,
-      roughness: 0.03,
-      transmission: 0.95,
-      thickness: 4.0,
+      roughness: 0.05,
+      transparent: true,
+      opacity: 0.3,
       ior: 1.52,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
       envMap: envMap,
-      envMapIntensity: 1.4,
-      transparent: true
+      envMapIntensity: 1.8,
+      depthWrite: false
     });
     const liquidMat = new THREE.MeshPhysicalMaterial({
-      color: 0xc8913f,
+      color: 0xffffff,
+      vertexColors: true,
       metalness: 0.0,
-      roughness: 0.1,
-      transmission: 0.9,
-      thickness: 1.5,
-      ior: 1.36,
+      roughness: 0.34,
       transparent: true,
-      opacity: 1,
-      attenuationColor: new THREE.Color(0x8a5a1a),
-      attenuationDistance: 0.6,
+      opacity: 0.9,
+      ior: 1.36,
+      clearcoat: 0.0,
+      clearcoatRoughness: 0.4,
+      specularIntensity: 0.45,
+      attenuationColor: new THREE.Color(0x3a1a03),
+      attenuationDistance: 0.5,
       envMap: envMap,
-      envMapIntensity: 0.8
+      envMapIntensity: 0.16,
+      emissive: 0x0e0500,
+      emissiveIntensity: 0.1,
+      depthWrite: true
+    });
+    const liquidSurfaceMat = new THREE.MeshPhysicalMaterial({
+      color: 0x6b3308,
+      metalness: 0.0,
+      roughness: 0.12,
+      transparent: true,
+      opacity: 0.94,
+      ior: 1.36,
+      clearcoat: 0.45,
+      clearcoatRoughness: 0.1,
+      specularIntensity: 0.8,
+      envMap: envMap,
+      envMapIntensity: 0.8,
+      emissive: 0x140800,
+      emissiveIntensity: 0.12,
+      depthWrite: false
+    });
+    const meniscusMat = new THREE.MeshPhysicalMaterial({
+      color: 0x351903,
+      metalness: 0.0,
+      roughness: 0.35,
+      transparent: true,
+      opacity: 0.82,
+      ior: 1.36,
+      clearcoat: 0.6,
+      envMap: envMap,
+      envMapIntensity: 1.3,
+      emissive: 0x1a0c01,
+      emissiveIntensity: 0.25,
+      depthWrite: false
+    });
+    const highlightMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.3,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
     });
     const tubeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe8dcc8,
+      color: 0xcabda4,
       metalness: 0.0,
-      roughness: 0.08,
-      transmission: 0.6,
-      thickness: 0.05,
+      roughness: 0.3,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.85,
       ior: 1.4
     });
 
     const BW = 1.0, BH = 1.5, BD = 0.42;
     const bodyY = -0.2;
 
+    // Visible glass wall thickness / cavity
+    const floorThick = 0.16;
+    const floorY = bodyY - BH/2 + floorThick;  // inner bottom
+    const ceilY  = bodyY + BH/2 - 0.06;        // inner top
+    const surfY  = bodyY + 0.40;               // fill level (~77% of cavity)
+    const surfaceInset = 0.018;                // body top just under the animated surface
+
     // Outer glass shell
     const glassGeo = makeRoundedBoxGeo(BW, BH, BD, 0.04, 6);
     const glass = new THREE.Mesh(glassGeo, glassMat);
     glass.name = 'glass';
     glass.position.y = bodyY;
+    glass.renderOrder = 8;
     bottle.add(glass);
     parts.glass = glass;
 
-    // Thick bottom
-    const bottomGeo = makeRoundedBoxGeo(BW*0.96, 0.18, BD*0.92, 0.03, 4);
+    // Crisp silhouette: real glass reads by its edges, not by fill.
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: 0x8d7c5e, transparent: true, opacity: 0.32, depthWrite: false
+    });
+    const glassEdges = new THREE.LineSegments(new THREE.EdgesGeometry(glassGeo, 26), edgeMat);
+    glassEdges.renderOrder = 9;
+    glass.add(glassEdges);
+    parts.glassEdges = glassEdges;
+
+    // Thick glass base (reads as real glass thickness)
+    const bottomGeo = makeRoundedBoxGeo(BW*0.96, floorThick + 0.02, BD*0.92, 0.03, 4);
     const glassBottom = new THREE.Mesh(bottomGeo, glassBottomMat);
-    glassBottom.position.y = bodyY - BH/2 + 0.09;
+    glassBottom.position.y = bodyY - BH/2 + (floorThick + 0.02)/2;
+    glassBottom.renderOrder = 7;
     bottle.add(glassBottom);
     parts.glassBottom = glassBottom;
 
-    // Liquid (78% fill)
-    const liquidH = BH * 0.78;
-    const liquidGeo = makeRoundedBoxGeo(BW * 0.9, liquidH, BD * 0.86, 0.03, 4);
+    // ---- Extract: parented to the glass so it can never leave its part ----
+    const liquidGroup = new THREE.Group();
+    liquidGroup.name = 'liquidGroup';
+    liquidGroup.position.y = -bodyY; // group origin == bottle origin
+    glass.add(liquidGroup);
+
+    const weak = prefersReduced() || (navigator.hardwareConcurrency || 4) <= 4 || window.innerWidth < 900;
+
+    // Amber volume with vertical absorption gradient (darker at the bottom).
+    const bodyTopY = surfY - surfaceInset;
+    const liquidH = Math.max(0.2, bodyTopY - floorY);
+    const liquidW = 0.84, liquidD = 0.285;
+    const liquidGeo = makeRoundedPrismGeo(liquidW, liquidH, liquidD, 0.028, weak ? 3 : 5);
+    {
+      const p = liquidGeo.attributes.position;
+      const colBottom = new THREE.Color(0x160701);
+      const colTop = new THREE.Color(0x532709);
+      const colors = new Float32Array(p.count * 3);
+      const c = new THREE.Color();
+      for (let i = 0; i < p.count; i++) {
+        const t = clamp((p.getY(i) + liquidH/2) / liquidH, 0, 1);
+        c.copy(colBottom).lerp(colTop, Math.pow(t, 0.8));
+        colors[i*3] = c.r; colors[i*3+1] = c.g; colors[i*3+2] = c.b;
+      }
+      liquidGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    }
     const liquid = new THREE.Mesh(liquidGeo, liquidMat);
     liquid.name = 'liquid';
-    liquid.position.y = bodyY - (BH - liquidH) / 2 + 0.04;
-    bottle.add(liquid);
+    liquid.position.y = floorY + liquidH/2;
+    liquid.renderOrder = 3;
+    liquidGroup.add(liquid);
     parts.liquid = liquid;
+
+    // Animated top surface (low segment count; waves + tilt in updateLiquid)
+    const segX = weak ? 8 : 14;
+    const segZ = weak ? 5 : 8;
+    const surfGeo = new THREE.PlaneGeometry(liquidW - 0.04, liquidD - 0.035, segX, segZ);
+    surfGeo.rotateX(-Math.PI / 2);
+    {
+      const bp = surfGeo.attributes.position;
+      const baseY = new Float32Array(bp.count);
+      for (let i = 0; i < bp.count; i++) baseY[i] = bp.getY(i);
+      surfGeo.userData.baseY = baseY;
+    }
+    const liquidSurface = new THREE.Mesh(surfGeo, liquidSurfaceMat);
+    liquidSurface.name = 'liquidSurface';
+    liquidSurface.position.y = surfY;
+    liquidSurface.renderOrder = 6;
+    liquidGroup.add(liquidSurface);
+    liquidSurfaceMesh = liquidSurface;
+
+    // Meniscus: thin turned-up rim where the extract meets the glass
+    const menOuter = roundedRectShape(liquidW - 0.002, liquidD - 0.002, 0.03);
+    const menInner = roundedRectShape(liquidW - 0.03, liquidD - 0.03, 0.02);
+    menOuter.holes.push(menInner);
+    const menGeo = new THREE.ExtrudeGeometry(menOuter, { depth: 0.012, bevelEnabled: false, curveSegments: 4, steps: 1 });
+    menGeo.rotateX(-Math.PI / 2);
+    const meniscus = new THREE.Mesh(menGeo, meniscusMat);
+    meniscus.name = 'meniscus';
+    meniscus.position.y = surfY - 0.002;
+    meniscus.renderOrder = 5;
+    liquidGroup.add(meniscus);
+    liquidMeniscusMesh = meniscus;
+
+    // Cheap warm caustic pool at the bottom (no bloom)
+    const caustic = new THREE.Mesh(
+      new THREE.PlaneGeometry(liquidW * 0.62, liquidD * 0.55),
+      new THREE.MeshBasicMaterial({ color: 0xf5c06a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    caustic.rotation.x = -Math.PI / 2;
+    caustic.position.set(0, floorY + 0.006, 0);
+    caustic.renderOrder = 4;
+    liquidGroup.add(caustic);
+    liquidCausticMesh = caustic;
+
+    // Glass specular strips (sell thickness/refraction without transmission cost)
+    const hl1 = new THREE.Mesh(new THREE.PlaneGeometry(0.028, 1.18), highlightMat);
+    hl1.position.set(-0.385, 0, BD/2 + 0.004);
+    hl1.renderOrder = 9;
+    glass.add(hl1);
+    const hl2 = new THREE.Mesh(new THREE.PlaneGeometry(0.016, 0.72), highlightMat);
+    hl2.position.set(0.402, -0.05, BD/2 + 0.004);
+    hl2.renderOrder = 9;
+    glass.add(hl2);
+    const hl3 = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.02), highlightMat);
+    hl3.position.set(0, BH/2 - 0.06, BD/2 - 0.004);
+    hl3.renderOrder = 9;
+    glass.add(hl3);
 
     // Neck / collar base
     const collarGeo = new THREE.CylinderGeometry(0.17, 0.19, 0.1, 48);
@@ -627,7 +797,7 @@
     parts.capRim = capRim;
 
     // Tube
-    const tubeGeo = new THREE.CylinderGeometry(0.012, 0.012, 1.15, 16);
+    const tubeGeo = new THREE.CylinderGeometry(0.017, 0.017, 1.15, 16);
     const tube = new THREE.Mesh(tubeGeo, tubeMat);
     tube.name = 'tube';
     tube.position.set(0.04, bodyY - 0.05, 0.06);
@@ -973,6 +1143,9 @@
       dragMode = null;
       dragPointerId = e.pointerId;
       velX = 0; velY = 0;
+      // prevent text selection starting on nearby content
+      try { window.getSelection && window.getSelection().removeAllRanges(); } catch (err) {}
+      if (e.pointerType === 'mouse') { try { e.preventDefault(); } catch (err) {} }
     };
 
     const onMove = (e) => {
@@ -988,6 +1161,7 @@
         if (e.pointerType === 'touch' && Math.abs(totalDy) > Math.abs(totalDx) * 1.15) {
           dragMode = 'scroll';
           dragging = false;
+          document.body.classList.remove('is-dragging-bottle');
           return;
         }
         dragMode = 'rotate';
@@ -995,10 +1169,13 @@
       }
 
       if (dragMode === 'rotate') {
-        rotY += dx * 0.008;
-        rotX = clamp(rotX + dy * 0.005, -0.55, 0.55);
-        velY = dx * 0.008;
-        velX = dy * 0.005;
+        try { e.preventDefault(); } catch (err) {}
+        try { window.getSelection && window.getSelection().removeAllRanges(); } catch (err) {}
+        document.body.classList.add('is-dragging-bottle');
+        rotY += dx * 0.0035;
+        rotX = clamp(rotX + dy * 0.0030, -0.45, 0.45);
+        velY = dx * 0.0035;
+        velX = dy * 0.0030;
         dragLastX = e.clientX;
         dragLastY = e.clientY;
       }
@@ -1007,6 +1184,7 @@
     const onUp = (e) => {
       if (e.pointerId !== dragPointerId) return;
       const wasDrag = dragMoved;
+      document.body.classList.remove('is-dragging-bottle');
       const sx = dragStartX, sy = dragStartY;
       dragging = false;
       dragMode = null;
@@ -1020,7 +1198,7 @@
     };
 
     window.addEventListener('pointerdown', onDown);
-    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
 
@@ -1031,15 +1209,48 @@
   }
 
   /* -------------------- LAYOUT / SCROLL ANIMATION -------------------- */
-  function getLayout() {
-    const w = window.innerWidth;
-    const m = w < 768;
-    const t = w >= 768 && w < 1024;
-    if (m) return { x: 0, y: 1.05, scale: 0.55, camZ: 8.6, camY: 0.55, mode: 'mobile' };
-    if (t) return { x: 1.15, y: -0.05, scale: 0.82, camZ: 7.8, camY: 0.2, mode: 'tablet' };
-    // desktop: bottle centered around +28% screen => world x ~1.65, max ~34% width
-    return { x: 1.65, y: -0.12, scale: 1.0, camZ: 7.4, camY: 0.18, mode: 'desktop' };
+  function getBottleBoundsNDC() {
+    bottle.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(bottle);
+    if (box.isEmpty()) return null;
+    const corners = [
+      new THREE.Vector3(box.min.x, box.min.y, box.min.z),
+      new THREE.Vector3(box.min.x, box.min.y, box.max.z),
+      new THREE.Vector3(box.min.x, box.max.y, box.min.z),
+      new THREE.Vector3(box.min.x, box.max.y, box.max.z),
+      new THREE.Vector3(box.max.x, box.min.y, box.min.z),
+      new THREE.Vector3(box.max.x, box.min.y, box.max.z),
+      new THREE.Vector3(box.max.x, box.max.y, box.min.z),
+      new THREE.Vector3(box.max.x, box.max.y, box.max.z),
+    ];
+    const pts = corners.map(v => v.project(camera)).map(v => ({ x: (v.x * 0.5 + 0.5), y: (-v.y * 0.5 + 0.5) }));
+    return { minX: Math.min(...pts.map(p=>p.x)), maxX: Math.max(...pts.map(p=>p.x)), minY: Math.min(...pts.map(p=>p.y)), maxY: Math.max(...pts.map(p=>p.y)) };
   }
+
+  function clampBottleXYOnly(zone) {
+    // ONLY x/y correction. 2% dead zone. Lerp 0.05. Never touches scale/camZ/target.
+    if (!bottle || !camera) return;
+    const b = getBottleBoundsNDC();
+    if (!b) return;
+    const dead = 0.02;
+    let shiftX = 0, shiftY = 0;
+    if (b.minX < zone.minX - dead) shiftX += (zone.minX - b.minX);
+    if (b.maxX > zone.maxX + dead) shiftX += (zone.maxX - b.maxX);
+    if (b.minY < zone.minY - dead) shiftY += (zone.minY - b.minY);
+    if (b.maxY > zone.maxY + dead) shiftY += (zone.maxY - b.maxY);
+    if (Math.abs(shiftX) < dead) shiftX = 0;
+    if (Math.abs(shiftY) < dead) shiftY = 0;
+    if (Math.abs(shiftX) < 0.0005 && Math.abs(shiftY) < 0.0005) return;
+    const center = new THREE.Vector3(); bottle.getWorldPosition(center);
+    const pC = center.clone().project(camera);
+    const p2 = new THREE.Vector3(pC.x + shiftX * 2, pC.y - shiftY * 2, pC.z).unproject(camera);
+    const dx = (p2.x - center.x);
+    const dy = (p2.y - center.y);
+    bottle.position.x += dx * 0.05;
+    bottle.position.y += dy * 0.05;
+    bottle.updateMatrixWorld(true);
+  }
+
 
   function setBasePose() {
     // reset parts
@@ -1055,11 +1266,13 @@
     });
   }
 
+  function easeInOutQuint(t) { return t < 0.5 ? 16*t*t*t*t*t : 1 - Math.pow(-2*t+2, 5)/2; }
   function easeInOutCubic(t) { t = clamp(t,0,1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; }
   function easeOutCubic(t) { t = clamp(t,0,1); return 1 - Math.pow(1-t,3); }
 
   // Store last applied explode progress per part for callout reveal timing
   const explodePartT = { cap:0, collar:0, atomizer:0, nozzle:0, spring:0, tube:0, glass:0, liquid:0, label:0 };
+
 
   function getAnatomyProgress() {
     const section = document.getElementById('anatomy');
@@ -1072,6 +1285,7 @@
     const active = inView && ap > 0.001 && ap < 0.999;
     return { ap, inView, active };
   }
+
 
   function applyExplode(ap) {
     // Сброс, если за пределами секции anatomy
@@ -1091,15 +1305,15 @@
 
     // Финальные позиции (смещения от базовых, как в ТЗ)
     const finalPos = {
-      cap:      new THREE.Vector3(0.55, 1.05, 0.0),
-      collar:   new THREE.Vector3(-0.45, 0.78, 0.2),
-      atomizer: new THREE.Vector3(0.62, 0.52, 0.15),
-      nozzle:   new THREE.Vector3(0.85, 0.30, 0.3),
-      spring:   new THREE.Vector3(-0.55, 0.30, 0.1),
-      tube:     new THREE.Vector3(-0.70, -0.15, 0.0),
-      glass:    new THREE.Vector3(0.0, -0.75, 0.0),
-      liquid:   new THREE.Vector3(0.0, -0.75, 0.0),
-      label:    new THREE.Vector3(0.55, -0.45, 0.5)
+      cap:      new THREE.Vector3(0.32, 1.00, 0.0),
+      collar:   new THREE.Vector3(-0.28, 0.72, 0.12),
+      atomizer: new THREE.Vector3(0.38, 0.48, 0.10),
+      nozzle:   new THREE.Vector3(0.52, 0.28, 0.18),
+      spring:   new THREE.Vector3(-0.34, 0.28, 0.06),
+      tube:     new THREE.Vector3(-0.42, -0.10, 0.0),
+      glass:    new THREE.Vector3(0.0, -0.62, 0.0),
+      liquid:   new THREE.Vector3(0.0, -0.62, 0.0),
+      label:    new THREE.Vector3(0.40, -0.38, 0.3)
     };
 
     const partsDef = [
@@ -1110,7 +1324,6 @@
       { key: 'spring',   obj: () => parts.spring,    offset: 0.20 },
       { key: 'tube',     obj: () => parts.tube,      offset: 0.25 },
       { key: 'glass',    obj: () => parts.glass,     offset: 0.30 },
-      { key: 'liquid',   obj: () => parts.liquid,    offset: 0.35 },
     ];
 
     partsDef.forEach((d) => {
@@ -1122,9 +1335,10 @@
 
       const start = o.userData.basePos.clone();
       const end = start.clone().add(finalPos[d.key]);
-      // Дуга через контрольную точку
+      // Дуга через контрольную точку (детерминированная, без дрожания кадр-к-кадру)
       const ctrl = start.clone().lerp(end, 0.45);
-      ctrl.x += (Math.random() - 0.5) * 0.15; // легкая случайная боковая дуга
+      const seed = ((d.key.charCodeAt(0) * 7) % 5 - 2) * 0.045;
+      ctrl.x += seed;
       ctrl.y += 0.25;
       ctrl.z += 0.10;
       const curve = new THREE.QuadraticBezierCurve3(start, ctrl, end);
@@ -1150,6 +1364,9 @@
         o.rotation.z = o.userData.baseRot.z + e * 0.02;
       }
     });
+
+    // The extract is a child of the glass, so it stays inside its part.
+    explodePartT.liquid = explodePartT.glass;
 
     // Кап-top и cap-rim следуют за cap
     if (parts.cap && (parts.capTop || parts.capRim)) {
@@ -1189,213 +1406,231 @@
     }
   }
 
-  function fitBottleToBounds(notesPhase, explode) {
-    if (!bottle || !camera) return;
-    const w = window.innerWidth, h = window.innerHeight;
-    const mobile = w < 768;
-    let minX = 0.52, maxX = 0.96;
-    if (notesPhase > 0.25) { minX = 0.04; maxX = 0.46; } // notes: text on right
-    if (mobile) { minX = 0.18; maxX = 0.82; }
-    const minY = 0.08, maxY = 0.92;
 
-    bottle.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(bottle);
-    if (box.isEmpty()) return;
-    const corners = [
-      new THREE.Vector3(box.min.x, box.min.y, box.min.z),
-      new THREE.Vector3(box.min.x, box.min.y, box.max.z),
-      new THREE.Vector3(box.min.x, box.max.y, box.min.z),
-      new THREE.Vector3(box.min.x, box.max.y, box.max.z),
-      new THREE.Vector3(box.max.x, box.min.y, box.min.z),
-      new THREE.Vector3(box.max.x, box.min.y, box.max.z),
-      new THREE.Vector3(box.max.x, box.max.y, box.min.z),
-      new THREE.Vector3(box.max.x, box.max.y, box.max.z),
-    ];
-    const project = (v) => {
-      const p = v.clone().project(camera);
-      return { x: (p.x * 0.5 + 0.5), y: (-p.y * 0.5 + 0.5) };
-    };
-    const getBounds = (cs) => {
-      let b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-      cs.forEach(c => { const s = project(c); b.minX = Math.min(b.minX, s.x); b.maxX = Math.max(b.maxX, s.x); b.minY = Math.min(b.minY, s.y); b.maxY = Math.max(b.maxY, s.y); });
-      b.w = b.maxX - b.minX; b.h = b.maxY - b.minY;
-      return b;
-    };
+  function updateLiquid(dt) {
+    const surf = liquidSurfaceMesh;
+    if (!surf || !bottle) return;
 
-    let b = getBounds(corners);
-    // scale down if too big for zone
-    const zoneW = (maxX - minX) * 0.96;
-    const zoneH = (maxY - minY) * 0.94;
-    let scaleFix = 1;
-    if (b.w > zoneW) scaleFix = Math.min(scaleFix, zoneW / b.w);
-    if (b.h > zoneH) scaleFix = Math.min(scaleFix, zoneH / b.h);
-    // also limit absolute size to avoid giant bottle
-    const maxW = mobile ? 0.62 : 0.42;
-    const maxH = mobile ? 0.72 : 0.82;
-    if (b.w > maxW) scaleFix = Math.min(scaleFix, maxW / b.w);
-    if (b.h > maxH) scaleFix = Math.min(scaleFix, maxH / b.h);
+    if (liquidFX.px === null) {
+      liquidFX.px = cur.x; liquidFX.py = cur.y; liquidFX.pry = cur.rotY;
+    }
+    const sdt = Math.max(1 / 120, Math.min(dt || 0.016, 1 / 30));
+    const vx = (cur.x - liquidFX.px) / sdt;
+    const vy = (cur.y - liquidFX.py) / sdt;
+    const wz = (cur.rotY - liquidFX.pry) / sdt;
+    liquidFX.px = cur.x; liquidFX.py = cur.y; liquidFX.pry = cur.rotY;
 
-    if (scaleFix < 0.999) {
-      bottle.scale.multiplyScalar(scaleFix);
-      bottle.updateMatrixWorld(true);
-      const box2 = new THREE.Box3().setFromObject(bottle);
-      const c2 = [
-        new THREE.Vector3(box2.min.x, box2.min.y, box2.min.z),
-        new THREE.Vector3(box2.min.x, box2.min.y, box2.max.z),
-        new THREE.Vector3(box2.min.x, box2.max.y, box2.min.z),
-        new THREE.Vector3(box2.min.x, box2.max.y, box2.max.z),
-        new THREE.Vector3(box2.max.x, box2.min.y, box2.min.z),
-        new THREE.Vector3(box2.max.x, box2.min.y, box2.max.z),
-        new THREE.Vector3(box2.max.x, box2.max.y, box2.min.z),
-        new THREE.Vector3(box2.max.x, box2.max.y, box2.max.z),
-      ];
-      corners.length = 0; c2.forEach(x=>corners.push(x));
-      b = getBounds(corners);
+    if (prefersReduced()) {
+      surf.rotation.x = 0; surf.rotation.z = 0;
+      if (liquidMeniscusMesh) { liquidMeniscusMesh.rotation.x = 0; liquidMeniscusMesh.rotation.z = 0; }
+      return;
     }
 
-    // shift into zone
-    let shiftX = 0, shiftY = 0;
-    if (b.minX < minX) shiftX += (minX - b.minX);
-    if (b.maxX + shiftX > maxX) shiftX += (maxX - (b.maxX + shiftX));
-    if (b.minY < minY) shiftY += (minY - b.minY);
-    if (b.maxY + shiftY > maxY) shiftY += (maxY - (b.maxY + shiftY));
+    // Light spring/damper: surface lags the bottle, overshoots a little, settles.
+    const tTiltZ = clamp(vx * 0.0026 + wz * 0.010, -0.05, 0.05);
+    const tTiltX = clamp(-vy * 0.0022, -0.04, 0.04);
+    const stiff = 46, damp = 8.5;
+    liquidFX.vX += (tTiltZ - liquidFX.tiltZ) * stiff * sdt - liquidFX.vX * damp * sdt;
+    liquidFX.vZ += (tTiltX - liquidFX.tiltX) * stiff * sdt - liquidFX.vZ * damp * sdt;
+    liquidFX.tiltZ = clamp(liquidFX.tiltZ + liquidFX.vX * sdt, -0.035, 0.035);
+    liquidFX.tiltX = clamp(liquidFX.tiltX + liquidFX.vZ * sdt, -0.03, 0.03);
 
-    if (Math.abs(shiftX) > 0.0005 || Math.abs(shiftY) > 0.0005) {
-      // convert normalized screen shift to world approx at bottle depth
-      const center = new THREE.Vector3(); bottle.getWorldPosition(center);
-      const pC = center.clone().project(camera);
-      const p2 = new THREE.Vector3(pC.x + shiftX * 2, pC.y - shiftY * 2, pC.z).unproject(camera);
-      bottle.position.x += (p2.x - center.x);
-      bottle.position.y += (p2.y - center.y);
-      bottle.updateMatrixWorld(true);
+    // Damped ripples: tiny amplitude, fades out after movement stops.
+    const excite = Math.min(0.006, Math.abs(vx) * 0.0014 + Math.abs(vy) * 0.0010);
+    liquidFX.amp += (excite - liquidFX.amp) * 0.06;
+    liquidFX.phase += sdt * 4.2;
+    if (liquidFX.amp < 0.00015) liquidFX.amp = 0;
+    if (liquidFX.amp === 0 && Math.abs(liquidFX.tiltX) < 0.0004 && Math.abs(liquidFX.tiltZ) < 0.0004) {
+      liquidFX.tiltX = 0; liquidFX.tiltZ = 0;
     }
+
+    surf.rotation.z = liquidFX.tiltZ;
+    surf.rotation.x = liquidFX.tiltX;
+    if (liquidMeniscusMesh) {
+      liquidMeniscusMesh.rotation.z = liquidFX.tiltZ;
+      liquidMeniscusMesh.rotation.x = liquidFX.tiltX;
+    }
+
+    // Vertex ripples (few hundred verts, normals every other frame)
+    const g = surf.geometry;
+    const pos = g.attributes.position;
+    const baseY = g.userData.baseY;
+    const a = liquidFX.amp;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const w = a * (Math.sin(x * 16 + liquidFX.phase) * 0.6 + Math.cos(z * 22 - liquidFX.phase * 1.35) * 0.4);
+      pos.setY(i, baseY[i] + w);
+    }
+    pos.needsUpdate = true;
+    liquidFX.frame++;
+    if (liquidFX.frame % 2 === 0) g.computeVertexNormals();
+  }
+
+  function getLayoutBase() {
+    const w = window.innerWidth;
+    const m = w < 768;
+    const t = w >= 768 && w < 1100;
+    if (m) return { mode:'mobile', camZ:7.2, camY:0.55, heroScale:0.62 };
+    if (t) return { mode:'tablet', camZ:6.4, camY:0.2, heroScale:0.88 };
+    return { mode:'desktop', camZ:5.8, camY:0.12, heroScale:1.0 };
+  }
+
+  function worldXForScreenFrac(frac) {
+    const ndc = frac * 2 - 1;
+    const v = new THREE.Vector3(ndc, 0, 0.5);
+    v.unproject(camera);
+    const dir = v.sub(camera.position).normalize();
+    const dist = -camera.position.z / dir.z;
+    return camera.position.x + dir.x * dist;
+  }
+
+  function getPhaseTargets() {
+    const L = getLayoutBase();
+    const mobile = L.mode === 'mobile';
+    const desk = L.mode === 'desktop';
+    // Fixed per phase (no clamp-driven scale/camZ). Desktop values tuned for composition.
+    const xHero = mobile ? 0 : worldXForScreenFrac(0.74);
+    const xAnat = mobile ? 0 : worldXForScreenFrac(0.64);
+    const xSpray = mobile ? 0 : worldXForScreenFrac(0.70);
+    const xNotes = mobile ? 0 : worldXForScreenFrac(0.30);
+    const xDetails = mobile ? 0 : worldXForScreenFrac(0.56, mobile?7.2:6.0, mobile?0.55:0.12); // details: gap between cards and art
+    const xOrder = mobile ? 0 : worldXForScreenFrac(0.515, mobile?7.0:5.8, mobile?0.50:0.05);  // order: gap between copy and form
+    return {
+      hero:    { x:xHero,    y: mobile?0.85:0.0,   scale: mobile?0.62:1.0,  camZ: mobile?7.2:5.8, camY: mobile?0.55:L.camY, zone:{minX:0.56,maxX:0.92,minY:0.14,maxY:0.86} },
+      anatomy: { x:xAnat,    y: mobile?0.75:-0.05, scale: mobile?0.56:0.80, camZ: mobile?7.6:6.0, camY: mobile?0.55:0.0,   zone:{minX:0.52,maxX:0.94,minY:0.10,maxY:0.90} },
+      spray:   { x:xSpray,   y: mobile?0.85:0.0,   scale: mobile?0.60:0.95, camZ: mobile?7.2:5.9, camY: mobile?0.55:L.camY, zone:{minX:0.56,maxX:0.92,minY:0.14,maxY:0.86} },
+      notes:   { x:xNotes,   y: mobile?0.85:-0.05, scale: mobile?0.56:0.82, camZ: mobile?7.4:6.0, camY: mobile?0.55:L.camY, zone:{minX:0.06,maxX:0.40,minY:0.14,maxY:0.86} },
+      details: { x:xDetails, y: mobile?0.80:0.0,   scale: mobile?0.56:0.85, camZ: mobile?7.2:6.0, camY: mobile?0.55:L.camY, zone:{minX:0.46,maxX:0.66,minY:0.14,maxY:0.86} },
+      order:   { x:xOrder,   y: mobile?-0.55:0.0,  scale: mobile?0.60:0.92, camZ: mobile?7.0:5.9, camY: mobile?0.55:0.0,   zone:{minX:0.44,maxX:0.64,minY:0.12,maxY:0.86} },
+    };
+  }
+
+  function getSectionPhaseInfo() {
+    // Weight every section by how much of the viewport it covers. The bottle
+    // glides between anchors as sections enter/leave, so there is no hard switch
+    // and no "late" phase (the old centre-based logic kept the bottle on the
+    // illustration for most of the notes section).
+    const ids = ['hero','anatomy','spray','notes','details','order'];
+    const vh = Math.max(1, window.innerHeight || 1);
+    const weights = {};
+    let total = 0;
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      const overlap = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (overlap <= 0) continue;
+      const w = Math.min(1, overlap / vh);
+      weights[id] = w;
+      total += w;
+    }
+    if (total <= 0) return { weights: { order: 1 } };
+    for (const k in weights) weights[k] /= total;
+    return { weights };
   }
 
   function applyLayout() {
-    const p = smoothP;
-    const layout = getLayout();
-    const reduce = prefersReduced();
+    if (!bottle || !camera) return;
+    const L = getLayoutBase();
+    const mobile = L.mode === 'mobile';
+    const phaseTargets = getPhaseTargets();
+    const phaseInfo = getSectionPhaseInfo();
 
-    setBasePose();
+    // Anatomy local progress (drives disassembly only)
+    const apObj = getAnatomyProgress();
+    const ap = (apObj && typeof apObj === 'object') ? clamp(apObj.ap || 0, 0, 1) : clamp(+apObj || 0, 0, 1);
+    const inAnatomy = ap > 0.001 && ap < 0.999;
+    targetExplode = inAnatomy ? ap : 0;
+    const explodeVisual = clamp(currentExplode, 0, 1);
+    const explodeEase = easeInOutQuint(explodeVisual);
 
-    // Camera base
-    const camZ = layout.camZ;
-    const camY = layout.camY;
-    camera.position.set(0, camY, camZ);
-    camera.fov = 45;
+    // Weighted blend of all visible sections (smooth, never a hard switch)
+    const W = phaseInfo.weights || { hero: 1 };
+    let tx = 0, ty = 0, tScale = 0, tCamZ = 0, tCamY = 0;
+    let zone = { minX: 0.5, maxX: 0.95, minY: 0.12, maxY: 0.88 };
+    let zoneSet = false;
+    for (const id in W) {
+      const p = phaseTargets[id];
+      if (!p) continue;
+      const wgt = W[id];
+      tx += p.x * wgt; ty += p.y * wgt;
+      tScale += p.scale * wgt; tCamZ += p.camZ * wgt; tCamY += p.camY * wgt;
+      if (!zoneSet) {
+        zone = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+        zoneSet = true;
+      }
+      zone.minX += p.zone.minX * wgt; zone.maxX += p.zone.maxX * wgt;
+      zone.minY += p.zone.minY * wgt; zone.maxY += p.zone.maxY * wgt;
+    }
+    if (!zoneSet) { tx = phaseTargets.hero.x; ty = phaseTargets.hero.y; }
+
+    // Soft anatomy influence (only blends targets; no hard switch)
+    if (inAnatomy) {
+      const anat = phaseTargets.anatomy;
+      tx = lerp(tx, anat.x, explodeEase * 0.5);
+      ty = lerp(ty, anat.y, explodeEase * 0.6);
+      tScale = lerp(tScale, anat.scale, explodeEase * 0.35);
+      tCamZ = lerp(tCamZ, anat.camZ, explodeEase * 0.8);
+      tCamY = lerp(tCamY, anat.camY, explodeEase * 0.8);
+      zone = mobile ? {minX:0.10,maxX:0.90,minY:0.10,maxY:0.90} : {minX:0.56,maxX:0.94,minY:0.12,maxY:0.90};
+    } else if (mobile) {
+      zone = {minX:0.16,maxX:0.84,minY:0.18,maxY:0.86};
+    }
+
+    // Targets only
+    target.x = tx; target.y = ty; target.scale = tScale; target.camZ = tCamZ; target.camY = tCamY; target.fov = 45;
+    // Rotation: drag + slow autorot only (scroll never rotates)
+    target.rotY = (rotY + autoRot) + explodeEase * 0.25;
+    target.rotX = rotX + explodeEase * 0.10;
+    if (!prefersReduced()) {
+      target.rotX += Math.sin(perfNow() * 0.00035) * 0.008;
+      target.y += Math.sin(perfNow() * 0.00045) * 0.008; // subtle float (target-level, smooth)
+    }
+
+    // Lerp to current (scale/camZ slower to avoid pumping; pos/rot smooth)
+    cur.x += (target.x - cur.x) * 0.055;
+    cur.y += (target.y - cur.y) * 0.055;
+    cur.scale += (target.scale - cur.scale) * 0.04;
+    cur.camZ += (target.camZ - cur.camZ) * 0.04;
+    cur.camY += (target.camY - cur.camY) * 0.04;
+    cur.fov += (target.fov - cur.fov) * 0.05;
+    cur.rotY += (target.rotY - cur.rotY) * 0.06;
+    cur.rotX += (target.rotX - cur.rotX) * 0.06;
+    for (const k in cur) { if (!isFinite(cur[k])) cur[k] = target[k]; }
+
+    // Apply (single place)
+    bottle.position.set(cur.x, cur.y, 0);
+    bottle.scale.setScalar(cur.scale);
+    bottle.rotation.set(cur.rotX, cur.rotY, 0);
+
+    camera.position.set(0, cur.camY, cur.camZ);
+    camera.fov = cur.fov;
+    camera.lookAt(mobile ? 0 : 0, 0, 0);
     camera.updateProjectionMatrix();
 
-    // Local anatomy progress (only this section controls disassembly)
-    const apInfo = getAnatomyProgress();
-    const apRaw = apInfo.ap;
-    const inAnatomy = apInfo.active; // pinned/engaged only
-    const ap = inAnatomy ? apRaw : 0; // outside anatomy => always assembled
-    // explode used for visuals/camera: 0 at start, 1 when fully disassembled
-    const explodeVisual = clamp((ap - 0.15) / 0.60, 0, 1);
-    const explodeEase = easeInOutCubic(explodeVisual);
+    // Disassembly visual (local only)
+    applyExplode(explodeVisual);
 
-    // Global phases by page scroll (for positioning outside anatomy)
-    const notesPhase = smoothstep(0.52, 0.68, p) * (1 - smoothstep(0.74, 0.82, p));
-    const detailsPhase = smoothstep(0.72, 0.84, p) * (1 - smoothstep(0.90, 0.96, p));
-    const finalPhase = smoothstep(0.88, 0.98, p);
+    // XY-only clamp (does NOT touch scale/camZ/target) + sync cur so no fight
+    clampBottleXYOnly(zone);
+    cur.x = bottle.position.x;
+    cur.y = bottle.position.y;
 
-    // Global bottle placement
-    let bx = layout.x;
-    let by = layout.y;
-    let bs = layout.scale;
-    let bottleRotX = rotX;
-    let bottleRotY = rotY + autoRot;
-    let bottleRotZ = 0;
-    const worldFromScreenX = (fx) => {
-      const ndc = fx * 2 - 1;
-      const v = new THREE.Vector3(ndc, 0, 0.5);
-      v.unproject(camera);
-      const dir = v.sub(camera.position).normalize();
-      const dist = -camera.position.z / dir.z;
-      return camera.position.x + dir.x * dist;
-    };
-
-    const rightX = layout.mode === 'mobile' ? 0 : worldFromScreenX(0.74);
-    const leftX = layout.mode === 'mobile' ? 0 : worldFromScreenX(0.25);
-    const centerX = 0;
-
-    // Default: hero assembled on right
-    bx = layout.mode === 'mobile' ? 0 : rightX;
-    by = layout.mode === 'mobile' ? 0.95 : 0.0;
-    bs = layout.scale;
-
-    // Anatomy section: keep bottle assembled outside but disassemble inside this section only
-    if (inAnatomy) {
-      bx = layout.mode === 'mobile' ? 0 : worldFromScreenX(0.69);
-      by = layout.mode === 'mobile' ? 0.8 : -0.08;
-      bs = layout.scale * (layout.mode === 'mobile' ? 0.64 : 0.84);
-      bottleRotX = lerp(bottleRotX, 0.06, 0.6);
-      // camera pullback for full exploded view (whole group fits)
-      const zTarget = 4.2;
-      camera.position.z = lerp(camZ, zTarget, easeInOutCubic(clamp((ap - 0.05) / 0.35, 0, 1)));
-      camera.position.y = lerp(camY, 0.0, easeInOutCubic(clamp((ap - 0.05) / 0.35, 0, 1)));
-      camera.position.x = lerp(camera.position.x, 0, 0.2);
-      camera.fov = lerp(45, 40, easeInOutCubic(clamp((ap - 0.05) / 0.35, 0, 1)));
-      camera.updateProjectionMatrix();
-      camera.lookAt(layout.mode === 'mobile' ? 0 : 0.05, -0.10, 0);
-    } else {
-      // Notes (outside anatomy) - assembled left
-      if (notesPhase > 0) {
-        bx = lerp(bx, leftX, notesPhase);
-        by = lerp(by, layout.mode === 'mobile' ? 0.95 : -0.08, notesPhase);
-        bs = lerp(bs, layout.scale * (layout.mode === 'mobile' ? 0.55 : 0.75), notesPhase);
-        bottleRotX = lerp(bottleRotX, 0.10, notesPhase);
-      }
-      // Details - assembled right
-      if (detailsPhase > 0) {
-        bx = lerp(bx, layout.mode === 'mobile' ? 0 : rightX * 0.9, detailsPhase);
-        by = lerp(by, layout.mode === 'mobile' ? 0.95 : -0.06, detailsPhase);
-        bs = lerp(bs, layout.scale * (layout.mode === 'mobile' ? 0.62 : 0.9), detailsPhase);
-        bottleRotX = lerp(bottleRotX, 0.10, detailsPhase);
-        if (!reduce) bottleRotY += detailsPhase * Math.sin(perfNow() * 0.00025) * 0.15; // slow turn
-      }
-      // Final - assembled center
-      if (finalPhase > 0) {
-        bx = lerp(bx, centerX, finalPhase);
-        by = lerp(by, layout.mode === 'mobile' ? 0.95 : -0.05, finalPhase);
-        bs = lerp(bs, layout.scale * (layout.mode === 'mobile' ? 0.72 : 1.05), finalPhase);
-        bottleRotX = lerp(bottleRotX, 0.05, finalPhase);
-        camera.position.x = lerp(camera.position.x, 0, finalPhase);
-        camera.position.z = lerp(camera.position.z, camZ - 0.2 * finalPhase, finalPhase);
-        camera.lookAt(0, 0, 0);
-      }
-      if (!(finalPhase > 0)) camera.lookAt(0, 0, 0);
-    }
-
-    // Gentle float (non-reduced)
-    if (!reduce) {
-      by += Math.sin(perfNow() * 0.0006) * 0.015;
-      bottleRotZ += Math.sin(perfNow() * 0.00035) * 0.004;
-    }
-
-    bottle.position.set(bx, by, 0);
-    bottle.scale.setScalar(bs);
-    bottle.rotation.set(bottleRotX, bottleRotY, bottleRotZ);
-
-    // Label facing camera when assembled
-    if (parts.label && explodeEase < 0.05) {
-      parts.label.rotation.y = lerp(parts.label.rotation.y, -bottleRotY * 0.35, 0.25);
-    }
-
-    // Disassembly ONLY inside anatomy section
-    applyExplode(ap);
-
-    // Hard bounds: keep bottle inside allowed screen zone
-    fitBottleToBounds(notesPhase, explodeEase);
+    // Gold glow follows bottle
+    try {
+      const v = new THREE.Vector3(); bottle.getWorldPosition(v); v.project(camera);
+      const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+      document.documentElement.style.setProperty('--bottle-x', sx.toFixed(1) + 'px');
+    } catch (e) {}
 
     // Counter
     const countEl = document.getElementById('anatomyCount');
     if (countEl) {
       let shown = 0;
-      if (ap > 0.15) {
+      const inAna = !!(apObj && apObj.inView) || !!(apObj && apObj.active) || inAnatomy;
+      if (inAna && ap > 0.15) {
         const keys = ['cap','collar','atomizer','nozzle','spring','tube','glass','liquid'];
         shown = keys.filter(k => (explodePartT[k] || 0) > 0.12).length;
-        // when settled at end, show 8
         if (ap >= 0.75) shown = 8;
       }
       countEl.textContent = String(shown).padStart(2, '0');
@@ -1434,7 +1669,8 @@
       const obj = m && m.obj ? m.obj() : null;
       // Подписи появляются когда деталь долетела (t > 0.85), stagger 0.05
       const partT = explodePartT[key] || 0;
-      const local = clamp((partT - 0.85) / 0.15, 0, 1);
+      let local = clamp((partT - 0.85) / 0.15, 0, 1);
+      if (ap >= 0.75) local = 1; // fully disassembled: all labels visible
       
       if (!obj || !show || local <= 0) {
         el.classList.remove('is-visible');
@@ -1456,18 +1692,19 @@
         return;
       }
 
-      // Десктоп: два столбца, чтобы не наезжать на бутылку
+      // Десктоп: подписи не должны наезжать на флакон
       const idx = Math.max(0, order.indexOf(key));
-      const col = (idx < 4) ? 0 : 1; // 0 = левый столбец, 1 = правый
+      const col = (idx < 4) ? 0 : 1;
       const row = (idx < 4) ? idx : (idx - 4);
-      const maxW = 220;
-      // Координаты для подписей (правее бутылки, в зоне справа)
-      let x = col === 0 ? Math.round(w * 0.50) : Math.round(w * 0.74);
-      const minX = Math.round(w * 0.48);
+      const maxW = 200;
+      const narrowList = w < 1180;
+      let x = narrowList
+        ? (w - maxW - 20)
+        : (col === 0 ? Math.round(w * 0.405) : Math.round(w * 0.79));
+      let y = narrowList ? (120 + idx * 76) : (150 + row * 86);
+      const minX = Math.round(w * 0.40);
       if (x < minX) x = minX;
       if (x + maxW > w - 16) x = w - 16 - maxW;
-      // Минимум 64px между строками
-      let y = 140 + row * 86; 
       const maxY = h - 100;
       if (y > maxY) y = maxY;
 
@@ -1522,18 +1759,18 @@
     tPrev = now;
 
     scrollP = getScrollP();
-    smoothP += (scrollP - smoothP) * 0.07;
+    smoothP += (scrollP - smoothP) * 0.06;
 
     // auto rotation + inertia
     if (!prefersReduced()) {
       if (!dragging) {
         rotY += velY;
         rotX = clamp(rotX + velX, -0.55, 0.55);
-        velY *= 0.92;
-        velX *= 0.92;
+        velY *= 0.90;
+        velX *= 0.90;
         if (Math.abs(velY) < 0.0002) velY = 0;
         if (Math.abs(velX) < 0.0002) velX = 0;
-        autoRot += 0.0026; // ~0.15deg/frame
+        autoRot += 0.0015; // slow smooth autorotation (tuned)
       }
     } else {
       // reduced motion: no auto rotation, allow only small damping from drag
@@ -1545,8 +1782,12 @@
       }
     }
 
+    // smooth explode progress (no snap)
+    currentExplode += (targetExplode - currentExplode) * 0.055;
+
     updateSpray(dt, now);
     applyLayout();
+    updateLiquid(dt);
     renderer.render(scene, camera);
   }
 
