@@ -1642,3 +1642,75 @@ img, svg, canvas { max-width: 100%; }
   .section p { max-width: 65ch; }
   .callouts { display: none; }
 }
+
+/* ==========================================
+   LAYOUT RESCUE — centered safe areas
+   ========================================== */
+.section {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.section__inner {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.section__title,
+.hero__title,
+.hero__title-main { max-width: 100%; }
+.hero__title-main { font-size: clamp(42px, 5.5vw, 96px); }
+
+/* notes safe area */
+.section.section--notes { padding-left: 24px; padding-right: 24px; }
+.section.section--notes .notes__copy { padding-left: 24px; padding-right: 24px; }
+.section.section--notes .note { padding-left: 24px; padding-right: 24px; }
+.section.section--notes .note-group { padding-left: 24px; padding-right: 24px; }
+
+/* characteristics */
+.details__grid {
+  width: 100%;
+  max-width: 600px;
+  gap: 24px;
+  margin-top: 40px;
+}
+.detail { padding-left: 24px; padding-right: 24px; }
+
+/* order form */
+.order__form {
+  width: 100%;
+  max-width: 600px;
+  margin-left: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-inline: clamp(24px, 3vw, 48px);
+}
+.order__form .field { margin-bottom: 0; }
+.order__form .field--row { grid-column: 1 / -1; }
+.order__form .btn--full { grid-column: 1 / -1; }
+.order__form .form-status { grid-column: 1 / -1; }
+
+/* main copy panels */
+@media (min-width: 861px) {
+  .hero__copy,
+  .anatomy__copy,
+  .notes__copy,
+  .details__copy,
+  .order__copy,
+  .spray__copy,
+  .order__form { max-width: 600px; }
+}
+@media (max-width: 860px) {
+  .section { padding-left: 24px; padding-right: 24px; }
+  .section.section--notes .notes__copy { padding-left: 24px; padding-right: 24px; }
+  .details__grid { grid-template-columns: 1fr; gap: 16px; }
+}
+
+/* existing mobile shorthand must not reduce safe areas */
+@media (max-width: 860px) {
+  .hero__copy, .anatomy__copy, .notes__copy, .details__copy, .order__copy, .spray__copy,
+  .order__form, .note, .note-group, .detail { padding-left: 24px; padding-right: 24px; }
+}

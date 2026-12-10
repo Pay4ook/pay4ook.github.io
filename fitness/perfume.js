@@ -211,13 +211,11 @@
   let atomizerPress = 0;
   let atomizerPressVel = 0;
 
-  // Liquid surface spring/damper state + refs (filled by buildBottle)
-  let liquidSurfaceMesh = null;
-  let liquidMeniscusMesh = null;
-  let liquidCausticMesh = null;
+  // Liquid volume spring/damper state + refs (filled by buildBottle)
+  let liquidParticles = [];
+  let liquidDummy = null;
   const liquidFX = {
-    tiltX: 0, tiltZ: 0, vX: 0, vZ: 0,
-    amp: 0, phase: 0, px: null, py: null, pry: null, frame: 0
+    phase: 0, px: null, py: null, pry: null, pscroll: null
   };
 
   // Smooth transform pipeline: phases set targets only; clamp touches x/y only.
@@ -360,20 +358,6 @@
     });
     // center on Z and keep Y centered
     geo.translate(0, 0, -d/2);
-    geo.computeVertexNormals();
-    return geo;
-  }
-
-  function makeRoundedPrismGeo(w, h, d, r, curveSeg) {
-    // Extrude with no bevel => exact outer dimensions (safe for liquid containment).
-    const shape = roundedRectShape(w, h, r);
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: d,
-      bevelEnabled: false,
-      curveSegments: curveSeg || 4,
-      steps: 1
-    });
-    geo.translate(0, 0, -d / 2);
     geo.computeVertexNormals();
     return geo;
   }
@@ -560,58 +544,21 @@
       depthWrite: false
     });
     const liquidMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      vertexColors: true,
-      metalness: 0.0,
-      roughness: 0.34,
+      color: 0xc4943a,       // amber droplets
       transparent: true,
-      opacity: 0.95,
-      ior: 1.36,
-      clearcoat: 0.0,
-      clearcoatRoughness: 0.4,
-      specularIntensity: 0.45,
-      attenuationColor: new THREE.Color(0x4a3008),
-      attenuationDistance: 0.5,
-      envMap: envMap,
-      envMapIntensity: 0.16,
-      emissive: 0x1a0f02,
-      emissiveIntensity: 0.2, // restrained amber glow
-      depthWrite: true
-    });
-    const liquidSurfaceMat = new THREE.MeshPhysicalMaterial({
-      color: 0x6b3308,
+      opacity: 0.65,
+      roughness: 0.05,       // smooth liquid-like droplets
       metalness: 0.0,
-      roughness: 0.12,
-      transparent: true,
-      opacity: 0.94,
-      ior: 1.36,
-      clearcoat: 0.45,
-      clearcoatRoughness: 0.1,
-      specularIntensity: 0.8,
-      envMap: envMap,
-      envMapIntensity: 0.8,
-      emissive: 0x140800,
-      emissiveIntensity: 0.12,
-      depthWrite: false
-    });
-    const meniscusMat = new THREE.MeshPhysicalMaterial({
-      color: 0x351903,
-      metalness: 0.0,
-      roughness: 0.35,
-      transparent: true,
-      opacity: 0.82,
-      ior: 1.36,
-      clearcoat: 0.6,
-      envMap: envMap,
-      envMapIntensity: 1.3,
-      emissive: 0x1a0c01,
-      emissiveIntensity: 0.25,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      emissive: 0x2a1a05,
+      emissiveIntensity: 0.15,
       depthWrite: false
     });
     const highlightMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
+      color: 0xfff4e6,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.08, // subtle only; no permanent white/gold panel
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -632,7 +579,6 @@
     const floorY = bodyY - BH/2 + floorThick;  // inner bottom
     const ceilY  = bodyY + BH/2 - 0.06;        // inner top
     const surfY  = bodyY + 0.40;               // fill level (~77% of cavity)
-    const surfaceInset = 0.018;                // body top just under the animated surface
 
     // Outer glass shell
     const glassGeo = makeRoundedBoxGeo(BW, BH, BD, 0.04, 6);
@@ -697,72 +643,60 @@
 
     const weak = prefersReduced() || (navigator.hardwareConcurrency || 4) <= 4 || window.innerWidth < 900;
 
-    // Amber volume with vertical absorption gradient (darker at the bottom).
-    const bodyTopY = surfY - surfaceInset;
-    const liquidH = Math.max(0.2, bodyTopY - floorY);
-    const liquidW = 0.84, liquidD = 0.285;
-    const liquidGeo = makeRoundedPrismGeo(liquidW, liquidH, liquidD, 0.028, weak ? 3 : 5);
-    {
-      const p = liquidGeo.attributes.position;
-      const colBottom = new THREE.Color(0x6b4a1e); // amber bottom
-      const colTop = new THREE.Color(0xa67c52);    // lighter amber top
-      const colors = new Float32Array(p.count * 3);
-      const c = new THREE.Color();
-      for (let i = 0; i < p.count; i++) {
-        const t = clamp((p.getY(i) + liquidH/2) / liquidH, 0, 1);
-        c.copy(colBottom).lerp(colTop, Math.pow(t, 0.8));
-        colors[i*3] = c.r; colors[i*3+1] = c.g; colors[i*3+2] = c.b;
-      }
-      liquidGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    }
-    const liquid = new THREE.Mesh(liquidGeo, liquidMat);
+    // Particle liquid: small independent droplets inside the actual glass cavity.
+    // No solid liquid mesh, no separate surface/meniscus/caustic plaque.
+    const liquidW = 0.84, liquidD = 0.285; // safe inset inside glass walls
+    const liquidBounds = {
+      minX: -liquidW / 2,
+      maxX:  liquidW / 2,
+      minZ: -liquidD / 2,
+      maxZ:  liquidD / 2,
+      minY: floorY,
+      maxY: ceilY,
+      surfY
+    };
+    liquidGroup.userData.bounds = liquidBounds;
+
+    const mobile = window.innerWidth < 900;
+    const dropletCount = mobile ? 100 : (weak ? 200 : 300); // mobile 100; desktop 200–300
+    const particleGeo = new THREE.SphereGeometry(1, 8, 8); // per-instance scale supplies 0.006–0.012
+    liquidParticles = [];
+
+    const dummy = new THREE.Object3D();
+    const liquid = new THREE.InstancedMesh(particleGeo, liquidMat, dropletCount);
     liquid.name = 'liquid';
-    liquid.position.y = floorY + liquidH/2;
     liquid.renderOrder = 3;
+    liquid.frustumCulled = false;
+    liquid.position.set(0, 0, 0);
+    liquid.rotation.set(0, 0, 0);
+    liquid.scale.setScalar(1);
     liquidGroup.add(liquid);
     parts.liquid = liquid;
 
-    // Animated top surface (low segment count; waves + tilt in updateLiquid)
-    const segX = weak ? 8 : 14;
-    const segZ = weak ? 5 : 8;
-    const surfGeo = new THREE.PlaneGeometry(liquidW - 0.04, liquidD - 0.035, segX, segZ);
-    surfGeo.rotateX(-Math.PI / 2);
-    {
-      const bp = surfGeo.attributes.position;
-      const baseY = new Float32Array(bp.count);
-      for (let i = 0; i < bp.count; i++) baseY[i] = bp.getY(i);
-      surfGeo.userData.baseY = baseY;
+    for (let i = 0; i < dropletCount; i++) {
+      const radius = 0.006 + Math.random() * 0.006; // varied droplet size 0.006–0.012
+      const xMin = liquidBounds.minX + radius;
+      const xMax = liquidBounds.maxX - radius;
+      const zMin = liquidBounds.minZ + radius;
+      const zMax = liquidBounds.maxZ - radius;
+      const yMin = liquidBounds.minY + radius;
+      const restingTop = Math.max(yMin, Math.min(liquidBounds.surfY, liquidBounds.maxY) - radius);
+      const position = new THREE.Vector3(
+        xMin + Math.random() * Math.max(0, xMax - xMin),
+        yMin + Math.random() * Math.max(0, restingTop - yMin),
+        zMin + Math.random() * Math.max(0, zMax - zMin)
+      );
+      const velocity = new THREE.Vector3(0, 0, 0);
+
+      dummy.position.copy(position);
+      dummy.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      dummy.scale.setScalar(radius);
+      dummy.updateMatrix();
+      liquid.setMatrixAt(i, dummy.matrix);
+
+      liquidParticles.push({ position, velocity, radius });
     }
-    const liquidSurface = new THREE.Mesh(surfGeo, liquidSurfaceMat);
-    liquidSurface.name = 'liquidSurface';
-    liquidSurface.position.y = surfY;
-    liquidSurface.renderOrder = 6;
-    liquidGroup.add(liquidSurface);
-    liquidSurfaceMesh = liquidSurface;
-
-    // Meniscus: thin turned-up rim where the extract meets the glass
-    const menOuter = roundedRectShape(liquidW - 0.002, liquidD - 0.002, 0.03);
-    const menInner = roundedRectShape(liquidW - 0.03, liquidD - 0.03, 0.02);
-    menOuter.holes.push(menInner);
-    const menGeo = new THREE.ExtrudeGeometry(menOuter, { depth: 0.012, bevelEnabled: false, curveSegments: 4, steps: 1 });
-    menGeo.rotateX(-Math.PI / 2);
-    const meniscus = new THREE.Mesh(menGeo, meniscusMat);
-    meniscus.name = 'meniscus';
-    meniscus.position.y = surfY - 0.002;
-    meniscus.renderOrder = 5;
-    liquidGroup.add(meniscus);
-    liquidMeniscusMesh = meniscus;
-
-    // Cheap warm caustic pool at the bottom (no bloom)
-    const caustic = new THREE.Mesh(
-      new THREE.PlaneGeometry(liquidW * 0.62, liquidD * 0.55),
-      new THREE.MeshBasicMaterial({ color: 0xa67c52, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })
-    );
-    caustic.rotation.x = -Math.PI / 2;
-    caustic.position.set(0, floorY + 0.006, 0);
-    caustic.renderOrder = 4;
-    liquidGroup.add(caustic);
-    liquidCausticMesh = caustic;
+    liquid.instanceMatrix.needsUpdate = true;
 
     // Glass specular strips (sell thickness/refraction without transmission cost)
     const hl1 = new THREE.Mesh(new THREE.PlaneGeometry(0.028, 1.18), highlightMat);
@@ -773,10 +707,6 @@
     hl2.position.set(0.402, -0.05, BD/2 + 0.004);
     hl2.renderOrder = 9;
     glass.add(hl2);
-    const hl3 = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.02), highlightMat);
-    hl3.position.set(0, BH/2 - 0.06, BD/2 - 0.004);
-    hl3.renderOrder = 9;
-    glass.add(hl3);
 
     // Neck / collar base
     const collarGeo = new THREE.CylinderGeometry(0.17, 0.19, 0.1, 48);
@@ -1585,8 +1515,10 @@
 
 
   function updateLiquid(dt) {
-    const surf = liquidSurfaceMesh;
-    if (!surf || !bottle) return;
+    const liquid = parts.liquid;
+    if (!liquid || !bottle || !liquid.isInstancedMesh) return;
+
+    if (prefersReduced()) return; // static droplets; no physics when reduced motion is requested
 
     if (liquidFX.px === null) {
       liquidFX.px = cur.x; liquidFX.py = cur.y; liquidFX.pry = cur.rotY;
@@ -1594,68 +1526,104 @@
     const sdt = Math.max(1 / 120, Math.min(dt || 0.016, 1 / 30));
     const vx = (cur.x - liquidFX.px) / sdt;
     const vy = (cur.y - liquidFX.py) / sdt;
+    const vz = 0; // repo moves bottle X/Y + rotation; keep Z velocity explicitly supported
     const wz = (cur.rotY - liquidFX.pry) / sdt;
     liquidFX.px = cur.x; liquidFX.py = cur.y; liquidFX.pry = cur.rotY;
-
-    if (prefersReduced()) {
-      surf.rotation.x = 0; surf.rotation.z = 0;
-      if (parts.liquid) {
-        parts.liquid.rotation.x = 0; parts.liquid.rotation.z = 0;
-        parts.liquid.position.x = 0; parts.liquid.position.z = 0;
-      }
-      if (liquidMeniscusMesh) { liquidMeniscusMesh.rotation.x = 0; liquidMeniscusMesh.rotation.z = 0; }
-      return;
-    }
-
-    // Spring/damper: stronger excitation, lighter damping, quicker return; settles when idle.
-    // ±0.06 rad keeps the whole volume inside the glass on tilt + small X/Z inflow.
-    const maxTilt = 0.06;
-    const tTiltZ = clamp(vx * 0.008 + wz * 0.025, -maxTilt, maxTilt);
-    const tTiltX = clamp(-vy * 0.0022, -maxTilt, maxTilt);
-    const stiff = 60, damp = 5.0;
-    liquidFX.vX += (tTiltZ - liquidFX.tiltZ) * stiff * sdt - liquidFX.vX * damp * sdt;
-    liquidFX.vZ += (tTiltX - liquidFX.tiltX) * stiff * sdt - liquidFX.vZ * damp * sdt;
-    liquidFX.tiltZ = clamp(liquidFX.tiltZ + liquidFX.vX * sdt, -maxTilt, maxTilt);
-    liquidFX.tiltX = clamp(liquidFX.tiltX + liquidFX.vZ * sdt, -maxTilt, maxTilt);
-
-    // Damped ripples: higher amplitude on sharp mouse/scroll movement, fades out after motion stops.
-    const excite = Math.min(0.012, Math.abs(vx) * 0.0024 + Math.abs(vy) * 0.0016 + Math.abs(wz) * 0.004);
-    liquidFX.amp += (excite - liquidFX.amp) * 0.06;
     liquidFX.phase += sdt * 4.2;
-    if (liquidFX.amp < 0.00015) liquidFX.amp = 0;
-    if (liquidFX.amp === 0 && Math.abs(liquidFX.tiltX) < 0.0004 && Math.abs(liquidFX.tiltZ) < 0.0004) {
-      liquidFX.tiltX = 0; liquidFX.tiltZ = 0;
+
+    const liquidGroup = liquid.parent;
+    const bounds = liquidGroup && liquidGroup.userData.bounds ? liquidGroup.userData.bounds : null;
+    if (!bounds) return;
+
+    const restitution = 0.4; // wall collision dampening
+    const gravity = 0.0008;  // per-frame downward velocity
+    const motion = Math.abs(vx) + Math.abs(vy) + Math.abs(vz) + Math.abs(wz) * 0.15;
+    const prevScrollP = typeof liquidFX.pscroll === 'number' ? liquidFX.pscroll : scrollP;
+    const scrollDelta = Math.abs(scrollP - prevScrollP);
+    liquidFX.pscroll = scrollP;
+    const userShake = dragging || Math.abs(velX) > 0.0004 || Math.abs(velY) > 0.0004 || scrollDelta > 0.001;
+    const activeShake = motion > 0.05 && userShake;
+    // liquidFX stores only persistent motion state; per-frame diagnostics removed.
+
+    // Bottle acceleration creates impulses opposite to bottle motion. Apply to every droplet only on sharp movement.
+    const impulseX = activeShake ? clamp(-vx * 0.0015, -0.03, 0.03) : 0;
+    const impulseY = activeShake ? clamp(-vy * 0.0008, -0.020, 0.020) : 0;
+    const impulseZ = activeShake ? clamp(-(vz || 0) * 0.0015, -0.03, 0.03) : 0;
+    const angularImpulseX = activeShake ? clamp(wz * 0.00035, -0.01, 0.01) : 0; // rotation splash
+    const angularImpulseZ = activeShake ? clamp(-wz * 0.00035, -0.01, 0.01) : 0;
+    const splashKick = activeShake ? clamp(motion * 0.0004, 0, 0.008) : 0; // horizontal shaking can lift droplets
+    // impulses are applied directly to particle velocities.
+
+    if (!liquidDummy) liquidDummy = new THREE.Object3D(); // reusable scratch; not rendered
+    const dummy = liquidDummy;
+
+    for (let i = 0; i < liquidParticles.length; i++) {
+      const p = liquidParticles[i];
+      const r = p.radius || 0.008;
+      const pos = p.position;
+      const vel = p.velocity;
+
+      // external inertia + gravity
+      vel.x += impulseX + angularImpulseX;
+      vel.y += impulseY + splashKick;
+      vel.z += impulseZ + angularImpulseZ;
+      vel.y -= gravity; // applies everywhere; particles above surfY fall down
+
+      // Light pan / sharp shake sends a small damped wave across particles near surfY.
+      const nearSurface = Math.abs(pos.y - bounds.surfY) < r * 4;
+      if (nearSurface && activeShake) {
+        const wave = clamp(motion * 0.00045, 0, 0.003);
+        vel.x += Math.sin(liquidFX.phase + i * 0.73) * wave;
+        vel.z += Math.cos(liquidFX.phase * 0.93 + i * 0.61) * wave;
+      }
+
+      // mild frame damping; wall collisions use restitution=.4
+      vel.x *= 0.992;
+      vel.y *= 0.998;
+      vel.z *= 0.992;
+      if (vel.length() > 0.09) vel.clampLength(0, 0.09);
+
+      // integrate one particle step
+      pos.x += vel.x;
+      pos.y += vel.y;
+      pos.z += vel.z;
+
+      // Contain inside real liquidGroup bounds. Clamp + bounce on every wall.
+      const minX = bounds.minX + r, maxX = bounds.maxX - r;
+      const minZ = bounds.minZ + r, maxZ = bounds.maxZ - r;
+      const minY = bounds.minY + r, maxY = bounds.maxY - r;
+
+      if (pos.x < minX) { pos.x = minX; if (vel.x < 0) vel.x = -vel.x * restitution; }
+      else if (pos.x > maxX) { pos.x = maxX; if (vel.x > 0) vel.x = -vel.x * restitution; }
+
+      if (pos.z < minZ) { pos.z = minZ; if (vel.z < 0) vel.z = -vel.z * restitution; }
+      else if (pos.z > maxZ) { pos.z = maxZ; if (vel.z > 0) vel.z = -vel.z * restitution; }
+
+      if (pos.y < minY) {
+        pos.y = minY; // bottom: never falls through
+        if (vel.y < 0) vel.y = -vel.y * restitution;
+        if (Math.abs(vel.y) < 0.0012) vel.y = 0;
+        vel.x *= 0.90; // settle + pool at bottom when idle
+        vel.z *= 0.90;
+      } else if (pos.y > maxY) {
+        pos.y = maxY; // top inside glass
+        if (vel.y > 0) vel.y = -vel.y * restitution;
+      }
+
+      // Defensive clamp after bounce; no wall/bottom penetration.
+      pos.x = clamp(pos.x, minX, Math.max(minX, maxX));
+      pos.z = clamp(pos.z, minZ, Math.max(minZ, maxZ));
+      pos.y = clamp(pos.y, minY, Math.max(minY, maxY));
+
+      // Instanced render update; per-instance size remains 0.006–0.012.
+      dummy.position.copy(pos);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(r);
+      dummy.updateMatrix();
+      liquid.setMatrixAt(i, dummy.matrix);
     }
 
-    surf.rotation.z = liquidFX.tiltZ;
-    surf.rotation.x = liquidFX.tiltX;
-
-    // Tilt + shift the main amber volume, not just the top plash. Keep offsets inside glass.
-    if (parts.liquid) {
-      parts.liquid.rotation.z = liquidFX.tiltZ;
-      parts.liquid.rotation.x = liquidFX.tiltX;
-      parts.liquid.position.x = liquidFX.tiltZ * 0.02;
-      parts.liquid.position.z = -liquidFX.tiltX * 0.02;
-    }
-
-    if (liquidMeniscusMesh) {
-      liquidMeniscusMesh.rotation.z = liquidFX.tiltZ;
-      liquidMeniscusMesh.rotation.x = liquidFX.tiltX;
-    }
-
-    // Vertex ripples (few hundred verts, normals every other frame)
-    const g = surf.geometry;
-    const pos = g.attributes.position;
-    const baseY = g.userData.baseY;
-    const a = liquidFX.amp;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i);
-      const w = a * (Math.sin(x * 16 + liquidFX.phase) * 0.6 + Math.cos(z * 22 - liquidFX.phase * 1.35) * 0.4);
-      pos.setY(i, baseY[i] + w);
-    }
-    pos.needsUpdate = true;
-    liquidFX.frame++;
-    if (liquidFX.frame % 2 === 0) g.computeVertexNormals();
+    liquid.instanceMatrix.needsUpdate = true;
   }
 
   function getLayoutBase() {
