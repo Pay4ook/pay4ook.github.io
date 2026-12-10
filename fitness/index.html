@@ -99,19 +99,33 @@
     </nav>
   </header>
 
+  <nav class="section-nav" id="sectionNav" aria-label="Навигация по секциям">
+    <a class="section-nav__dot" href="#hero" aria-label="01 / АРОМАТ"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#anatomy" aria-label="02 / АНАТОМИЯ"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#spray" aria-label="03 / РАСПЫЛЕНИЕ"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#helix" aria-label="04 / ФОРМУЛА"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#notes" aria-label="05 / НОТЫ"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#details" aria-label="06 / ХАРАКТЕР"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#order" aria-label="07 / ЗАКАЗ"><span aria-hidden="true"></span></a>
+  </nav>
+
   <main id="main">
-    <section class="section section--hero" id="hero" aria-label="NOCTURNE — Extrait de Parfum">
-      <div class="section__inner hero">
-        <div class="hero__copy">
-          <p class="eyebrow hero__eyebrow">
-            <span class="eyebrow__line" aria-hidden="true"></span>
-            <span>Extrait de Parfum · 50 мл</span>
-          </p>
-          <h1 class="hero__title">
-            <span class="hero__title-main">NOCTURNE</span>
-          </h1>
+    <section class="section section--hero scroll-intro" id="hero" aria-label="NOCTURNE — Extrait de Parfum">
+      <div class="hero-pin">
+        <div class="hero-wordmark" id="heroWordmark" aria-hidden="true">NOCTURNE</div>
+
+        <h1 class="sr-only"><span class="hero__title-main">NOCTURNE</span></h1>
+
+        <div class="hero-step hero-step--tagline" data-intro-step="1">
+          <p class="section-number">01 / АРОМАТ</p>
           <p class="hero__tagline">Аромат после полуночи</p>
+        </div>
+
+        <div class="hero-step hero-step--description" data-intro-step="2">
           <p class="hero__lead">Тёмный древесно-амбровый экстракт. Тёплый шлейф, который остаётся после того, как вы уже ушли.</p>
+        </div>
+
+        <div class="hero-step hero-step--actions" data-intro-step="3">
           <div class="hero__actions">
             <a class="btn btn--gold" href="#anatomy" id="btnReveal">
               <span>Разобрать состав</span>
@@ -124,7 +138,9 @@
               <span class="btn__spray-label">Пшикнуть</span>
             </button>
           </div>
-          <p class="hero__spray-hint">Нажмите на флакон, чтобы распылить</p>
+        </div>
+
+        <div class="hero-step hero-step--meta" data-intro-step="4">
           <div class="hero__meta">
             <div class="hero__meta-item">
               <span class="hero__meta-value">28%</span>
@@ -140,19 +156,20 @@
             </div>
           </div>
         </div>
-        <div class="hero__spacer" aria-hidden="true"></div>
-      </div>
-      <div class="scroll-cue" aria-hidden="true">
-        <span class="scroll-cue__line"></span>
-        <span class="scroll-cue__text">Scroll</span>
+
+        <div class="scroll-cue scroll-cue--intro" aria-hidden="true">
+          <span class="scroll-cue__line"></span>
+          <span class="scroll-cue__text">Scroll</span>
+        </div>
       </div>
     </section>
 
     <section class="section section--anatomy" id="anatomy" aria-labelledby="anatomy-title">
+      <div class="section-wordmark section-wordmark--anatomy" aria-hidden="true">НОТЫ</div>
       <div class="anatomy-pin">
         <div class="section__inner anatomy">
           <div class="anatomy__copy">
-            <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>01 / Анатомия</span></p>
+            <p class="section-number">02 / АНАТОМИЯ</p>
             <h2 class="section__title" id="anatomy-title">Устройство<br><span class="gold">флакона</span></h2>
             <p class="section__lead">Каждая деталь собрана вручную. Механика выверена так, чтобы аромат оставался неизменным от первого до последнего нажатия.</p>
             <p class="anatomy__hint">Прокручивайте — флакон разберётся на части</p>
@@ -196,9 +213,10 @@
     </section>
 
     <section class="section section--spray" id="spray" aria-label="Распыление аромата">
+      <div class="section-wordmark section-wordmark--rose" aria-hidden="true">РОЗА</div>
       <div class="section__inner spray">
         <div class="spray__copy">
-          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>02 / Момент</span></p>
+          <p class="section-number">03 / РАСПЫЛЕНИЕ</p>
           <h2 class="section__title">Одно нажатие.<br><span class="gold">Долгий след.</span></h2>
           <p class="section__lead">Микродисперсный пшик создаёт облако, которое садится на кожу и ткань ровно — без резкого alcohol-удара в первые секунды.</p>
           <button class="btn btn--ghost" type="button" id="btnSpray2">
@@ -210,11 +228,20 @@
       </div>
     </section>
 
+    <section class="scroll-helix" id="helix" aria-label="Формула аромата">
+      <canvas id="helixCanvas" aria-hidden="true"></canvas>
+      <p class="section-number scroll-helix__number">04 / ФОРМУЛА</p>
+      <p class="scroll-helix__label">формула аромата</p>
+    </section>
+
     <section class="section section--notes" id="notes" aria-labelledby="notes-title">
+      <div class="section-wordmark section-wordmark--notes" aria-hidden="true">НОТЫ</div>
+      <div class="section-wordmark section-wordmark--oud" aria-hidden="true">УД</div>
+      <div class="section-wordmark section-wordmark--rose-notes" aria-hidden="true">РОЗА</div>
       <div class="section__inner notes">
         <div class="notes__spacer" aria-hidden="true"></div>
         <div class="notes__copy">
-          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>03 / Ольфакторная пирамида</span></p>
+          <p class="section-number">05 / НОТЫ</p>
           <h2 class="section__title" id="notes-title">Аромат, который<br><span class="gold">раскрывается</span></h2>
           <p class="section__lead">Аромат проявляется постепенно: от пряного всплеска к тёплой древесной базе, которая остаётся на коже.</p>
           <div class="notes__groups">
@@ -268,9 +295,10 @@
     </section>
 
     <section class="section section--details" id="details" aria-labelledby="details-title">
+      <div class="section-wordmark section-wordmark--details" aria-hidden="true">УД</div>
       <div class="section__inner details">
         <div class="details__copy">
-          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>04 / Характеристики</span></p>
+          <p class="section-number">06 / ХАРАКТЕР</p>
           <h2 class="section__title" id="details-title">Сделан, чтобы<br><span class="gold">оставаться</span></h2>
           <p class="section__lead">Тяжёлое стекло, точная сборка и концентрация, которая звучит — а не кричит.</p>
           <dl class="details__grid">
@@ -288,9 +316,10 @@
     </section>
 
     <section class="section section--order" id="order" aria-labelledby="order-title">
+      <div class="section-wordmark section-wordmark--order" aria-hidden="true">РОЗА</div>
       <div class="section__inner order">
         <div class="order__copy">
-          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span>05 / Заказ</span></p>
+          <p class="section-number">07 / ЗАКАЗ</p>
           <h2 class="section__title" id="order-title">Оставьте<br><span class="gold">свой флакон</span></h2>
           <p class="order__price"><span class="order__price-value">18 900</span> <span class="order__price-currency">₽</span></p>
           <p class="section__lead">50 мл, extrait de parfum. Доставка по России в плотной упаковке. Номер после подтверждения заказа.</p>

@@ -211,14 +211,11 @@
   let atomizerPress = 0;
   let atomizerPressVel = 0;
 
-  // Liquid volume spring/damper state + refs (filled by buildBottle)
-  let liquidParticles = [];
-  let liquidDummy = null;
-  let liquidColorScratch = null;
-  let liquidColorBottom = null;
-  let liquidColorTop = null;
+  // Simple liquid volume spring/damper + surface wave state + refs
+  let waterSurface = null;
   const liquidFX = {
-    phase: 0, px: null, py: null, pry: null, pscroll: null
+    tiltX: 0, tiltZ: 0, vX: 0, vZ: 0,
+    amp: 0, phase: 0, px: null, py: null, pry: null, pscroll: null
   };
 
   // Smooth transform pipeline: phases set targets only; clamp touches x/y only.
@@ -230,6 +227,39 @@
   function getScrollP() {
     const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     return clamp(window.scrollY / h, 0, 1);
+  }
+
+  /* -------------------- RIGHT SECTION NAVIGATION -------------------- */
+  function initSectionNav() {
+    const nav = document.getElementById('sectionNav');
+    if (!nav) return;
+    const sections = ['hero','anatomy','spray','helix','notes','details','order']
+      .map(id => document.getElementById(id)).filter(Boolean);
+    const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
+    if (!sections.length || !links.length) return;
+
+    function scrollYNow() { return window.scrollY || document.documentElement.scrollTop || 0; }
+
+    function update() {
+      const viewport = window.innerHeight || 1;
+      const scrollTop = scrollYNow();
+      const marker = scrollTop + viewport * .38;
+      let currentId = sections[0].id;
+      sections.forEach(section => {
+        const sectionTop = section.getBoundingClientRect().top + scrollTop;
+        if (sectionTop <= marker) currentId = section.id;
+      });
+      links.forEach(link => {
+        const active = link.getAttribute('href') === '#' + currentId;
+        link.classList.toggle('is-current', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   }
 
   /* -------------------- SCENE SETUP -------------------- */
@@ -546,17 +576,15 @@
       envMapIntensity: 1.8,
       depthWrite: false
     });
-    const liquidMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,       // per-instance amber gradient supplies rendered color
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd4a574,       // light amber / perfumed water
       transparent: true,
-      opacity: 0.30,         // soft overlap; additive blending merges droplets
-      roughness: 0.05,       // smooth liquid-like droplets
+      opacity: 0.65,
+      roughness: 0.02,
       metalness: 0.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      emissive: 0x2a1a05,
-      emissiveIntensity: 0.15,
-      blending: THREE.AdditiveBlending,
+      clearcoatRoughness: 0.02,
+      ior: 1.33,             // water-like refraction when supported
       depthWrite: false
     });
     const highlightMat = new THREE.MeshBasicMaterial({
@@ -582,7 +610,9 @@
     const floorThick = 0.16;
     const floorY = bodyY - BH/2 + floorThick;  // inner bottom
     const ceilY  = bodyY + BH/2 - 0.06;        // inner top
-    const surfY  = bodyY + 0.40;               // fill level (~77% of cavity)
+    const innerHeight = Math.max(0.01, ceilY - floorY);
+    const waterHeight = innerHeight * 0.80;     // simple liquid fills 80%
+    const surfY = floorY + waterHeight;         // resting water top level
 
     // Outer glass shell
     const glassGeo = makeRoundedBoxGeo(BW, BH, BD, 0.04, 6);
@@ -647,92 +677,41 @@
 
     const weak = prefersReduced() || (navigator.hardwareConcurrency || 4) <= 4 || window.innerWidth < 900;
 
-    // Particle liquid physics + render: independent droplets inside actual glass.
-    // Render size is intentionally larger than collision size; physics remains unchanged.
-    const liquidW = 0.84, liquidD = 0.285; // safe inset inside glass walls
-    const liquidBounds = {
-      minX: -liquidW / 2,
-      maxX:  liquidW / 2,
-      minZ: -liquidD / 2,
-      maxZ:  liquidD / 2,
-      minY: floorY,
-      maxY: ceilY,
-      surfY
-    };
-    liquidGroup.userData.bounds = liquidBounds;
+    // Simple full-volume water mesh: 80% inner fill; no particle system.
+    const waterWidth = BW * 0.90;   // 90% inner width
+    const waterDepth = BD * 0.90;   // 90% inner depth
+    const waterGeo = new THREE.BoxGeometry(waterWidth, waterHeight, waterDepth);
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.name = 'liquid';
+    water.position.set(0, floorY + waterHeight / 2, 0);
+    water.renderOrder = 3;
+    liquidGroup.add(water);
+    parts.liquid = water;
+    parts.water = water;
 
-    const mobile = window.innerWidth < 900;
-    const dropletCount = mobile ? 100 : (weak ? 200 : 300); // mobile 100; desktop 200–300
-    const particleGeo = new THREE.SphereGeometry(1, 8, 8); // per-instance rendered scale .025–.040
-    liquidParticles = [];
-
-    const dummy = new THREE.Object3D();
-    const colorScratch = new THREE.Color();
-    const colorBottom = new THREE.Color(0x8b6914); // amber
-    const colorTop = new THREE.Color(0xc4943a);    // lighter amber-gold
-    const liquid = new THREE.InstancedMesh(particleGeo, liquidMat, dropletCount);
-    liquid.name = 'liquid';
-    liquid.renderOrder = 3;
-    liquid.frustumCulled = false;
-    liquid.position.set(0, 0, 0);
-    liquid.rotation.set(0, 0, 0);
-    liquid.scale.setScalar(1);
-    liquidGroup.add(liquid);
-    parts.liquid = liquid;
-
-    for (let i = 0; i < dropletCount; i++) {
-      const radius = 0.006 + Math.random() * 0.006; // physics collision radius 0.006–0.012
-      const renderRadius = 0.025 + Math.random() * 0.015; // rendered droplet scale 0.025–0.040
-      const xMin = liquidBounds.minX + radius;
-      const xMax = liquidBounds.maxX - radius;
-      const zMin = liquidBounds.minZ + radius;
-      const zMax = liquidBounds.maxZ - radius;
-      const yMin = liquidBounds.minY + radius;
-      const restingTop = Math.max(yMin, Math.min(liquidBounds.surfY, liquidBounds.maxY) - radius);
-      const position = new THREE.Vector3(
-        xMin + Math.random() * Math.max(0, xMax - xMin),
-        yMin + Math.random() * Math.max(0, restingTop - yMin),
-        zMin + Math.random() * Math.max(0, zMax - zMin)
-      );
-      const velocity = new THREE.Vector3(0, 0, 0);
-
-      dummy.position.copy(position);
-      dummy.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-      dummy.scale.setScalar(renderRadius);
-      dummy.updateMatrix();
-      liquid.setMatrixAt(i, dummy.matrix);
-
-      const colorT = clamp((position.y - (liquidBounds.minY + radius)) / Math.max(0.001, liquidBounds.surfY - liquidBounds.minY), 0, 1);
-      colorScratch.copy(colorBottom).lerp(colorTop, colorT);
-      liquid.setColorAt(i, colorScratch);
-
-      liquidParticles.push({ position, velocity, radius, renderRadius });
+    // Horizontal water surface with slight damped vertex waves + spring/damper tilt.
+    const segX = weak ? 8 : 14;
+    const segZ = weak ? 5 : 8;
+    const surfaceGeo = new THREE.PlaneGeometry(waterWidth, waterDepth, segX, segZ);
+    {
+      const sp = surfaceGeo.attributes.position;
+      const baseZ = new Float32Array(sp.count);
+      for (let i = 0; i < sp.count; i++) baseZ[i] = sp.getZ(i);
+      surfaceGeo.userData.baseZ = baseZ;
     }
-    liquid.instanceMatrix.needsUpdate = true;
-    if (liquid.instanceColor) liquid.instanceColor.needsUpdate = true;
-
-    // Additional large transparent volume overlay (no separate solid plaque).
-    const volumeHeight = Math.max(0.05, liquidBounds.surfY - liquidBounds.minY);
-    const volumeOverlay = new THREE.Mesh(
-      new THREE.BoxGeometry(liquidW * 0.92, volumeHeight * 0.90, liquidD * 0.92),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xc4943a,
-        transparent: true,
-        opacity: 0.15,
-        roughness: 0.1,
-        metalness: 0.0,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
-        emissive: 0x2a1a05,
-        emissiveIntensity: 0.08,
-        depthWrite: false
-      })
-    );
-    volumeOverlay.name = 'liquidVolumeOverlay';
-    volumeOverlay.position.set(0, liquidBounds.minY + volumeHeight * 0.45, 0);
-    volumeOverlay.renderOrder = 4;
-    liquidGroup.add(volumeOverlay);
-    parts.volumeOverlay = volumeOverlay;
+    const waterSurfaceMat = waterMat.clone();
+    waterSurfaceMat.opacity = 0.75;
+    waterSurfaceMat.depthWrite = false;
+    const surface = new THREE.Mesh(surfaceGeo, waterSurfaceMat);
+    surface.name = 'waterSurface';
+    surface.rotation.x = -Math.PI / 2;
+    surface.rotation.z = 0;
+    surface.position.set(0, surfY, 0);
+    surface.userData.surfY = surfY;
+    surface.renderOrder = 4;
+    liquidGroup.add(surface);
+    waterSurface = surface;
+    parts.waterSurface = surface;
 
     // Glass specular strips (sell thickness/refraction without transmission cost)
     const hl1 = new THREE.Mesh(new THREE.PlaneGeometry(0.028, 1.18), highlightMat);
@@ -1259,6 +1238,409 @@
     if (shakeT > 0) { shakeT -= dt; if (shakeT < 0) shakeT = 0; }
   }
 
+  /* -------------------- HERO WORDMARK + SCROLL INTRO -------------------- */
+  function getHeroIntroProgress() {
+    const hero = document.getElementById('hero');
+    if (!hero) return { progress: 0, active: false, released: false, rect: null, total: 1 };
+    const rect = hero.getBoundingClientRect();
+    const total = Math.max(1, rect.height - (window.innerHeight || 1));
+    const progress = clamp(-rect.top / total, 0, 1);
+    const active = rect.top <= 0 && rect.bottom > 0;
+    const released = rect.top < -total;
+    return { progress, active, released, rect, total };
+  }
+
+  function introEase(t) { return easeInOutCubic(clamp(t, 0, 1)); }
+
+  function revealIntroBlock(selector, start, end, progress, shift) {
+    const el = document.querySelector(selector);
+    if (!el) return;
+    shift = shift == null ? 40 : shift;
+    let opacity = 0, translateY = shift;
+    if (progress >= end) { opacity = 1; translateY = 0; }
+    else if (progress > start) {
+      const local = clamp((progress - start) / (end - start || 1), 0, 1);
+      const e = introEase(local);
+      opacity = e;
+      translateY = shift * (1 - e); // translateY shift -> 0, no hidden removal after arrival
+    }
+    el.style.opacity = String(clamp(opacity, 0, 1));
+    el.style.transform = 'translateY(' + translateY.toFixed(3) + 'px)';
+    el.classList.toggle('is-active', opacity > 0.02);
+  }
+
+  function applyHeroIntroPose(progress, mobile) {
+    const p = clamp(progress, 0, 1);
+    const transition = smoothstep(.1, .3, p); // scroll-driven centered -> final hero
+    const scaleBase = 1.25; // perfume +15%; screen1 scale = 1.25 (was 1.1)
+    const scaleFinal = .90;
+    const scale = lerp(scaleBase, scaleFinal, transition);
+    const rightX = worldXForScreenFrac(.74);
+    const centerX = 0;
+
+    if (mobile) {
+      // 360px: perfume top + text bottom; starts centered, then settles above copy.
+      target.x = 0;
+      target.y = lerp(0, .42, transition); // perfume rises toward top
+      target.scale = scale;
+      target.camZ = 7.2;
+      target.camY = lerp(.55, .35, transition);
+    } else {
+      // Desktop final: copy left (.hero-step), perfume right; initial perfume centered + large.
+      target.x = lerp(centerX, rightX, transition); // target.x = lerp(0,worldXForScreenFrac(.74),smoothstep(.1,.3,p))
+      target.y = 0;
+      target.scale = scale;
+      target.camZ = 5.5;
+      target.camY = .12;
+    }
+    target.fov = 45;
+    target.rotX = rotX; // user drag / touch + inertia, available immediately on load
+    target.rotY = rotY; // no scroll/progress gate or forced reset for dragging
+    targetExplode = 0;
+
+    cur.x += (target.x - cur.x) * .055;
+    cur.y += (target.y - cur.y) * .055;
+    cur.scale += (target.scale - cur.scale) * .055;
+    cur.camZ += (target.camZ - cur.camZ) * .04;
+    cur.camY += (target.camY - cur.camY) * .04;
+    cur.fov += (target.fov - cur.fov) * .05;
+    cur.rotX += (target.rotX - cur.rotX) * .06;
+    cur.rotY += (target.rotY - cur.rotY) * .06;
+    for (const k in cur) { if (!isFinite(cur[k])) cur[k] = target[k]; }
+
+    bottle.position.set(cur.x, cur.y, 0);
+    bottle.scale.setScalar(cur.scale);
+    bottle.rotation.set(cur.rotX, cur.rotY, 0);
+    camera.position.set(0, cur.camY, cur.camZ);
+    camera.fov = cur.fov; camera.lookAt(0,0,0); camera.updateProjectionMatrix();
+  }
+
+  function updateHeroIntro() {
+    const info = getHeroIntroProgress();
+    const progress = info.active ? info.progress : (info.released ? 1 : 0);
+    const hero = document.getElementById('hero');
+    const wordmark = document.getElementById('heroWordmark');
+
+    // Hero reveal ranges are strictly scroll-driven; no timers.
+    revealIntroBlock('.hero-step--tagline', .15, .25, progress, 40);
+    revealIntroBlock('.hero-step--description', .25, .35, progress, 40);
+    revealIntroBlock('.hero-step--actions', .35, .45, progress, 40);
+    revealIntroBlock('.hero-step--meta', .45, .55, progress, 40);
+
+    // Giant wordmark: opacity .85 on screen1, smoothly fades to .1 on scroll.
+    let wordmarkOpacity = lerp(.85, .10, smoothstep(.1, .3, progress));
+    if (!info.active && info.released) wordmarkOpacity = .10;
+    if (!info.active && !info.released) wordmarkOpacity = .85;
+    if (wordmark) wordmark.style.opacity = String(clamp(wordmarkOpacity, .10, .85));
+
+    const scrollCue = document.querySelector('.scroll-cue--intro');
+    if (scrollCue) {
+      const cueOpacity = progress < .05 ? 1 - progress * 12 : progress < .18 ? clamp(1 - (progress - .05) / .13,0,1) : 0;
+      scrollCue.style.opacity = String(clamp(cueOpacity,0,1));
+    }
+
+    if (hero) hero.classList.toggle('hero-intro-active', info.active);
+  }
+
+  function initHeroWordmark() {
+    const canvas = document.getElementById('heroWordmark');
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const text = 'NOCTURNE';
+    const letters = text.split('');
+    const reduce = prefersReduced();
+    let width = 0, height = 0, dpr = 1;
+    let points = [];
+    let mouse = { x: -9999, y: -9999 };
+    let revealRadius = 120;
+    let fontSize = 96;
+
+    function ease(t) { return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2,3)/2; }
+
+    function buildPoints() {
+      width = Math.max(320, window.innerWidth || 320);
+      height = Math.max(480, window.innerHeight || 480);
+      dpr = Math.min(window.devicePixelRatio || 1, reduce ? 1.5 : 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+
+      let size = Math.max(42, Math.min(width / 5.4, height * .34));
+      const fontFamily = '"Cormorant Garamond", Georgia, serif';
+      const measure = document.createElement('canvas').getContext('2d');
+      if (!measure) return;
+      measure.font = size + 'px ' + fontFamily;
+      const measured = measure.measureText(text).width || width * .8;
+      if (measured > width * .94) size *= (width * .94) / measured;
+      fontSize = size;
+      revealRadius = Math.max(72, size * .45);
+
+      const font = size + 'px ' + fontFamily;
+      measure.font = font;
+      const letterWidths = letters.map(l => measure.measureText(l).width || size * .5);
+      const letterSpacing = size * .025;
+      let totalWidth = letterWidths.reduce((a,b)=>a+b,0) + letterSpacing * (letters.length - 1);
+      // Centered wordmark; full-screen sizing adjusts on mobile + desktop.
+      const startX = Math.max(24, (width - totalWidth) / 2);
+      const centerY = height * .48;
+      const sampleStep = Math.max(3, Math.round(size * .035));
+      const pad = Math.ceil(size * .12);
+      const scratch = document.createElement('canvas');
+      const sctx = scratch.getContext('2d', { willReadFrequently: true });
+      if (!sctx) return;
+
+      let letterOrigin = 0;
+      points = [];
+
+      for (let letterIndex = 0; letterIndex < letters.length; letterIndex++) {
+        const letter = letters[letterIndex];
+        const letterW = letterWidths[letterIndex] || size * .5;
+        const scratchW = Math.ceil(letterW + pad * 2);
+        const scratchH = Math.ceil(size * 1.35);
+        scratch.width = scratchW; scratch.height = scratchH;
+        sctx.clearRect(0,0,scratchW,scratchH);
+        sctx.font = font; sctx.textAlign = 'left'; sctx.textBaseline = 'middle';
+        sctx.fillStyle = '#000'; sctx.fillText(letter, pad, scratchH / 2);
+        const img = sctx.getImageData(0,0,scratchW,scratchH).data;
+
+        for (let sy = 0; sy < scratchH; sy += sampleStep) {
+          for (let sx = 0; sx < scratchW; sx += sampleStep) {
+            if (img[(sy * scratchW + sx) * 4 + 3] > 72) {
+              points.push({
+                x: startX + letterOrigin + sx - pad,
+                y: centerY - scratchH / 2 + sy,
+                letter: letterIndex,
+                letterIndex,
+                phase: Math.random() * Math.PI * 2
+              });
+            }
+          }
+        }
+        letterOrigin += letterW + letterSpacing;
+      }
+    }
+
+    function drawPoint(pt, letterIndex, scrollProgress, letterSlide) {
+      const inside = Math.hypot(pt.x - mouse.x, pt.y - mouse.y) < revealRadius;
+      const dotColor = inside ? '#5c4a32' : '#c4b5a0';
+      const fillColor = '#5c4a32';
+      const radius = inside ? 2.4 : 1.5;
+      letterSlide = letterSlide || 0;
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y + letterSlide, radius, 0, Math.PI * 2);
+      ctx.fillStyle = inside ? fillColor : dotColor;
+      ctx.fill();
+    }
+
+    function letterGroupsRender(renderedLetters, scrollProgress) {
+      const letterCount = renderedLetters.length || letters.length;
+      for (let letterIndex = 0; letterIndex < renderedLetters.length; letterIndex++) {
+        const group = renderedLetters[letterIndex];
+        // per-letter stagger + slide; screen1 remains readable at scroll0.
+        const reveal = reduce ? 1 : clamp(1 - scrollProgress * 4, 0, 1);
+        const letterSlide = reduce ? 0 : reveal * ((letterIndex + 1) / letterCount) * 12;
+        const letterReveal = 1; // opacity remains full; scroll `reveal` controls letterSlide
+        group.forEach(pt => drawPoint(pt, letterIndex, scrollProgress, letterSlide));
+      }
+    }
+
+    function renderStaticOnce() {
+      if (!points.length) buildPoints();
+      ctx.clearRect(0,0,width,height);
+      points.forEach(pt => drawPoint(pt, pt.letter || pt.letterIndex || 0, 1, 0));
+    }
+
+    function render() {
+      if (!points.length) buildPoints();
+      ctx.clearRect(0,0,width,height);
+      const heroInfo = getHeroIntroProgress();
+      const renderedLetters = letters.map(()=>[]);
+      points.forEach(pt => renderedLetters[pt.letter].push(pt));
+      letterGroupsRender(renderedLetters, heroInfo.progress || 0);
+
+      if (mouse.x > -9000) {
+        ctx.save(); ctx.globalCompositeOperation = 'source-over';
+        const rg = ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,revealRadius);
+        rg.addColorStop(0,'rgba(92,74,50,.045)'); rg.addColorStop(1,'rgba(92,74,50,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(mouse.x,mouse.y,revealRadius,0,Math.PI*2); ctx.fill(); ctx.restore();
+      }
+      requestAnimationFrame(render);
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+      if (reduce) renderStaticOnce();
+    });
+    window.addEventListener('pointerleave', () => { mouse.x=-9999;mouse.y=-9999; if(reduce) renderStaticOnce(); });
+    window.addEventListener('resize', () => { buildPoints(); if(reduce) renderStaticOnce(); });
+
+    buildPoints();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>buildPoints()).catch(()=>{});
+    if (reduce) renderStaticOnce(); else requestAnimationFrame(render);
+  }
+
+  /* -------------------- Molecule scroll helix -------------------- */
+  function initScrollHelix() {
+    const canvas = document.getElementById('helixCanvas');
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const section = document.getElementById('helix');
+    if (!section) return;
+
+    const reduce = prefersReduced();
+    const POINT_COLOR = '#a67c52';
+    const GLOW_COLOR = 'rgba(166,124,82,.10)';
+    let width=0,height=0,dpr=1;
+    let mouse={x:-9999,y:-9999};
+    let idleSpin=0;
+
+    function resize(){
+      const rect=section.getBoundingClientRect();
+      width=Math.max(1, rect.width || window.innerWidth || 320);
+      height=Math.max(1, rect.height || (window.innerHeight||1)*.6 || 480);
+      dpr=Math.min(window.devicePixelRatio || 1, reduce ?1.5:2);
+      canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+
+    const scatterState = new Map(); // key -> damped outward offset + velocity; returns home when influence leaves
+    let activeInfluences = [];      // cursor + perfume `scroll-driven` influences for this frame
+    let frameDt = .016;
+    let lastRender = 0;
+    const PERFUME_REACTION_RADIUS = 150; // px threshold around perfume center
+    const PERFUME_MAX_PUSH = 28;         // outward impulse; closer perfume scatters harder
+    const SPRING_STIFFNESS = 70;         // spring back when influence disappears
+    const SPRING_DAMPING = 8;
+
+    function scatteredPoint(rawX,rawY,key){
+      key = key || 'point';
+      let state = scatterState.get(key);
+      if(!state){ state = { ox:0,oy:0,vx:0,vy:0 }; scatterState.set(key,state); }
+
+      let targetOx=0, targetOy=0;
+      activeInfluences.forEach(influence => {
+        const homeDx=rawX-influence.x, homeDy=rawY-influence.y;
+        const dist=Math.hypot(homeDx,homeDy)||1;
+        if(dist < influence.radius){
+          // outward unit vector; `push` scales with proximity: closer perfume scatters harder
+          const push=(1-dist/influence.radius) * influence.push;
+          targetOx += homeDx/dist * push;
+          targetOy += homeDy/dist * push;
+        }
+      });
+
+      const dt=clamp(frameDt,.001,.05);
+      state.vx += ((targetOx-state.ox)*SPRING_STIFFNESS - state.vx*SPRING_DAMPING) * dt;
+      state.vy += ((targetOy-state.oy)*SPRING_STIFFNESS - state.vy*SPRING_DAMPING) * dt;
+      state.ox += state.vx * dt;
+      state.oy += state.vy * dt;
+      return { x:rawX + state.ox, y:rawY + state.oy };
+    }
+
+    function drawRawPoint(x,y,size,glow){
+      ctx.save(); ctx.globalCompositeOperation='lighter';
+      if(glow){
+        ctx.beginPath();ctx.arc(x,y,size*3,0,Math.PI*2);ctx.fillStyle=GLOW_COLOR;ctx.fill();
+      }
+      // one accent color, 3-5px point threads; no white blowout.
+      const pointSize=clamp(size,3,5);
+      ctx.beginPath();ctx.arc(x,y,pointSize,0,Math.PI*2);ctx.fillStyle=POINT_COLOR;ctx.fill();ctx.restore();
+    }
+
+    function drawPoint(rawX,rawY,size,glow,key){
+      const scattered=scatteredPoint(rawX,rawY,key);
+      drawRawPoint(scattered.x,scattered.y,size,glow);
+    }
+
+    function render(){
+      if(!width || !height) resize();
+      ctx.clearRect(0,0,width,height);
+      const rect=section.getBoundingClientRect(); const vh=window.innerHeight||1;
+      const progress=clamp((vh - rect.top) / (rect.height + vh || 1),0,1);
+      const canvasRect=canvas.getBoundingClientRect();
+      const renderTime=performance.now();
+      frameDt=lastRender ? clamp((renderTime-lastRender)/1000,.001,.05):.016;
+      lastRender=renderTime;
+
+      activeInfluences=[];
+      if(mouse.x > -9000 && mouse.y > -9000){
+        activeInfluences.push({ x:mouse.x, y:mouse.y, radius:90, push:18, source:'cursor' });
+      }
+      // Perfume proximity: perfume center relative to this canvas; scroll moves it past points.
+      let perfumeRect=null;
+      try { perfumeRect=getBottleScreenRect(); } catch (e) {}
+      if(perfumeRect && isFinite(perfumeRect.cx) && isFinite(perfumeRect.cy)){
+        activeInfluences.push({
+          x: perfumeRect.cx - canvasRect.left,
+          y: perfumeRect.cy - canvasRect.top,
+          radius: PERFUME_REACTION_RADIUS,
+          push: PERFUME_MAX_PUSH,
+          source:'perfume'
+        });
+      }
+
+      if(!reduce) idleSpin += .00045; // slower idle spin; rotation remains scroll-driven
+      const phase=progress * Math.PI * 1.5 + idleSpin; // slower scroll-driven rotation
+
+      // ~150 rendered points: 40% strand1 + 40% strand2 + 20% crossbars.
+      const pointCount=reduce ? 75 : 150;
+      const strandN=Math.round(pointCount * .4); // two point threads
+      const rungN=Math.round(pointCount * .2);   // crossbars
+      const top=height*.12; const bottom=height*.88; const span=bottom-top;
+      const startX=width*.74; const endX=width*.18; // begin at perfume; curve left toward next text
+      const curveLeft=startX-endX;
+      const amp=Math.min(width*.055, 64); // local helix radius; axis curve supplies the leftward bend
+      const turns=4; // two helical turns across the shorter 60vh section
+
+      function axisX(t){ return startX - curveLeft * smoothstep(0,1,t); }
+      function axisY(t){ return top + span * t; }
+
+      function strandPoint(t,side){
+        const angle=t * Math.PI * turns + phase;
+        const sign=side===0 ? 1 : -1;
+        const x=axisX(t) + sign * Math.sin(angle) * amp;
+        const y=axisY(t);
+        const depth=Math.cos(angle); const size=3 + (depth + 1); // clamped to 3-5px in drawPoint
+        return {x,y,size};
+      }
+
+      // two point DNA strands + crossbars, curved left; cursor scatter + warm additive glow.
+      for(let i=0;i<strandN;i++){
+        const t=i/(strandN-1||1);
+        const a=strandPoint(t,0); drawPoint(a.x,a.y,a.size,true,'strand0:'+i);
+      }
+      for(let i=0;i<strandN;i++){
+        const t=i/(strandN-1||1);
+        const b=strandPoint(t,1); drawPoint(b.x,b.y,b.size,true,'strand1:'+i);
+      }
+      for(let i=0;i<rungN;i++){
+        const t=i/(rungN-1||1); const angle=t * Math.PI * turns + phase;
+        const x1=axisX(t) + Math.sin(angle)*amp; const x2=axisX(t) - Math.sin(angle)*amp; const y=axisY(t);
+        const x1s=scatteredPoint(x1,y,'rung'+i+':a'); const x2s=scatteredPoint(x2,y,'rung'+i+':b'); const y1s=x1s.y; const y2s=x2s.y;
+        ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=GLOW_COLOR; ctx.lineWidth=.5;
+        ctx.beginPath(); ctx.moveTo(x1s.x,y1s); ctx.lineTo(x2s.x,y2s); ctx.stroke(); ctx.restore();
+        drawPoint((x1+x2)/2,y,4,true,'rung'+i+':mid');
+      }
+      if(!reduce) requestAnimationFrame(render);
+    }
+
+    function renderStaticOnce(){ render(); }
+
+    window.addEventListener('pointermove',(e)=>{ const r=canvas.getBoundingClientRect(); mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top; if(reduce) renderStaticOnce(); });
+    window.addEventListener('pointerleave',()=>{mouse.x=-9999;mouse.y=-9999;if(reduce)renderStaticOnce();});
+    window.addEventListener('resize',()=>{resize();if(reduce)renderStaticOnce();});
+    window.addEventListener('scroll',()=>{if(reduce)renderStaticOnce();},{passive:true});
+    resize();
+    if(reduce) renderStaticOnce(); else requestAnimationFrame(render);
+  }
+
   /* -------------------- DRAG / ROTATION -------------------- */
   function getBottleScreenRect() {
     // approximate bottle area for pointer capture decision
@@ -1552,125 +1934,81 @@
 
   function updateLiquid(dt) {
     const liquid = parts.liquid;
-    if (!liquid || !bottle || !liquid.isInstancedMesh) return;
+    if (!liquid || !bottle) return;
 
-    if (prefersReduced()) return; // static droplets; no physics when reduced motion is requested
-
-    if (liquidFX.px === null) {
-      liquidFX.px = cur.x; liquidFX.py = cur.y; liquidFX.pry = cur.rotY;
-    }
     const sdt = Math.max(1 / 120, Math.min(dt || 0.016, 1 / 30));
+
+    if (prefersReduced()) {
+      liquid.rotation.x = 0; liquid.rotation.z = 0;
+      liquidFX.tiltX = 0; liquidFX.tiltZ = 0; liquidFX.vX = 0; liquidFX.vZ = 0; liquidFX.amp = 0;
+      if (waterSurface) {
+        waterSurface.rotation.x = -Math.PI / 2; waterSurface.rotation.z = 0;
+        const g = waterSurface.geometry; const pos = g.attributes.position; const baseZ = g.userData.baseZ;
+        if (baseZ) { for (let i=0;i<pos.count;i++) pos.setZ(i, baseZ[i]); pos.needsUpdate = true; g.computeVertexNormals(); }
+      }
+      return;
+    }
+
+    if (liquidFX.px === null) { liquidFX.px = cur.x; liquidFX.py = cur.y; liquidFX.pry = cur.rotY; }
     const vx = (cur.x - liquidFX.px) / sdt;
     const vy = (cur.y - liquidFX.py) / sdt;
-    const vz = 0; // repo moves bottle X/Y + rotation; keep Z velocity explicitly supported
+    const vz = 0;
     const wz = (cur.rotY - liquidFX.pry) / sdt;
     liquidFX.px = cur.x; liquidFX.py = cur.y; liquidFX.pry = cur.rotY;
-    liquidFX.phase += sdt * 4.2;
 
-    const liquidGroup = liquid.parent;
-    const bounds = liquidGroup && liquidGroup.userData.bounds ? liquidGroup.userData.bounds : null;
-    if (!bounds) return;
-
-    const restitution = 0.4; // wall collision dampening
-    const gravity = 0.0008;  // per-frame downward velocity
-    const motion = Math.abs(vx) + Math.abs(vy) + Math.abs(vz) + Math.abs(wz) * 0.15;
     const prevScrollP = typeof liquidFX.pscroll === 'number' ? liquidFX.pscroll : scrollP;
-    const scrollDelta = Math.abs(scrollP - prevScrollP);
-    liquidFX.pscroll = scrollP;
+    const scrollDelta = Math.abs(scrollP - prevScrollP); liquidFX.pscroll = scrollP;
     const userShake = dragging || Math.abs(velX) > 0.0004 || Math.abs(velY) > 0.0004 || scrollDelta > 0.001;
+    const motion = Math.abs(vx) + Math.abs(vy) + Math.abs(vz) + Math.abs(wz) * 0.15;
     const activeShake = motion > 0.05 && userShake;
-    // liquidFX stores only persistent motion state; per-frame diagnostics removed.
 
-    // Bottle acceleration creates impulses opposite to bottle motion. Apply to every droplet only on sharp movement.
-    const impulseX = activeShake ? clamp(-vx * 0.0015, -0.03, 0.03) : 0;
-    const impulseY = activeShake ? clamp(-vy * 0.0008, -0.020, 0.020) : 0;
-    const impulseZ = activeShake ? clamp(-(vz || 0) * 0.0015, -0.03, 0.03) : 0;
-    const angularImpulseX = activeShake ? clamp(wz * 0.00035, -0.01, 0.01) : 0; // rotation splash
-    const angularImpulseZ = activeShake ? clamp(-wz * 0.00035, -0.01, 0.01) : 0;
-    const splashKick = activeShake ? clamp(motion * 0.0004, 0, 0.008) : 0; // horizontal shaking can lift droplets
-    // impulses are applied directly to particle velocities.
+    // Spring/damper simple water tilt + surface pan; no particle physics.
+    const maxTilt = 0.03;
+    const tTiltZ = clamp(vx * 0.008 + wz * 0.025, -maxTilt, maxTilt);
+    const tTiltX = clamp(-vy * 0.0022, -maxTilt, maxTilt);
+    const stiff = 60, damp = 5.0;
+    liquidFX.vX += (tTiltZ - liquidFX.tiltZ) * stiff * sdt - liquidFX.vX * damp * sdt;
+    liquidFX.vZ += (tTiltX - liquidFX.tiltX) * stiff * sdt - liquidFX.vZ * damp * sdt;
+    liquidFX.tiltZ = clamp(liquidFX.tiltZ + liquidFX.vX * sdt, -maxTilt, maxTilt);
+    liquidFX.tiltX = clamp(liquidFX.tiltX + liquidFX.vZ * sdt, -maxTilt, maxTilt);
 
-    if (!liquidDummy) liquidDummy = new THREE.Object3D(); // reusable scratch; not rendered
-    const dummy = liquidDummy;
+    liquid.rotation.z = liquidFX.tiltZ;
+    liquid.rotation.x = liquidFX.tiltX;
 
-    for (let i = 0; i < liquidParticles.length; i++) {
-      const p = liquidParticles[i];
-      const r = p.radius || 0.008;
-      const pos = p.position;
-      const vel = p.velocity;
-
-      // external inertia + gravity
-      vel.x += impulseX + angularImpulseX;
-      vel.y += impulseY + splashKick;
-      vel.z += impulseZ + angularImpulseZ;
-      vel.y -= gravity; // applies everywhere; particles above surfY fall down
-
-      // Light pan / sharp shake sends a small damped wave across particles near surfY.
-      const nearSurface = Math.abs(pos.y - bounds.surfY) < r * 4;
-      if (nearSurface && activeShake) {
-        const wave = clamp(motion * 0.00045, 0, 0.003);
-        vel.x += Math.sin(liquidFX.phase + i * 0.73) * wave;
-        vel.z += Math.cos(liquidFX.phase * 0.93 + i * 0.61) * wave;
-      }
-
-      // mild frame damping; wall collisions use restitution=.4
-      vel.x *= 0.992;
-      vel.y *= 0.998;
-      vel.z *= 0.992;
-      if (vel.length() > 0.09) vel.clampLength(0, 0.09);
-
-      // integrate one particle step
-      pos.x += vel.x;
-      pos.y += vel.y;
-      pos.z += vel.z;
-
-      // Contain inside real liquidGroup bounds. Clamp + bounce on every wall.
-      const minX = bounds.minX + r, maxX = bounds.maxX - r;
-      const minZ = bounds.minZ + r, maxZ = bounds.maxZ - r;
-      const minY = bounds.minY + r, maxY = bounds.maxY - r;
-
-      if (pos.x < minX) { pos.x = minX; if (vel.x < 0) vel.x = -vel.x * restitution; }
-      else if (pos.x > maxX) { pos.x = maxX; if (vel.x > 0) vel.x = -vel.x * restitution; }
-
-      if (pos.z < minZ) { pos.z = minZ; if (vel.z < 0) vel.z = -vel.z * restitution; }
-      else if (pos.z > maxZ) { pos.z = maxZ; if (vel.z > 0) vel.z = -vel.z * restitution; }
-
-      if (pos.y < minY) {
-        pos.y = minY; // bottom: never falls through
-        if (vel.y < 0) vel.y = -vel.y * restitution;
-        if (Math.abs(vel.y) < 0.0012) vel.y = 0;
-        vel.x *= 0.90; // settle + pool at bottom when idle
-        vel.z *= 0.90;
-      } else if (pos.y > maxY) {
-        pos.y = maxY; // top inside glass
-        if (vel.y > 0) vel.y = -vel.y * restitution;
-      }
-
-      // Defensive clamp after bounce; no wall/bottom penetration.
-      pos.x = clamp(pos.x, minX, Math.max(minX, maxX));
-      pos.z = clamp(pos.z, minZ, Math.max(minZ, maxZ));
-      pos.y = clamp(pos.y, minY, Math.max(minY, maxY));
-
-      // Instanced render update; rendered scale remains .025–.040; physics radius remains .006–.012.
-      dummy.position.copy(pos);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.setScalar(p.renderRadius || r);
-      dummy.updateMatrix();
-      liquid.setMatrixAt(i, dummy.matrix);
-
-      if (liquid.instanceColor) {
-        if (!liquidColorScratch) liquidColorScratch = new THREE.Color();
-        if (!liquidColorBottom) liquidColorBottom = new THREE.Color(0x8b6914);
-        if (!liquidColorTop) liquidColorTop = new THREE.Color(0xc4943a);
-        const colorT = clamp((pos.y - minY) / Math.max(0.001, (bounds.surfY || maxY) - minY), 0, 1);
-        // Rendered gradient: bottom=#8b6914, top=#c4943a.
-        liquidColorScratch.copy(liquidColorBottom).lerp(liquidColorTop, colorT);
-        liquid.setColorAt(i, liquidColorScratch);
-      }
+    // Surface `surfY`; slightly tilts + damped vertex waves, returns to level when idle.
+    if (waterSurface) {
+      const baseSurfaceX = -Math.PI / 2;
+      waterSurface.rotation.x = baseSurfaceX + liquidFX.tiltX;
+      waterSurface.rotation.z = liquidFX.tiltZ;
+      waterSurface.position.y = typeof waterSurface.userData.surfY === 'number' ? waterSurface.userData.surfY : waterSurface.position.y;
     }
 
-    liquid.instanceMatrix.needsUpdate = true;
-    if (liquid.instanceColor) liquid.instanceColor.needsUpdate = true;
+    // Surface wave amplitude follows shake, then decays.
+    const excite = activeShake ? clamp(motion * 0.00045, 0, 0.003) : 0;
+    liquidFX.amp += (excite - liquidFX.amp) * 0.06;
+    liquidFX.phase += sdt * 4.2;
+    if (liquidFX.amp < 0.00015) liquidFX.amp = 0;
+    if (liquidFX.amp === 0 && Math.abs(liquidFX.tiltX) < 0.0004 && Math.abs(liquidFX.tiltZ) < 0.0004) {
+      liquidFX.tiltX = 0; liquidFX.tiltZ = 0;
+    }
+
+    if (waterSurface) {
+      const g = waterSurface.geometry;
+      const pos = g.attributes.position;
+      const baseZ = g.userData.baseZ;
+      if (baseZ) {
+        const a = liquidFX.amp;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i);
+          const w = a * (Math.sin(x * 16 + liquidFX.phase) * 0.6 + Math.cos(y * 22 - liquidFX.phase * 1.35) * 0.4);
+          pos.setZ(i, baseZ[i] + w); // local +Z maps to world vertical for -X-rotated horizontal plane
+        }
+        pos.needsUpdate = true;
+        g.computeVertexNormals();
+      }
+      // `surfY` resting height; vertex displacement is local, mesh tilt follows liquidFX.
+      if (typeof waterSurface.userData.surfY === 'number') waterSurface.position.y = waterSurface.userData.surfY;
+    }
   }
 
   function getLayoutBase() {
@@ -1740,6 +2078,11 @@
     if (!bottle || !camera) return;
     const L = getLayoutBase();
     const mobile = L.mode === 'mobile';
+
+    updateHeroIntro();
+    const heroIntro = getHeroIntroProgress();
+    if (heroIntro.active) { applyHeroIntroPose(heroIntro.progress, mobile); return; }
+
     const phaseTargets = getPhaseTargets();
     const phaseInfo = getSectionPhaseInfo();
 
@@ -2001,7 +2344,10 @@
   window.NOCTURNE = { triggerSpray, getScrollP: () => smoothP };
 
   // Init
+  initHeroWordmark();
   init();
+  initScrollHelix();
+  initSectionNav();
 })();
 
 

@@ -286,6 +286,53 @@ body.notes-active .ing[data-note].is-active { opacity: 0.34; }
   align-items: center;
   padding: clamp(100px, 14vh, 160px) clamp(20px, 4vw, 56px);
 }
+
+/* Numbering + horizontal rules + quiet decorative geometry */
+.section-number {
+  margin: 0 0 clamp(12px, 1.4vw, 20px);
+  color: #5c4a32;
+  font-family: var(--sans, Inter, system-ui, sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.section-number::selection { color: inherit; }
+
+.section + .section,
+.scroll-helix + .section { border-top: 1px solid rgba(196,181,160,.3); }
+.section + .scroll-helix { border-top: 1px solid rgba(196,181,160,.3); }
+
+.section:not(.section--hero)::before {
+  content: "";
+  position: absolute;
+  left: clamp(24px, 4vw, 56px);
+  top: 18vh;
+  width: min(22vw, 320px);
+  aspect-ratio: 1;
+  border: 1px solid #c4b5a0;
+  border-radius: 50%;
+  opacity: .045;
+  pointer-events: none;
+  z-index: 0;
+}
+.section:not(.section--hero)::after {
+  content: "";
+  position: absolute;
+  right: clamp(24px, 4vw, 56px);
+  bottom: 12vh;
+  width: min(28vw, 360px);
+  height: min(28vw, 360px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%235c4a32' stroke-width='.45'%3E%3Cpath d='M60 60c0-4-4-4-4-8s4-4 4-8-4-4-4-8M60 60c4 0 4 4 8 4s4-4 4-8 4-4-4-8M60 60c0 4 4 4 4 8s-4 4-4 8 4 4 4 8M60 60c-4 0-4-4-8-4s-4 4-8 4 4 4 4 8'/%3E%3Ccircle cx='60' cy='60' r='2'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: .055;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .section__inner {
   width: 100%;
   max-width: 1360px;
@@ -1713,4 +1760,335 @@ img, svg, canvas { max-width: 100%; }
 @media (max-width: 860px) {
   .hero__copy, .anatomy__copy, .notes__copy, .details__copy, .order__copy, .spray__copy,
   .order__form, .note, .note-group, .detail { padding-left: 24px; padding-right: 24px; }
+}
+
+/* ==========================================
+   NOCTURNE REDESIGN — hero scroll intro + light section words
+   ========================================== */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important; clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important; border: 0 !important;
+}
+
+/* ---------------- HERO scroll intro ---------------- */
+.section.section--hero.scroll-intro {
+  min-height: 400vh;
+  height: 400vh;
+  padding: 0;
+  max-width: none;
+  overflow: visible; /* hero-pin, not hero, clips; sticky needs viewport scrolling */
+  border-top: 0;
+  display: block; /* hero-pin starts at screen1, not vertically centered in 400vh */
+  align-items: stretch;
+}
+.section.section--hero.scroll-intro > * { max-width: none; }
+.section.section--hero .section__inner { padding-left: 0; padding-right: 0; }
+
+.hero-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  isolation: auto; /* let hero children share the z1 logo / z2 perfume / z3 copy stack */
+}
+
+/* Full-screen centered wordmark; perfume sits above it. */
+.hero-wordmark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--serif); /* Cormorant Garamond */
+  font-size: 25vw;
+  font-weight: 400;
+  line-height: .9;
+  letter-spacing: .015em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  color: #5c4a32;
+  opacity: .85;
+  pointer-events: none;
+  user-select: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* 3D perfume canvas sits over wordmark */
+#scene-canvas { z-index: 2; }
+.hero-pin > .scroll-cue,
+.hero-pin > .hero-step { z-index: 3; }
+
+/* no plate / no card; type printed directly on warm background */
+.section--hero .hero__copy,
+.hero__copy {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.section--hero .hero__copy { display: none !important; }
+.section--hero .hero__spacer { display: none !important; }
+.section--hero .hero__title { display: none !important; }
+
+.hero-step {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(40px); /* reveal: translateY 40 -> 0 */
+  width: min(480px, calc(50% - 24px));
+  max-width: 480px; /* copy column, left of perfume */
+  padding: 9.6px 24px 9.6px 8vw; /* padding-left:8vw + compact vertical rhythm */
+  text-align: left;
+  color: var(--ink, #3d3225);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.hero-step p { margin: 0; max-width: 480px; }
+.hero-step.is-active { pointer-events: auto; }
+
+/* Left copy column; perfume sits right on desktop. Block gaps -20%. */
+.hero-step--tagline { top: 24%; }
+.hero-step--description { top: 38.4%; }
+.hero-step--actions { top: 54.4%; }
+.hero-step--meta { top: 72.8%; }
+
+.hero-step .hero__tagline {
+  color: var(--heading, #5c4a32);
+  margin: 0;
+  max-width: 480px;
+  padding: 0;
+  font-size: clamp(22px, 3vw, 38px);
+  line-height: 1.1;
+}
+.hero-step .hero__lead {
+  color: var(--ink, #3d3225);
+  max-width: 480px;
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+}
+.hero-step .hero__actions {
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+}
+.hero-step .hero__meta {
+  justify-content: flex-start;
+  margin: 0;
+  padding: 19.2px 0 0; /* internal lead -20%; section gaps handled above */
+  max-width: 480px;
+  border-top-color: var(--line, #c4b5a0);
+  gap: 27.2px 37.4px; /* -15% vs original 32px / 44px */
+}
+.hero-step .hero__meta-value { font-size: 25.2px; } /* 28px -10% */
+.hero-step .hero__spray-hint { display: none; }
+
+.scroll-cue.scroll-cue--intro {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  bottom: 24px;
+  top: auto;
+  transform: translateX(-50%);
+  opacity: 1;
+  z-index: 3;
+}
+
+/* ---------------- Full-screen background words ---------------- */
+.section-wordmark {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(4.5rem, 17vw, 18rem);
+  font-weight: 400;
+  line-height: .9;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(92, 74, 50, .075); /* coffee #5c4a32, printed not paneled */
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.section-wordmark--notes { top: 22%; font-size: clamp(4.5rem, 18vw, 18rem); }
+.section-wordmark--oud { top: 52%; left: 18%; font-size: clamp(3rem, 12vw, 12rem); color: rgba(139, 115, 85, .06); }
+.section-wordmark--rose-notes { top: 78%; left: 82%; font-size: clamp(3rem, 12vw, 12rem); color: rgba(166,124,82,.055); }
+.section-wordmark--rose { color: rgba(92,74,50,.065); }
+.section-wordmark--details,
+.section-wordmark--order,
+.section-wordmark--anatomy,
+.section-wordmark--spray { color: rgba(92,74,50,.06); }
+
+.section .section__inner { position: relative; z-index: 3; }
+
+/* Remove white plates across sections; type sits on warm background. */
+.section .hero__copy,
+.section .anatomy__copy,
+.section .spray__copy,
+.section .notes__copy,
+.section .details__copy,
+.section .order__copy,
+.section .order__form,
+.section .content-card,
+.section .note,
+.section .note-group,
+.section .notes__meters,
+.section .detail,
+.section .callout__text,
+.section .form-status {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.section .note { border-top: 1px solid var(--line-soft, #c4b5a0) !important; padding-left: 24px; padding-right: 24px; }
+.section .note-group { border-top: 1px solid var(--line-soft,#c4b5a0) !important; }
+.section .note + .note { border-top: 1px solid var(--line-soft,#c4b5a0) !important; }
+.section .detail { border-top: 1px solid var(--line,#c4b5a0) !important; }
+.section .order__form .field__input { background: transparent; }
+.section .callout__text { border: 0 !important; }
+
+/* Reference typography scale, scoped to section content. */
+.section .section__title { font-size: clamp(48px, 4.2vw, 64px); }
+.section .section__lead { font-size: clamp(16px, 1vw, 18px); }
+
+/* ---------------- Section navigation dots ---------------- */
+.section-nav {
+  position: fixed;
+  right: clamp(10px, 1.4vw, 24px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 90;
+  display: grid;
+  gap: 12px;
+  padding: 12px 8px;
+  background: transparent;
+  border: 0;
+}
+.section-nav__dot {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  text-decoration: none;
+}
+.section-nav__dot::before { /* expand hit target without moving dot */
+  content: ""; position: absolute; inset: -4px;
+}
+.section-nav__dot span {
+  display: block;
+  width: 7px; height: 7px; margin: auto;
+  border: 1px solid rgba(92,74,50,.45);
+  border-radius: 50%;
+  background: transparent;
+  transition: transform .22s ease, background .22s ease, border-color .22s ease;
+}
+.section-nav__dot:hover span,
+.section-nav__dot:focus-visible span { border-color:#5c4a32; transform:scale(1.18); }
+.section-nav__dot.is-current span,
+.section-nav__dot[aria-current] span {
+  background:#5c4a32; border-color:#5c4a32; transform:scale(1.22);
+}
+
+/* ---------------- Molecule helix ---------------- */
+.scroll-helix {
+  position: relative;
+  z-index: 2;
+  min-height: 60vh;
+  height: 60vh;
+  width: 100%;
+  max-width: none;
+  padding: 48px 24px;
+  overflow: hidden;
+  border-top: 1px solid rgba(196,181,160,.3);
+  border-bottom: 0;
+}
+.scroll-helix canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.scroll-helix__number {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  z-index: 3;
+  margin: 0;
+  max-width: calc(100% - 48px);
+  text-align: center;
+}
+.scroll-helix__label {
+  position: absolute;
+  left: 50%;
+  top: 48px;
+  transform: translateX(-50%);
+  z-index: 3;
+  margin: 0;
+  padding: 8px 24px;
+  max-width: calc(100% - 48px);
+  color: #5c4a32;
+  font-size: 12px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* header/footer light rescue */
+.site-header.is-scrolled { background: rgba(245,240,232,.90); border-bottom-color: var(--line,#c4b5a0); }
+.site-footer { background: transparent; border-top-color: var(--line,#c4b5a0); }
+
+@media (max-width: 860px) {
+  .section.section--hero.scroll-intro { padding-left: 0; padding-right: 0; } /* 24px safe area is on .hero-step */
+  .hero-pin { padding-left: 0; padding-right: 0; }
+  .hero-step { left: 24px; width: calc(100vw - 48px); max-width: none; padding-top: 0; padding-bottom: 0; padding-left: 24px; padding-right: 24px; }
+  /* 360px: perfume top + text bottom; block gaps -20% + no collisions */
+  .hero-step--tagline { top: 52%; }
+  .hero-step--description { top: 57.5%; }
+  .hero-step--actions { top: 69.5%; }
+  .hero-step--meta { top: 84.5%; }
+  .hero-step .hero__meta { gap: 17px 23.8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } /* mobile 20px / 28px -15% */
+  .hero-step .hero__meta-value { font-size: 21.6px; } /* mobile 24px -10% */
+  .section-wordmark { font-size: clamp(3.2rem, 22vw, 8rem); }
+  .section-wordmark--notes,
+  .section-wordmark--rose-notes,
+  .section-wordmark--oud { left: 50%; top: 20%; }
+  .scroll-helix { padding-left: 24px; padding-right: 24px; }
+}
+@media (min-width: 768px) {
+  .section.section--hero.scroll-intro { padding-left: 0; padding-right: 0; }
 }
