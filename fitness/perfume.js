@@ -214,6 +214,9 @@
   // Liquid volume spring/damper state + refs (filled by buildBottle)
   let liquidParticles = [];
   let liquidDummy = null;
+  let liquidColorScratch = null;
+  let liquidColorBottom = null;
+  let liquidColorTop = null;
   const liquidFX = {
     phase: 0, px: null, py: null, pry: null, pscroll: null
   };
@@ -544,15 +547,16 @@
       depthWrite: false
     });
     const liquidMat = new THREE.MeshPhysicalMaterial({
-      color: 0xc4943a,       // amber droplets
+      color: 0xffffff,       // per-instance amber gradient supplies rendered color
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.30,         // soft overlap; additive blending merges droplets
       roughness: 0.05,       // smooth liquid-like droplets
       metalness: 0.0,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
       emissive: 0x2a1a05,
       emissiveIntensity: 0.15,
+      blending: THREE.AdditiveBlending,
       depthWrite: false
     });
     const highlightMat = new THREE.MeshBasicMaterial({
@@ -643,8 +647,8 @@
 
     const weak = prefersReduced() || (navigator.hardwareConcurrency || 4) <= 4 || window.innerWidth < 900;
 
-    // Particle liquid: small independent droplets inside the actual glass cavity.
-    // No solid liquid mesh, no separate surface/meniscus/caustic plaque.
+    // Particle liquid physics + render: independent droplets inside actual glass.
+    // Render size is intentionally larger than collision size; physics remains unchanged.
     const liquidW = 0.84, liquidD = 0.285; // safe inset inside glass walls
     const liquidBounds = {
       minX: -liquidW / 2,
@@ -659,10 +663,13 @@
 
     const mobile = window.innerWidth < 900;
     const dropletCount = mobile ? 100 : (weak ? 200 : 300); // mobile 100; desktop 200–300
-    const particleGeo = new THREE.SphereGeometry(1, 8, 8); // per-instance scale supplies 0.006–0.012
+    const particleGeo = new THREE.SphereGeometry(1, 8, 8); // per-instance rendered scale .025–.040
     liquidParticles = [];
 
     const dummy = new THREE.Object3D();
+    const colorScratch = new THREE.Color();
+    const colorBottom = new THREE.Color(0x8b6914); // amber
+    const colorTop = new THREE.Color(0xc4943a);    // lighter amber-gold
     const liquid = new THREE.InstancedMesh(particleGeo, liquidMat, dropletCount);
     liquid.name = 'liquid';
     liquid.renderOrder = 3;
@@ -674,7 +681,8 @@
     parts.liquid = liquid;
 
     for (let i = 0; i < dropletCount; i++) {
-      const radius = 0.006 + Math.random() * 0.006; // varied droplet size 0.006–0.012
+      const radius = 0.006 + Math.random() * 0.006; // physics collision radius 0.006–0.012
+      const renderRadius = 0.025 + Math.random() * 0.015; // rendered droplet scale 0.025–0.040
       const xMin = liquidBounds.minX + radius;
       const xMax = liquidBounds.maxX - radius;
       const zMin = liquidBounds.minZ + radius;
@@ -690,13 +698,41 @@
 
       dummy.position.copy(position);
       dummy.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-      dummy.scale.setScalar(radius);
+      dummy.scale.setScalar(renderRadius);
       dummy.updateMatrix();
       liquid.setMatrixAt(i, dummy.matrix);
 
-      liquidParticles.push({ position, velocity, radius });
+      const colorT = clamp((position.y - (liquidBounds.minY + radius)) / Math.max(0.001, liquidBounds.surfY - liquidBounds.minY), 0, 1);
+      colorScratch.copy(colorBottom).lerp(colorTop, colorT);
+      liquid.setColorAt(i, colorScratch);
+
+      liquidParticles.push({ position, velocity, radius, renderRadius });
     }
     liquid.instanceMatrix.needsUpdate = true;
+    if (liquid.instanceColor) liquid.instanceColor.needsUpdate = true;
+
+    // Additional large transparent volume overlay (no separate solid plaque).
+    const volumeHeight = Math.max(0.05, liquidBounds.surfY - liquidBounds.minY);
+    const volumeOverlay = new THREE.Mesh(
+      new THREE.BoxGeometry(liquidW * 0.92, volumeHeight * 0.90, liquidD * 0.92),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xc4943a,
+        transparent: true,
+        opacity: 0.15,
+        roughness: 0.1,
+        metalness: 0.0,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        emissive: 0x2a1a05,
+        emissiveIntensity: 0.08,
+        depthWrite: false
+      })
+    );
+    volumeOverlay.name = 'liquidVolumeOverlay';
+    volumeOverlay.position.set(0, liquidBounds.minY + volumeHeight * 0.45, 0);
+    volumeOverlay.renderOrder = 4;
+    liquidGroup.add(volumeOverlay);
+    parts.volumeOverlay = volumeOverlay;
 
     // Glass specular strips (sell thickness/refraction without transmission cost)
     const hl1 = new THREE.Mesh(new THREE.PlaneGeometry(0.028, 1.18), highlightMat);
@@ -1615,15 +1651,26 @@
       pos.z = clamp(pos.z, minZ, Math.max(minZ, maxZ));
       pos.y = clamp(pos.y, minY, Math.max(minY, maxY));
 
-      // Instanced render update; per-instance size remains 0.006–0.012.
+      // Instanced render update; rendered scale remains .025–.040; physics radius remains .006–.012.
       dummy.position.copy(pos);
       dummy.rotation.set(0, 0, 0);
-      dummy.scale.setScalar(r);
+      dummy.scale.setScalar(p.renderRadius || r);
       dummy.updateMatrix();
       liquid.setMatrixAt(i, dummy.matrix);
+
+      if (liquid.instanceColor) {
+        if (!liquidColorScratch) liquidColorScratch = new THREE.Color();
+        if (!liquidColorBottom) liquidColorBottom = new THREE.Color(0x8b6914);
+        if (!liquidColorTop) liquidColorTop = new THREE.Color(0xc4943a);
+        const colorT = clamp((pos.y - minY) / Math.max(0.001, (bounds.surfY || maxY) - minY), 0, 1);
+        // Rendered gradient: bottom=#8b6914, top=#c4943a.
+        liquidColorScratch.copy(liquidColorBottom).lerp(liquidColorTop, colorT);
+        liquid.setColorAt(i, liquidColorScratch);
+      }
     }
 
     liquid.instanceMatrix.needsUpdate = true;
+    if (liquid.instanceColor) liquid.instanceColor.needsUpdate = true;
   }
 
   function getLayoutBase() {
