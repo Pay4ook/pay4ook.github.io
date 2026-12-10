@@ -404,7 +404,7 @@
       g.strokeStyle = '#a67c52';
       g.lineWidth = 4;
       g.strokeRect(72, 72, c.width - 144, c.height - 144);
-      g.strokeStyle = 'rgba(201,162,39,0.35)';
+      g.strokeStyle = 'rgba(166,124,82,0.35)';
       g.lineWidth = 2;
       g.strokeRect(104, 104, c.width - 208, c.height - 208);
 
@@ -429,7 +429,7 @@
       for (const ch of word) { g.fillText(ch, wx, 800); wx += g.measureText(ch).width + ls; }
 
       // divider
-      g.strokeStyle = 'rgba(201,162,39,0.75)';
+      g.strokeStyle = 'rgba(166,124,82,0.75)';
       g.lineWidth = 3;
       g.beginPath(); g.moveTo(c.width / 2 - 360, 980); g.lineTo(c.width / 2 + 360, 980); g.stroke();
 
@@ -491,7 +491,7 @@
     const g = c.getContext('2d');
     const grad = g.createRadialGradient(64,32,2,64,32,48);
     grad.addColorStop(0, 'rgba(255,244,230,0.55)');
-    grad.addColorStop(0.35, 'rgba(201,162,39,0.12)');
+    grad.addColorStop(0.35, 'rgba(166,124,82,0.12)');
     grad.addColorStop(1, 'rgba(255,244,230,0)');
     g.fillStyle = grad;
     g.fillRect(0,0,128,64);
@@ -1599,18 +1599,24 @@
 
     if (prefersReduced()) {
       surf.rotation.x = 0; surf.rotation.z = 0;
+      if (parts.liquid) {
+        parts.liquid.rotation.x = 0; parts.liquid.rotation.z = 0;
+        parts.liquid.position.x = 0; parts.liquid.position.z = 0;
+      }
       if (liquidMeniscusMesh) { liquidMeniscusMesh.rotation.x = 0; liquidMeniscusMesh.rotation.z = 0; }
       return;
     }
 
     // Spring/damper: stronger excitation, lighter damping, quicker return; settles when idle.
-    const tTiltZ = clamp(vx * 0.008 + wz * 0.025, -0.08, 0.08);
-    const tTiltX = clamp(-vy * 0.0022, -0.08, 0.08);
+    // ±0.06 rad keeps the whole volume inside the glass on tilt + small X/Z inflow.
+    const maxTilt = 0.06;
+    const tTiltZ = clamp(vx * 0.008 + wz * 0.025, -maxTilt, maxTilt);
+    const tTiltX = clamp(-vy * 0.0022, -maxTilt, maxTilt);
     const stiff = 60, damp = 5.0;
     liquidFX.vX += (tTiltZ - liquidFX.tiltZ) * stiff * sdt - liquidFX.vX * damp * sdt;
     liquidFX.vZ += (tTiltX - liquidFX.tiltX) * stiff * sdt - liquidFX.vZ * damp * sdt;
-    liquidFX.tiltZ = clamp(liquidFX.tiltZ + liquidFX.vX * sdt, -0.08, 0.08);
-    liquidFX.tiltX = clamp(liquidFX.tiltX + liquidFX.vZ * sdt, -0.08, 0.08);
+    liquidFX.tiltZ = clamp(liquidFX.tiltZ + liquidFX.vX * sdt, -maxTilt, maxTilt);
+    liquidFX.tiltX = clamp(liquidFX.tiltX + liquidFX.vZ * sdt, -maxTilt, maxTilt);
 
     // Damped ripples: higher amplitude on sharp mouse/scroll movement, fades out after motion stops.
     const excite = Math.min(0.012, Math.abs(vx) * 0.0024 + Math.abs(vy) * 0.0016 + Math.abs(wz) * 0.004);
@@ -1623,6 +1629,15 @@
 
     surf.rotation.z = liquidFX.tiltZ;
     surf.rotation.x = liquidFX.tiltX;
+
+    // Tilt + shift the main amber volume, not just the top plash. Keep offsets inside glass.
+    if (parts.liquid) {
+      parts.liquid.rotation.z = liquidFX.tiltZ;
+      parts.liquid.rotation.x = liquidFX.tiltX;
+      parts.liquid.position.x = liquidFX.tiltZ * 0.02;
+      parts.liquid.position.z = -liquidFX.tiltX * 0.02;
+    }
+
     if (liquidMeniscusMesh) {
       liquidMeniscusMesh.rotation.z = liquidFX.tiltZ;
       liquidMeniscusMesh.rotation.x = liquidFX.tiltX;
