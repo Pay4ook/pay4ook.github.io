@@ -387,4 +387,69 @@
   section.insertBefore(bg, section.firstChild);
 })();
 
+
+function injectWorksBackground() {
+  // Находим секцию с проектами по тексту заголовка
+  var allSections = document.querySelectorAll('section');
+  var target = null;
+  for (var i = 0; i < allSections.length; i++) {
+    if (allSections[i].textContent.indexOf('Демонстрационные работы') !== -1) {
+      target = allSections[i];
+      break;
+    }
+  }
+  if (!target) {
+    console.log('Секция #works не найдена');
+    return;
+  }
+  
+  // Делаем секцию relative чтобы absolute дети позиционировались внутри
+  target.style.position = 'relative';
+  target.style.overflow = 'hidden';
+  
+  // Создаём контейнер фона
+  var bg = document.createElement('div');
+  bg.setAttribute('aria-hidden', 'true');
+  bg.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;';
+  
+  // 15 белых точек-звёзд
+  var dots = [
+    [15,20,6],[35,15,5],[55,25,7],[75,40,4],[20,75,6],
+    [45,50,5],[65,60,8],[85,70,4],[10,50,5],[90,45,6],
+    [50,10,5],[30,90,7],[70,85,4],[5,30,6],[95,80,5]
+  ];
+  dots.forEach(function(d) {
+    var el = document.createElement('div');
+    el.style.cssText = 'position:absolute;width:'+d[2]+'px;height:'+d[2]+'px;background:#fff;border-radius:50%;left:'+d[0]+'%;top:'+d[1]+'%;opacity:0.85;box-shadow:0 0 10px rgba(255,255,255,0.8);';
+    bg.appendChild(el);
+  });
+  
+  // 4 больших свечения
+  var glows = [[20,30,500],[70,60,600],[40,80,400],[85,20,450]];
+  glows.forEach(function(g) {
+    var el = document.createElement('div');
+    el.style.cssText = 'position:absolute;width:'+g[2]+'px;height:'+g[2]+'px;left:'+g[0]+'%;top:'+g[1]+'%;background:radial-gradient(circle,rgba(255,255,255,0.22) 0%,transparent 70%);border-radius:50%;filter:blur(80px);transform:translate(-50%,-50%);';
+    bg.appendChild(el);
+  });
+  
+  // Вставляем в начало секции
+  target.insertBefore(bg, target.firstChild);
+  
+  // Поднимаем весь существующий контент поверх фона
+  var children = target.children;
+  for (var i = 1; i < children.length; i++) {
+    children[i].style.position = 'relative';
+    children[i].style.zIndex = '2';
+  }
+  
+  console.log('Фон добавлен в секцию:', target.id || target.className);
+}
+
+// Вызываем после загрузки DOM
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', injectWorksBackground);
+} else {
+  injectWorksBackground();
+}
+
 })();
