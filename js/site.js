@@ -178,18 +178,22 @@
     });
   }
 
-  /* ---------- works preview windows (scroll animation only inside #works) ---------- */
+  /* ---------- works preview windows + decor (animation only inside #works) ---------- */
   (function () {
     var section = document.getElementById('works');
     if (!section) return;
     var windows = Array.prototype.slice.call(section.querySelectorAll('.preview-window[data-anim]'));
-    if (!windows.length) return;
+    var glows = Array.prototype.slice.call(section.querySelectorAll('.works-glow'));
+    var constellations = Array.prototype.slice.call(section.querySelectorAll('.works-constellation'));
+    var dots = Array.prototype.slice.call(section.querySelectorAll('.works-dot'));
+    if (!windows.length && !glows.length && !constellations.length && !dots.length) return;
 
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var active = false;
     var raf = 0;
-    var current = 0;
-    var target = 0;
+    var current = 0;      // lerped scroll progress
+    var target = 0;       // raw scroll progress 0..1
+    var time = 0;
 
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function lerp(a, b, t) { return a + (b - a) * t; }
@@ -208,6 +212,7 @@
     function apply(p) {
       var mobile = isMobile();
       var amp = mobile ? 0.5 : 1; // weaker on mobile
+      var f = time; // frame counter
 
       for (var i = 0; i < windows.length; i++) {
         var el = windows[i];
@@ -216,40 +221,69 @@
         var x = 0, y = 0, r = 0, s = 1, o = 0.35;
 
         if (kind === 'pcmaster') {
-          y = lerp(-30, 40, p) * amp;
-          r = lerp(-3, 2, p) * amp;
-          o = peak(p, 0.25, 0.45, 0.25);
+          y = lerp(-20, 30, p) * amp;
+          o = peak(p, 0.30, 0.45, 0.30);
         } else if (kind === 'fitness') {
-          y = lerp(20, -35, p) * amp;
-          r = lerp(4, -3, p) * amp;
-          o = peak(p, 0.30, 0.50, 0.30);
+          y = lerp(15, -25, p) * amp;
+          o = peak(p, 0.32, 0.45, 0.32);
         } else if (kind === 'zerna') {
-          x = lerp(-15, 25, p) * amp;
-          r = lerp(-2, 4, p) * amp;
-          o = peak(p, 0.28, 0.48, 0.28);
+          r = lerp(-3, 3, p) * amp;
+          o = peak(p, 0.30, 0.42, 0.30);
         } else if (kind === 'store') {
-          y = lerp(25, -20, p) * amp;
-          x = lerp(-10, 15, p) * amp;
-          o = peak(p, 0.30, 0.50, 0.30);
+          x = lerp(-10, 20, p) * amp;
+          o = peak(p, 0.30, 0.45, 0.30);
         } else if (kind === 'healt') {
-          s = lerp(0.92, 1.08, p);
+          s = lerp(0.95, 1.05, p);
           if (mobile) s = 1 + (s - 1) * 0.5;
-          r = lerp(3, -2, p) * amp;
-          o = peak(p, 0.25, 0.45, 0.25);
+          o = peak(p, 0.30, 0.42, 0.30);
         }
 
         el.style.opacity = o.toFixed(3);
         el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) rotate(' + r.toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
       }
+
+      // Glows: soft pulse (0.06..0.12, 4-6s) + gentle scroll parallax (0.02-0.04)
+      for (var g = 0; g < glows.length; g++) {
+        var glow = glows[g];
+        var go = parseFloat(glow.style.getPropertyValue('--go')) || 0.08;
+        var gp = parseFloat(glow.style.getPropertyValue('--gp')) || 0.03;
+        var pulse = 0.06 + ((Math.sin(f * 0.02 + g * 1.1) + 1) / 2) * 0.06; // 0.06..0.12
+        var gy = (p - 0.5) * 220 * gp; // subtle parallax
+        glow.style.opacity = pulse.toFixed(3);
+        glow.style.transform = 'translate3d(0,' + gy.toFixed(2) + 'px,0)';
+      }
+
+      // Constellations: slow rotation (0.0005 rad/frame) + scroll parallax (0.03)
+      for (var c = 0; c < constellations.length; c++) {
+        var con = constellations[c];
+        var cp = parseFloat(con.style.getPropertyValue('--cp')) || 0.03;
+        var rot = (f * 0.0005) * (180 / Math.PI); // 0.0005 rad/frame
+        var cy = (p - 0.5) * 100 * cp; // parallax factor ~0.03
+        con.style.transform = 'translate3d(0,' + cy.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
+      }
+
+      // Floating dots: sinusoid motion (0.0003 rad/frame) + scroll shift (0.02)
+      for (var d = 0; d < dots.length; d++) {
+        var dot = dots[d];
+        if (mobile && d % 2 === 1) { dot.style.display = 'none'; continue; } // mobile x0.5
+        dot.style.display = '';
+        var dpx = parseFloat(dot.style.getPropertyValue('--dpx')) || 1;
+        var dpy = parseFloat(dot.style.getPropertyValue('--dpy')) || 1;
+        var dph = parseFloat(dot.style.getPropertyValue('--dph')) || 0;
+        var dx = Math.sin(f * 0.0003 * 60 * dpx + dph) * 10;
+        var dy = Math.cos(f * 0.0003 * 60 * dpy + dph) * 8 + (p - 0.5) * 120 * 0.02;
+        dot.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)';
+      }
     }
 
     function render() {
       raf = 0;
+      time += 1; // frame counter
       // lerp smoothing (do not apply target directly)
       current = lerp(current, target, 0.08);
       if (Math.abs(target - current) < 0.0008) current = target;
       apply(current);
-      if (active && Math.abs(target - current) >= 0.0008) {
+      if (active) {
         raf = window.requestAnimationFrame(render);
       }
     }
@@ -283,7 +317,10 @@
     }
 
     if (reduce) {
-      apply(0.5); // static composition, no animation
+      // static composition, no animation
+      measure(); current = target; apply(0.5);
+      // keep dots visible on mobile static
+      for (var i = 0; i < dots.length; i++) { if (isMobile() && i % 2 === 1) dots[i].style.display = 'none'; }
       return;
     }
 

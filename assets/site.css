@@ -1139,7 +1139,7 @@ h3 {
 }
 #works .works__content {
   position: relative;
-  z-index: 2; /* text/links above preview windows */
+  z-index: 3; /* text/links above decorative bg + windows */
 }
 #works .section-head {
   position: relative;
@@ -1156,26 +1156,62 @@ h3 {
   pointer-events: none; /* decorative layer must not block clicks */
   user-select: none;
 }
+.works-decor { position: absolute; inset: 0; pointer-events: none; }
+.works-glows { z-index: 0; }
+.works-glow {
+  position: absolute;
+  left: var(--gx); top: var(--gy);
+  width: var(--gs); height: var(--gs);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(166,124,82, var(--go)) 0%, rgba(166,124,82,0.0) 68%);
+  filter: blur(90px);
+  transform: translate3d(0,0,0);
+  opacity: 0.9;
+  will-change: transform, opacity;
+}
+.works-constellations { z-index: 1; }
+.works-constellation {
+  position: absolute;
+  left: var(--cx); top: var(--cy);
+  width: clamp(110px, 14vw, 180px);
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.works-constellation line { stroke: #c4b5a0; stroke-width: 0.5; opacity: 0.15; }
+.works-constellation circle { fill: #a67c52; opacity: 0.3; }
+.works-dots { z-index: 1; }
+.works-dot {
+  position: absolute;
+  left: var(--dx); top: var(--dy);
+  width: var(--ds); height: var(--ds);
+  border-radius: 50%;
+  background: #d4a574;
+  opacity: var(--do);
+  transform: translate3d(0,0,0);
+  will-change: transform;
+}
 /* light veil keeps text readable while screenshots remain recognizable */
 .works-bg__veil {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(244,242,236,.40) 0%, rgba(244,242,236,.24) 35%, rgba(244,242,236,.44) 100%);
+  background: linear-gradient(180deg, rgba(245,240,232,.52) 0%, rgba(245,240,232,.30) 35%, rgba(245,240,232,.54) 100%);
 }
 .preview-window {
   position: absolute;
   margin: 0;
   width: 280px;
   border-radius: 8px;
-  border: 1px solid #d4c4a8;
+  border: 1px solid rgba(196,181,160,0.3);
   background: #fbfaf7;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
   overflow: hidden;
-  opacity: 0.25; /* JS animates actual opacity */
-  z-index: 0;
+  opacity: 0.35; /* JS animates actual opacity */
+  z-index: 0; /* behind text layers */
   pointer-events: none;
-  transform: translate3d(0,0,0) rotate(var(--base-rotate, 0deg)) scale(1);
+  transform: translate3d(0,0,0) scale(1);
   transform-origin: center center;
   will-change: transform, opacity;
 }
@@ -1221,12 +1257,12 @@ h3 {
   filter: saturate(.84) contrast(.97);
 }
 
-/* Placement (inside #works) */
-.preview-window--pcmaster { top: 10%; left: 5%; }
-.preview-window--fitness  { top: 20%; right: 8%; }
-.preview-window--zerna    { bottom: 15%; left: 12%; }
-.preview-window--store    { top: 40%; right: 15%; }
-.preview-window--healt    { bottom: 25%; right: 5%; }
+/* Placement (inside #works) - keep windows in empty zones, not over text */
+.preview-window--pcmaster { top: 15%; right: 5%; left: auto; }
+.preview-window--fitness  { top: 50%; right: 2%; left: auto; }
+.preview-window--zerna    { bottom: 10%; right: 8%; left: auto; }
+.preview-window--store    { top: 20%; left: 2%; right: auto; }
+.preview-window--healt    { bottom: 20%; left: 5%; right: auto; }
 
 @media (max-width: 767px) {
   .preview-window { width: 200px; }
@@ -1234,16 +1270,12 @@ h3 {
   /* mobile: 3 windows instead of 5, weaker motion handled in JS */
   .preview-window--store,
   .preview-window--healt { display: none; }
-  .preview-window--fitness { right: 2%; top: 14%; }
-  .preview-window--pcmaster { left: 2%; top: 8%; }
-  .preview-window--zerna { left: 6%; bottom: 8%; }
+  .preview-window--pcmaster { top: 8%; right: 2%; left: auto; }
+  .preview-window--fitness  { top: 52%; right: 1%; left: auto; }
+  .preview-window--zerna    { bottom: 6%; right: 4%; left: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .preview-window {
-    transition: none !important;
-    opacity: 0.38 !important;
-    transform: rotate(var(--base-rotate, 0deg)) !important;
-  }
+  .works-glow, .works-dot, .works-constellation { transform: none !important; }
 }
 
 .projects-list {
