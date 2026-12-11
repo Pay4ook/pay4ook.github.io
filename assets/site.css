@@ -1145,6 +1145,16 @@ h3 {
   position: relative;
   z-index: 5;
 }
+#works .section-head__aside {
+  position: relative;
+  z-index: 6;
+  background: rgba(245,240,232,0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 14px 16px;
+  border-radius: 6px;
+  box-shadow: 0 1px 0 rgba(196,181,160,0.2);
+}
 #works .projects-list {
   position: relative;
   z-index: 4;
@@ -1176,7 +1186,7 @@ h3 {
   background: radial-gradient(circle at 50% 50%, rgba(var(--gc,166,124,82), var(--go)) 0%, rgba(var(--gc,166,124,82),0.0) 68%);
   filter: blur(120px);
   transform: translate3d(0,0,0);
-  opacity: 0.12;
+  opacity: 0.16;
   will-change: transform, opacity;
 }
 .works-constellations { z-index: 2; }
@@ -1189,8 +1199,8 @@ h3 {
   transform-origin: 50% 50%;
   will-change: transform;
 }
-.works-constellation line { stroke: #c4b5a0; stroke-width: 0.8; opacity: 0.2; }
-.works-constellation circle { fill: #a67c52; opacity: 0.4; }
+.works-constellation line { stroke: #c4b5a0; stroke-width: 1; opacity: 0.25; }
+.works-constellation circle { fill: #a67c52; opacity: 0.5; }
 .works-dots { z-index: 2; }
 .works-dot {
   position: absolute;
@@ -1218,7 +1228,7 @@ h3 {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(180deg, rgba(245,240,232,.42) 0%, rgba(245,240,232,.18) 35%, rgba(245,240,232,.44) 100%);
+  background: linear-gradient(180deg, rgba(245,240,232,.34) 0%, rgba(245,240,232,.12) 35%, rgba(245,240,232,.38) 100%);
 }
 .preview-window {
   position: absolute;
@@ -1232,9 +1242,10 @@ h3 {
   opacity: 0.6; /* JS animates actual opacity */
   z-index: 3; /* above decor, below text */
   pointer-events: none;
-  transform: translate3d(0,0,0) scale(1);
+  transform: translate3d(0,0,0) rotate(var(--base-rotate, 0deg)) scale(1);
   transform-origin: center center;
   will-change: transform, opacity;
+  filter: sepia(0.25) saturate(0.85) brightness(1.02);
 }
 .preview-window__bar {
   display: flex;
@@ -1267,7 +1278,8 @@ h3 {
 .preview-window__screen {
   width: 100%;
   height: 170px; /* 320x200 total minus bar */
-  background: #ece8df;
+  background: rgba(245,240,232,0.4);
+  position: relative;
 }
 .preview-window__screen img {
   width: 100%;
@@ -1277,13 +1289,40 @@ h3 {
   object-position: top center;
   filter: saturate(.84) contrast(.97);
 }
+.preview-window__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(245,240,232,0.18);
+  pointer-events: none;
+}
 
-/* Placement (inside #works) - keep windows in empty zones, not over text */
-.preview-window--pcmaster { top: 15%; right: 5%; left: auto; filter: none; }
-.preview-window--fitness  { top: 50%; right: 2%; left: auto; filter: none; }
-.preview-window--zerna    { bottom: 10%; right: 8%; left: auto; filter: blur(1px); }
-.preview-window--store    { top: 20%; left: 2%; right: auto; filter: blur(2px); }
-.preview-window--healt    { bottom: 20%; left: 5%; right: auto; filter: blur(2px); }
+/* Placement (inside #works) - bleed past edges, clipped by section overflow:hidden */
+.preview-window--pcmaster {
+  top: -40px; right: -60px; left: auto; bottom: auto;
+  filter: sepia(0.35) saturate(0.85) brightness(0.95);
+  opacity: 0.6;
+}
+.preview-window--fitness  {
+  top: 45%; left: 60%; right: auto; bottom: auto;
+  filter: sepia(0.25) saturate(0.85) brightness(1.02) blur(1.5px);
+  opacity: 0.45;
+}
+.preview-window--zerna    {
+  bottom: -50px; left: -40px; right: auto; top: auto;
+  filter: sepia(0.25) saturate(0.85) brightness(1.02);
+  opacity: 0.6;
+}
+.preview-window--store    {
+  top: -30px; left: 25%; right: auto; bottom: auto;
+  filter: sepia(0.25) saturate(0.85) brightness(1.02) blur(1.5px);
+  opacity: 0.45;
+}
+.preview-window--healt    {
+  bottom: -40px; right: 30%; left: auto; top: auto;
+  filter: sepia(0.25) saturate(0.85) brightness(1.02) blur(3px);
+  opacity: 0.3;
+}
 
 @media (max-width: 767px) {
   .preview-window { width: 220px; }
@@ -1291,9 +1330,9 @@ h3 {
   /* mobile: 3 windows instead of 5, weaker motion handled in JS */
   .preview-window--store,
   .preview-window--healt { display: none; }
-  .preview-window--pcmaster { top: 8%; right: 2%; left: auto; filter: none; }
-  .preview-window--fitness  { top: 52%; right: 1%; left: auto; filter: none; }
-  .preview-window--zerna    { bottom: 6%; right: 4%; left: auto; filter: blur(0.5px); }
+  .preview-window--pcmaster { top: -20px; right: -30px; left: auto; bottom: auto; filter: sepia(0.35) saturate(0.85) brightness(0.95); }
+  .preview-window--fitness  { top: 48%; left: auto; right: -20px; bottom: auto; filter: sepia(0.25) saturate(0.85) brightness(1.02) blur(1px); }
+  .preview-window--zerna    { bottom: -20px; left: -24px; right: auto; top: auto; filter: sepia(0.25) saturate(0.85) brightness(1.02); }
   .works-hide-mobile { display: none !important; }
   .works-spot { filter: blur(110px); opacity: .8; }
 }

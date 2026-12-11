@@ -201,6 +201,17 @@
     function peak(p, a, mid, b) { return p < 0.5 ? lerp(a, mid, p * 2) : lerp(mid, b, (p - 0.5) * 2); }
     function isMobile() { return window.innerWidth < 768; }
 
+    function baseRotate(el) {
+      var v = el.style.getPropertyValue('--base-rotate');
+      if (!v) return 0;
+      var n = parseFloat(v);
+      return isNaN(n) ? 0 : n;
+    }
+    // cache base rotations
+    for (var bi = 0; bi < windows.length; bi++) {
+      windows[bi]._baseRot = baseRotate(windows[bi]);
+    }
+
     function measure() {
       var rect = section.getBoundingClientRect();
       var vh = window.innerHeight || 1;
@@ -211,7 +222,7 @@
 
     function apply(p) {
       var mobile = isMobile();
-      var amp = mobile ? 0.5 : 1; // weaker on mobile
+      var amp = mobile ? 0.45 : 1; // weaker on mobile
       var f = time; // frame counter
 
       for (var i = 0; i < windows.length; i++) {
@@ -219,38 +230,64 @@
         if (el.offsetParent === null) continue; // hidden on mobile (Store/Healt)
         var kind = el.getAttribute('data-anim');
         var x = 0, y = 0, r = 0, s = 1, o = 0.6;
+        var depthScale = 1;
+        var speed = 1; // parallax speed factor
+        var base = el._baseRot || 0;
 
         if (kind === 'pcmaster') {
-          y = lerp(-40, 60, p) * amp;
-          o = peak(p, 0.58, 0.70, 0.58); // near, no blur
+          // near: scale 1.1, blur 0, opacity 0.6, speed x1.0
+          speed = 1.0; depthScale = 1.1;
+          y = lerp(-70, 90, p) * amp * speed;
+          x = lerp(10, -30, p) * amp * speed;
+          r = lerp(-1.5, 2.5, p) * amp;
+          o = peak(p, 0.52, 0.66, 0.52);
         } else if (kind === 'fitness') {
-          y = lerp(30, -50, p) * amp;
-          o = peak(p, 0.58, 0.68, 0.58); // near, no blur
+          // mid (IRONFORGE): scale 0.95, blur 1.5px, opacity 0.45, speed x0.6
+          speed = 0.6; depthScale = 0.95;
+          y = lerp(60, -80, p) * amp * speed;
+          x = lerp(-15, 20, p) * amp * speed;
+          r = lerp(2, -2.5, p) * amp;
+          o = peak(p, 0.38, 0.5, 0.38);
         } else if (kind === 'zerna') {
-          r = lerp(-5, 5, p) * amp;
-          y = lerp(-20, 20, p) * amp;
-          o = peak(p, 0.50, 0.58, 0.50); // middle, blur 1px
+          // near: scale 1.1, blur 0, opacity 0.6, speed x1.0
+          speed = 1.0; depthScale = 1.1;
+          y = lerp(50, -70, p) * amp * speed;
+          x = lerp(-20, 25, p) * amp * speed;
+          r = lerp(2, -3, p) * amp;
+          o = peak(p, 0.52, 0.66, 0.52);
         } else if (kind === 'store') {
-          x = lerp(-20, 35, p) * amp;
-          o = peak(p, 0.36, 0.44, 0.36); // far, blur 2px
+          // mid: scale 0.95, blur 1.5px, opacity 0.45, speed x0.6
+          speed = 0.6; depthScale = 0.95;
+          x = lerp(-35, 55, p) * amp * speed;
+          y = lerp(30, -40, p) * amp * speed;
+          r = lerp(-2, 2, p) * amp;
+          o = peak(p, 0.38, 0.5, 0.38);
         } else if (kind === 'healt') {
-          s = lerp(0.9, 1.1, p);
-          if (mobile) s = 1 + (s - 1) * 0.5;
-          r = lerp(3, -3, p) * amp;
-          o = peak(p, 0.36, 0.44, 0.36); // far, blur 2px
+          // far: scale 0.8, blur 3px, opacity 0.3, speed x0.35
+          speed = 0.35; depthScale = 0.8;
+          x = lerp(25, -35, p) * amp * speed;
+          y = lerp(-20, 35, p) * amp * speed;
+          r = lerp(1.5, -1.5, p) * amp;
+          o = peak(p, 0.24, 0.34, 0.24);
         }
 
+        // subtle "flight" drift
+        var floatY = Math.sin(f * 0.008 + i * 1.3) * 4 * amp * speed;
+        var floatX = Math.cos(f * 0.006 + i * 0.9) * 3 * amp * speed;
+        s = depthScale;
+        if (mobile) s = 1 + (s - 1) * 0.6;
+
         el.style.opacity = o.toFixed(3);
-        el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) rotate(' + r.toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
+        el.style.transform = 'translate3d(' + (x + floatX).toFixed(2) + 'px,' + (y + floatY).toFixed(2) + 'px,0) rotate(' + (base + r).toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
       }
 
-      // Glows: pulse 0.06..0.14 (5-8s) + sine drift + scroll parallax (0.02-0.06)
+      // Glows: pulse 0.08..0.16 (5-8s) + sine drift + scroll parallax (0.02-0.06)
       for (var g = 0; g < glows.length; g++) {
         var glow = glows[g];
         if (mobile && g % 2 === 1) { glow.style.display = 'none'; continue; } // mobile x0.4 feel
         glow.style.display = '';
         var gp = parseFloat(glow.style.getPropertyValue('--gp')) || 0.03;
-        var pulse = 0.06 + ((Math.sin(f * 0.012 + g * 1.1) + 1) / 2) * 0.08; // 0.06..0.14
+        var pulse = 0.08 + ((Math.sin(f * 0.012 + g * 1.1) + 1) / 2) * 0.08; // 0.08..0.16
         var driftX = Math.sin(f * 0.006 + g * 0.9) * 18;
         var driftY = Math.cos(f * 0.005 + g * 1.3) * 14;
         var gy = (p - 0.5) * 260 * gp; // scroll parallax (0.02-0.06 via --gp)
