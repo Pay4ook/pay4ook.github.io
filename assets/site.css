@@ -1240,19 +1240,19 @@ section[id="works"]::after {
 .preview-window {
   position: absolute;
   margin: 0;
-  width: 320px;
-  height: 200px;
+  aspect-ratio: 16 / 10;
+  max-width: 340px;
+  max-height: 212px;
   border-radius: 10px;
   border: 1px solid rgba(196,181,160,0.5);
   background: #fbfaf7;
   box-shadow: 0 12px 40px rgba(0,0,0,0.12);
-  overflow: hidden;
   opacity: 0.92;
   z-index: 1; /* above decor, below text */
   pointer-events: none;
-  transform: translate3d(0,0,0) rotate(var(--base-rotate, 0deg)) scale(1);
+  transform: translate3d(0,0,0) rotate(var(--base-rotate, 0deg));
   transform-origin: center center;
-  will-change: transform, opacity;
+  will-change: transform;
   filter: sepia(0.15) saturate(0.9) brightness(1.0);
 }
 .preview-window__bar {
