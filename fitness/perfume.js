@@ -262,6 +262,37 @@
     update();
   }
 
+  function initHelixParallax() {
+    const section = document.getElementById('helix');
+    if (!section) return;
+    const shots = Array.from(section.querySelectorAll('.helix-shot[data-parallax]'));
+    if (!shots.length) return;
+    const reduce = prefersReduced();
+
+    let raf = 0;
+    function apply() {
+      raf = 0;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      if (rect.bottom < -80 || rect.top > vh + 80) return;
+      const progress = (vh * 0.5 - (rect.top + rect.height * 0.5)) / (vh * 0.5 + rect.height * 0.5);
+      shots.forEach((shot) => {
+        const speed = parseFloat(shot.dataset.parallax || '0.05') || 0.05;
+        const y = reduce ? 0 : clamp(progress * speed * 220, -26, 26);
+        const x = reduce ? 0 : clamp(progress * speed * 42, -6, 6);
+        shot.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
+      });
+    }
+    function requestApply() {
+      if (raf) return;
+      raf = requestAnimationFrame(apply);
+    }
+
+    window.addEventListener('scroll', requestApply, { passive: true });
+    window.addEventListener('resize', requestApply, { passive: true });
+    requestApply();
+  }
+
   /* -------------------- SCENE SETUP -------------------- */
   function init() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -2340,14 +2371,50 @@
   if (btnSpray) btnSpray.addEventListener('click', () => { triggerSpray(); });
   if (btnSpray2) btnSpray2.addEventListener('click', () => { triggerSpray(); });
 
-  // Expose for quick manual checks
-  window.NOCTURNE = { triggerSpray, getScrollP: () => smoothP };
+  // Expose for quick manual checks / capture tooling
+  window.NOCTURNE = {
+    triggerSpray,
+    getScrollP: () => smoothP,
+    setPose(pose = {}) {
+      if (typeof pose.rotY === 'number') { rotY = pose.rotY; velY = 0; }
+      if (typeof pose.rotX === 'number') { rotX = pose.rotX; velX = 0; }
+      if (typeof pose.scrollP === 'number') { scrollP = clamp(pose.scrollP, 0, 1); smoothP = scrollP; targetExplode = 0; currentExplode = 0; }
+      applyLayout();
+      if (bottle && camera) {
+        if (typeof pose.x === 'number') { bottle.position.x = pose.x; target.x = pose.x; cur.x = pose.x; }
+        if (typeof pose.y === 'number') { bottle.position.y = pose.y; target.y = pose.y; cur.y = pose.y; }
+        if (typeof pose.scale === 'number') { bottle.scale.setScalar(pose.scale); target.scale = pose.scale; cur.scale = pose.scale; }
+        if (typeof pose.camZ === 'number') { camera.position.z = pose.camZ; target.camZ = pose.camZ; cur.camZ = pose.camZ; }
+        if (typeof pose.camY === 'number') { camera.position.y = pose.camY; target.camY = pose.camY; cur.camY = pose.camY; }
+        if (typeof pose.fov === 'number') { camera.fov = pose.fov; target.fov = pose.fov; cur.fov = pose.fov; camera.updateProjectionMatrix(); }
+      }
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    },
+    setScene(mode = 'default') {
+      const presets = {
+        default: { rotY: 0.45, rotX: 0.08, scrollP: 0 },
+        macro: { rotY: 0.85, rotX: 0.18, scrollP: 0 },    // close hero angle for liquid/glass crop
+        angle: { rotY: 1.05, rotX: 0.06, scrollP: 0 },    // 3/4 bottle with warm side light
+        texture: { rotY: 0.25, rotX: 0.30, scrollP: 0 },  // angled view emphasizing amber liquid
+        silhouette: { rotY: -0.65, rotX: -0.02, scrollP: 0 }
+      };
+      this.setPose(presets[mode] || presets.default);
+      return mode;
+    },
+    snapshot() {
+      if (!renderer) return null;
+      applyLayout();
+      renderer.render(scene, camera);
+      return renderer.domElement.toDataURL('image/png');
+    }
+  };
 
   // Init
   initHeroWordmark();
   init();
   initScrollHelix();
   initSectionNav();
+  initHelixParallax();
 })();
 
 
