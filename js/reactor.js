@@ -21,20 +21,23 @@
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // чиним невидимый белый текст на прозрачных секциях
+    function lum(c) { var m = c.match(/\d+/g); if (!m) return 1; return (0.2126 * +m[0] + 0.7152 * +m[1] + 0.0722 * +m[2]) / 255; }
+    function isSolid(c) { return c && c !== 'transparent' && c !== 'rgba(0, 0, 0, 0)'; }
+    // белый текст оставляем ТОЛЬКО на тёмной подложке; на светлом — красим в тёмный
     function fixContrast() {
-      var els = document.querySelectorAll('section h1,section h2,section h3,section h4,section p,section li,section span,section a');
+      var els = document.querySelectorAll('section h1,section h2,section h3,section h4,section h5,section p,section li,section span,section a,section strong,section em,section .lead');
       els.forEach(function (el) {
-        var cs = getComputedStyle(el); var m = cs.color.match(/\d+/g); if (!m) return;
-        if (!(+m[0] > 200 && +m[1] > 200 && +m[2] > 200)) return;
-        var p = el, keep = false;
-        while (p && p.tagName !== 'SECTION') {
+        var m = getComputedStyle(el).color.match(/\d+/g); if (!m) return;
+        if (!(+m[0] > 190 && +m[1] > 190 && +m[2] > 190)) return;
+        var p = el, dark = false;
+        while (p && p.tagName !== 'SECTION' && p.tagName !== 'BODY') {
           var bg = getComputedStyle(p).backgroundColor;
-          if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') { keep = true; break; }
+          if (isSolid(bg)) { dark = lum(bg) < 0.5; break; }
           p = p.parentElement;
         }
-        if (keep) return;
-        el.style.color = /H[1-3]/.test(el.tagName) ? '#2a2118' : '#4a3b28';
+        if (dark) return;
+        var val = /H[1-5]/.test(el.tagName) ? '#241c12' : '#4a3b28';
+        el.style.setProperty('color', val, 'important');
       });
     }
 
@@ -59,27 +62,26 @@
     window.addEventListener('scroll', function () { scrollShift = window.scrollY * 0.18; }, { passive: true });
     var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { sizeCanvas(); makeParts(); }, 150); });
 
+    // бело-серые 랜드마크-схемы: Эйфелева башня, офис, мост (заметные, но не кричащие)
     function drawInfra() {
       var s = (window.scrollY * 0.05) % H;
-      ctx.save(); ctx.strokeStyle = 'rgba(160,150,135,0.12)'; ctx.lineWidth = 1;
-      // Эйфелева башня (слева)
-      var ex = W * .12, ey = (H * .8 + s) % H;
+      ctx.save(); ctx.strokeStyle = 'rgba(150,140,125,0.26)'; ctx.lineWidth = 1.3;
+      var ex = W * .16, ey = (H * .88 + s) % H, k = 1.3;
       ctx.beginPath();
-      ctx.moveTo(ex - 40, ey); ctx.lineTo(ex - 12, ey - 90); ctx.lineTo(ex - 4, ey - 150); ctx.lineTo(ex, ey - 172);
-      ctx.lineTo(ex + 4, ey - 150); ctx.lineTo(ex + 12, ey - 90); ctx.lineTo(ex + 40, ey);
-      ctx.moveTo(ex - 28, ey - 30); ctx.lineTo(ex + 28, ey - 30);
-      ctx.moveTo(ex - 17, ey - 80); ctx.lineTo(ex + 17, ey - 80);
-      ctx.moveTo(ex - 8, ey - 120); ctx.lineTo(ex + 8, ey - 120);
+      ctx.moveTo(ex - 40 * k, ey); ctx.lineTo(ex - 12 * k, ey - 90 * k); ctx.lineTo(ex - 4 * k, ey - 150 * k); ctx.lineTo(ex, ey - 172 * k);
+      ctx.lineTo(ex + 4 * k, ey - 150 * k); ctx.lineTo(ex + 12 * k, ey - 90 * k); ctx.lineTo(ex + 40 * k, ey);
+      ctx.moveTo(ex - 28 * k, ey - 30 * k); ctx.lineTo(ex + 28 * k, ey - 30 * k);
+      ctx.moveTo(ex - 17 * k, ey - 80 * k); ctx.lineTo(ex + 17 * k, ey - 80 * k);
+      ctx.moveTo(ex - 8 * k, ey - 120 * k); ctx.lineTo(ex + 8 * k, ey - 120 * k);
+      ctx.moveTo(ex - 20 * k, ey - 55 * k); ctx.lineTo(ex + 20 * k, ey - 55 * k);
       ctx.stroke();
-      // офисное здание (справа)
-      var ox = W * .86, oy = (H * .78 + s) % H;
-      ctx.strokeRect(ox - 45, oy - 140, 90, 140);
-      for (var r = 0; r < 6; r++) for (var c = 0; c < 4; c++) ctx.strokeRect(ox - 38 + c * 20, oy - 130 + r * 22, 12, 14);
-      // мост-дуга (центр)
-      ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(W * .5, (H * .9 + s) % H, 130, Math.PI, 0); ctx.stroke(); ctx.setLineDash([]);
-      // схемы-кольца
+      var ox = W * .84, oy = (H * .88 + s) % H;
+      ctx.strokeRect(ox - 50, oy - 160, 100, 160);
+      for (var r = 0; r < 7; r++) for (var c = 0; c < 4; c++) ctx.strokeRect(ox - 42 + c * 22, oy - 150 + r * 22, 13, 15);
+      ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.arc(W * .5, (H * .95 + s) % H, 150, Math.PI, 0); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(150,140,125,0.16)';
       ctx.beginPath(); ctx.arc(W * .3, (H * .3 + s) % H, 70, 0, 6.2832); ctx.stroke();
-      ctx.beginPath(); ctx.arc(W * .7, (H * .4 + s) % H, 90, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.arc(W * .72, (H * .4 + s) % H, 90, 0, 6.2832); ctx.stroke();
       ctx.restore();
     }
 
@@ -100,7 +102,6 @@
         ctx.beginPath(); ctx.arc(p.x, py, p.r, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.restore(); }
     }
 
-    // окна: одинаковые, в ряд, в потоке (не перекрывают текст), спускаются со скроллом
     var works = document.getElementById('works');
     var wins = works ? Array.prototype.slice.call(works.querySelectorAll('.preview-window')) : [];
     var worksRow = null, rowTy = 0;
@@ -136,7 +137,7 @@
     function loop() { drawReactor(); updateWorks(); raf = requestAnimationFrame(loop); }
     function start() { if (raf == null && !reduce) raf = requestAnimationFrame(loop); }
     function stop() { if (raf != null) { cancelAnimationFrame(raf); raf = null; } }
-    fixContrast();
+    fixContrast(); setTimeout(fixContrast, 400);
     if (reduce) { drawReactor(); updateWorks(); } else start();
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
   }
