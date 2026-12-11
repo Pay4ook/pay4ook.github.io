@@ -1854,3 +1854,8 @@ section[id="works"]::after {
   transform-origin: 100% 50%;
 }
 
+/* Works background pulse */
+@keyframes worksStarPulse {
+  0%,100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.4); }
+}

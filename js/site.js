@@ -1,4 +1,4 @@
-/* Shared interactions for the RU/EN home pages. */
+﻿/* Shared interactions for the RU/EN home pages. */
 (function () {
   "use strict";
 
@@ -355,7 +355,7 @@
   if (!section) {
     var sections = document.querySelectorAll('section');
     sections.forEach(function(s) {
-      if (s.textContent.indexOf('Демонстрационные') !== -1) section = s;
+      if (s.textContent.indexOf('Р”РµРјРѕРЅСЃС‚СЂР°С†РёРѕРЅРЅС‹Рµ') !== -1) section = s;
     });
   }
   if (!section) return;
@@ -366,7 +366,7 @@
   var bg = document.createElement('div');
   bg.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;';
   
-  // 20 белых точки
+  // 20 Р±РµР»С‹С… С‚РѕС‡РєРё
   for (var i = 0; i < 20; i++) {
     var dot = document.createElement('div');
     var x = Math.random() * 100;
@@ -376,7 +376,7 @@
     bg.appendChild(dot);
   }
   
-  // 4 свечения
+  // 4 СЃРІРµС‡РµРЅРёСЏ
   var glowPositions = [[20,30],[70,60],[40,80],[85,20]];
   glowPositions.forEach(function(pos) {
     var glow = document.createElement('div');
@@ -389,30 +389,31 @@
 
 
 function injectWorksBackground() {
-  // Находим секцию с проектами по тексту заголовка
+  // РќР°С…РѕРґРёРј СЃРµРєС†РёСЋ СЃ РїСЂРѕРµРєС‚Р°РјРё РїРѕ С‚РµРєСЃС‚Сѓ Р·Р°РіРѕР»РѕРІРєР°
   var allSections = document.querySelectorAll('section');
   var target = null;
   for (var i = 0; i < allSections.length; i++) {
-    if (allSections[i].textContent.indexOf('Демонстрационные работы') !== -1) {
+    if (allSections[i].textContent.indexOf('Р”РµРјРѕРЅСЃС‚СЂР°С†РёРѕРЅРЅС‹Рµ СЂР°Р±РѕС‚С‹') !== -1) {
       target = allSections[i];
       break;
     }
   }
   if (!target) {
-    console.log('Секция #works не найдена');
+    console.log('РЎРµРєС†РёСЏ #works РЅРµ РЅР°Р№РґРµРЅР°');
     return;
   }
   
-  // Делаем секцию relative чтобы absolute дети позиционировались внутри
+  // Р”РµР»Р°РµРј СЃРµРєС†РёСЋ relative С‡С‚РѕР±С‹ absolute РґРµС‚Рё РїРѕР·РёС†РёРѕРЅРёСЂРѕРІР°Р»РёСЃСЊ РІРЅСѓС‚СЂРё
   target.style.position = 'relative';
   target.style.overflow = 'hidden';
   
-  // Создаём контейнер фона
+  // РЎРѕР·РґР°С‘Рј РєРѕРЅС‚РµР№РЅРµСЂ С„РѕРЅР°
   var bg = document.createElement('div');
   bg.setAttribute('aria-hidden', 'true');
   bg.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;';
+  // outline removed after debug // DEBUG: РІСЂРµРјРµРЅРЅРѕ, СѓРґР°Р»РёС‚СЊ РїРѕСЃР»Рµ РїСЂРѕРІРµСЂРєРё
   
-  // 15 белых точек-звёзд
+  // 15 Р·РѕР»РѕС‚С‹С… С‚РѕС‡РµРє-Р·РІС‘Р·Рґ
   var dots = [
     [15,20,6],[35,15,5],[55,25,7],[75,40,4],[20,75,6],
     [45,50,5],[65,60,8],[85,70,4],[10,50,5],[90,45,6],
@@ -420,32 +421,33 @@ function injectWorksBackground() {
   ];
   dots.forEach(function(d) {
     var el = document.createElement('div');
-    el.style.cssText = 'position:absolute;width:'+d[2]+'px;height:'+d[2]+'px;background:#fff;border-radius:50%;left:'+d[0]+'%;top:'+d[1]+'%;opacity:0.85;box-shadow:0 0 10px rgba(255,255,255,0.8);';
+    el.style.cssText = 'position:absolute;width:'+d[2]+'px;height:'+d[2]+'px;background:#a67c52;border-radius:50%;left:'+d[0]+'%;top:'+d[1]+'%;opacity:0.75;box-shadow:0 0 12px rgba(166,124,82,0.6), 0 0 4px rgba(139,109,71,0.8);';
+    el.style.animation = 'worksStarPulse ' + (3+Math.random()*4) + 's ease-in-out ' + (Math.random()*3) + 's infinite';
     bg.appendChild(el);
   });
   
-  // 4 больших свечения
+  // 4 Р±РѕР»СЊС€РёС… С‚С‘РїР»С‹С… СЃРІРµС‡РµРЅРёСЏ
   var glows = [[20,30,500],[70,60,600],[40,80,400],[85,20,450]];
   glows.forEach(function(g) {
     var el = document.createElement('div');
-    el.style.cssText = 'position:absolute;width:'+g[2]+'px;height:'+g[2]+'px;left:'+g[0]+'%;top:'+g[1]+'%;background:radial-gradient(circle,rgba(255,255,255,0.22) 0%,transparent 70%);border-radius:50%;filter:blur(80px);transform:translate(-50%,-50%);';
+    el.style.cssText = 'position:absolute;width:'+g[2]+'px;height:'+g[2]+'px;left:'+g[0]+'%;top:'+g[1]+'%;background:radial-gradient(circle, rgba(166,124,82,0.18) 0%, rgba(139,109,71,0.08) 40%, transparent 70%);border-radius:50%;filter:blur(80px);transform:translate(-50%,-50%);';
     bg.appendChild(el);
   });
   
-  // Вставляем в начало секции
+  // Р’СЃС‚Р°РІР»СЏРµРј РІ РЅР°С‡Р°Р»Рѕ СЃРµРєС†РёРё
   target.insertBefore(bg, target.firstChild);
   
-  // Поднимаем весь существующий контент поверх фона
+  // РџРѕРґРЅРёРјР°РµРј РІРµСЃСЊ СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ РєРѕРЅС‚РµРЅС‚ РїРѕРІРµСЂС… С„РѕРЅР°
   var children = target.children;
   for (var i = 1; i < children.length; i++) {
     children[i].style.position = 'relative';
     children[i].style.zIndex = '2';
   }
   
-  console.log('Фон добавлен в секцию:', target.id || target.className);
+  console.log('Р¤РѕРЅ РґРѕР±Р°РІР»РµРЅ РІ СЃРµРєС†РёСЋ:', target.id || target.className);
 }
 
-// Вызываем после загрузки DOM
+// Р’С‹Р·С‹РІР°РµРј РїРѕСЃР»Рµ Р·Р°РіСЂСѓР·РєРё DOM
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', injectWorksBackground);
 } else {
