@@ -350,4 +350,41 @@
     document.querySelectorAll("[data-year]"),
     function (node) { node.textContent = String(new Date().getFullYear()); }
   );
+(function addWorksBackground() {
+  var section = document.getElementById('works');
+  if (!section) {
+    var sections = document.querySelectorAll('section');
+    sections.forEach(function(s) {
+      if (s.textContent.indexOf('Демонстрационные') !== -1) section = s;
+    });
+  }
+  if (!section) return;
+  
+  section.style.position = 'relative';
+  section.style.overflow = 'hidden';
+  
+  var bg = document.createElement('div');
+  bg.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;';
+  
+  // 20 белых точки
+  for (var i = 0; i < 20; i++) {
+    var dot = document.createElement('div');
+    var x = Math.random() * 100;
+    var y = Math.random() * 100;
+    var size = 3 + Math.random() * 5;
+    dot.style.cssText = 'position:absolute;width:' + size + 'px;height:' + size + 'px;background:#fff;border-radius:50%;left:' + x + '%;top:' + y + '%;opacity:0.8;box-shadow:0 0 8px rgba(255,255,255,0.7);';
+    bg.appendChild(dot);
+  }
+  
+  // 4 свечения
+  var glowPositions = [[20,30],[70,60],[40,80],[85,20]];
+  glowPositions.forEach(function(pos) {
+    var glow = document.createElement('div');
+    glow.style.cssText = 'position:absolute;width:500px;height:500px;left:' + pos[0] + '%;top:' + pos[1] + '%;background:radial-gradient(circle,rgba(255,255,255,0.2) 0%,transparent 70%);border-radius:50%;filter:blur(80px);transform:translate(-50%,-50%);';
+    bg.appendChild(glow);
+  });
+  
+  section.insertBefore(bg, section.firstChild);
+})();
+
 })();
