@@ -1132,6 +1132,119 @@ h3 {
   padding: clamp(48px, 7vw, 84px) 0;
 }
 
+#works {
+  position: relative;
+  overflow: hidden; /* effect only inside #works */
+  isolation: isolate;
+}
+#works .works__content {
+  position: relative;
+  z-index: 1; /* text/links above preview windows */
+}
+.works-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none; /* decorative layer must not block clicks */
+  user-select: none;
+}
+/* light veil keeps text readable while screenshots remain recognizable */
+.works-bg__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(244,242,236,.46) 0%, rgba(244,242,236,.30) 35%, rgba(244,242,236,.50) 100%);
+}
+.preview-window {
+  position: absolute;
+  margin: 0;
+  width: 280px;
+  border-radius: 8px;
+  border: 1px solid #d4c4a8;
+  background: #fbfaf7;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  overflow: hidden;
+  opacity: 0; /* revealed by JS on enter */
+  z-index: 0;
+  pointer-events: none;
+  transform: translate3d(0,0,0) rotate(var(--base-rotate, 0deg)) scale(0.9);
+  transform-origin: center center;
+  transition: opacity 650ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform, opacity;
+}
+.preview-window.is-visible {
+  opacity: 0.42;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(calc(var(--base-rotate, 0deg) + var(--pr, 0deg))) scale(var(--ps, 1));
+  transition: opacity 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.preview-window__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border-bottom: 1px solid #e6dccb;
+  background: linear-gradient(180deg, #fbf8f2, #f1ece2);
+}
+.preview-window__dots { display: inline-flex; align-items: center; gap: 5px; }
+.preview-window__dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: block;
+}
+.preview-window__dots i:nth-child(1) { background: #ff5f57; } /* red */
+.preview-window__dots i:nth-child(2) { background: #febc2e; } /* yellow */
+.preview-window__dots i:nth-child(3) { background: #28c840; } /* green */
+.preview-window__name {
+  font-size: 10px;
+  line-height: 1;
+  color: #7a7062;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.preview-window__screen {
+  width: 100%;
+  height: 152px; /* 280x180 total minus bar */
+  background: #ece8df;
+}
+.preview-window__screen img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: top center;
+  filter: saturate(.84) contrast(.97);
+}
+
+/* Placement (inside #works) */
+.preview-window--pcmaster { top: 10%; left: 5%; }
+.preview-window--fitness  { top: 20%; right: 8%; }
+.preview-window--zerna    { bottom: 15%; left: 12%; }
+.preview-window--store    { top: 40%; right: 15%; }
+.preview-window--healt    { bottom: 25%; right: 5%; }
+
+@media (max-width: 700px) {
+  .preview-window { width: 200px; }
+  .preview-window__screen { height: 102px; } /* 200x130 total minus bar */
+  .preview-window.is-visible { opacity: 0.34; }
+  /* mobile: 3 windows instead of 5 */
+  .preview-window--store,
+  .preview-window--healt { display: none; }
+  .preview-window--fitness { right: 2%; top: 14%; }
+  .preview-window--pcmaster { left: 2%; top: 8%; }
+  .preview-window--zerna { left: 6%; bottom: 8%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-window {
+    transition: none !important;
+    opacity: 0.38 !important;
+    transform: rotate(var(--base-rotate, 0deg)) !important;
+  }
+}
+
 .projects-list {
   list-style: none;
   counter-reset: project-counter;
@@ -1521,6 +1634,21 @@ h3 {
 }
 
 /* PCMASTER — dark theme with blue accent */
+.project-row__preview--store,
+.project-row__preview--healt {
+  background: linear-gradient(180deg, #eef4f8 0%, #e7eef3 100%);
+  position: relative;
+}
+.project-row__preview--store::before,
+.project-row__preview--healt::before {
+  content: "";
+  position: absolute;
+  top: 4px; left: 6px; right: 6px; height: 6px;
+  border-radius: 3px;
+  background: rgba(120,150,175,.28);
+}
+.project-row__preview--healt { background: linear-gradient(180deg, #eef6f3 0%, #e8f1ee 100%); }
+
 .project-row__preview--pcs {
   background:
     linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eef4f8"/>
+      <stop offset="100%" stop-color="#e7eef3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="96" fill="#ffffff"/>
+  <line x1="0" y1="96" x2="1200" y2="96" stroke="#dbe5ec" stroke-width="2"/>
+  <circle cx="86" cy="48" r="30" fill="#d7e6f2"/>
+  <circle cx="86" cy="40" r="11" fill="#b7cfdf"/>
+  <ellipse cx="86" cy="76" rx="18" ry="12" fill="#b7cfdf"/>
+  <text x="132" y="46" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#1f2a33">Store</text>
+  <text x="132" y="74" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#7b8a96">bot</text>
+  <rect x="410" y="170" rx="18" ry="18" width="380" height="72" fill="#ffffff" stroke="#dbe5ec"/>
+  <text x="600" y="215" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#7b8a96">Telegram</text>
+  <rect x="430" y="650" rx="28" ry="28" width="340" height="56" fill="#eef3f7" stroke="#d6e1ea"/>
+  <circle cx="1018" cy="48" r="4" fill="#9aaab5"/>
+  <circle cx="1034" cy="48" r="4" fill="#9aaab5"/>
+  <circle cx="1050" cy="48" r="4" fill="#9aaab5"/>
+</svg>

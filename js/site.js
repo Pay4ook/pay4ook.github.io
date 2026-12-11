@@ -178,6 +178,150 @@
     });
   }
 
+  /* ---------- works preview windows (scroll animation only inside #works) ---------- */
+  (function () {
+    var section = document.getElementById('works');
+    if (!section) return;
+    var windows = Array.prototype.slice.call(section.querySelectorAll('.preview-window[data-anim]'));
+    if (!windows.length) return;
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var active = false;
+    var raf = 0;
+    var lastY = -1;
+    var current = 0;
+    var target = 0;
+    var visible = false;
+
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function isMobile() { return window.innerWidth <= 700; }
+
+    function measure() {
+      var rect = section.getBoundingClientRect();
+      var vh = window.innerHeight || 1;
+      var total = rect.height + vh;
+      var seen = vh - rect.top;
+      // 0..1 while section passes through viewport
+      target = clamp(seen / total, 0, 1);
+    }
+
+    function apply(p) {
+      // map 0..1 to -1..1 for symmetric motion
+      var t = (p * 2) - 1;
+      var mobile = isMobile();
+      var amp = mobile ? 0.45 : 1; // weaker on mobile
+
+      for (var i = 0; i < windows.length; i++) {
+        var el = windows[i];
+        if (el.offsetParent === null) continue; // hidden (mobile 3 of 5)
+        var kind = el.getAttribute('data-anim');
+        var x = 0, y = 0, r = 0, s = 1;
+
+        if (kind === 'pcmaster') {
+          // translateY from -20px to +30px
+          y = lerp(-20, 30, p) * amp;
+        } else if (kind === 'fitness') {
+          // translateY from +15px to -25px
+          y = lerp(15, -25, p) * amp;
+        } else if (kind === 'zerna') {
+          // rotate from -5deg to +5deg (added to base rotate)
+          r = lerp(-5, 5, p) * amp;
+        } else if (kind === 'store') {
+          // translateX from -10px to +20px
+          x = lerp(-10, 20, p) * amp;
+        } else if (kind === 'healt') {
+          // scale from 0.95 to 1.05
+          s = lerp(0.95, 1.05, p);
+          if (mobile) s = 1 + (s - 1) * 0.45;
+        }
+
+        el.style.setProperty('--px', x.toFixed(2) + 'px');
+        el.style.setProperty('--py', y.toFixed(2) + 'px');
+        el.style.setProperty('--pr', r.toFixed(2) + 'deg');
+        el.style.setProperty('--ps', s.toFixed(3));
+      }
+    }
+
+    function render() {
+      raf = 0;
+      current += (target - current) * 0.1; // smooth inertial easing
+      if (Math.abs(target - current) < 0.0008) current = target;
+      apply(current);
+      if (active && Math.abs(target - current) >= 0.0008) {
+        raf = window.requestAnimationFrame(render);
+      }
+    }
+
+    function requestRender() {
+      if (raf) return;
+      raf = window.requestAnimationFrame(render);
+    }
+
+    function onScroll() {
+      if (!active) return;
+      var y = window.scrollY || window.pageYOffset || 0;
+      if (y === lastY) return;
+      lastY = y;
+      measure();
+      requestRender();
+    }
+
+    function reveal() {
+      if (visible) return;
+      visible = true;
+      for (var i = 0; i < windows.length; i++) windows[i].classList.add('is-visible');
+    }
+
+    function activate() {
+      if (active) return;
+      active = true;
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      measure();
+      requestRender();
+    }
+
+    function deactivate() {
+      if (!active) return;
+      active = false;
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+    }
+
+    if (reduce) {
+      for (var i = 0; i < windows.length; i++) windows[i].classList.add('is-visible');
+      apply(0.5);
+      return;
+    }
+
+    // Appear when section enters viewport, animate while in/near viewport.
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.target !== section) return;
+          if (entry.isIntersecting) {
+            reveal();
+            activate();
+          } else {
+            deactivate();
+          }
+        });
+      }, { rootMargin: '15% 0px 15% 0px', threshold: 0.05 });
+      io.observe(section);
+    } else {
+      reveal();
+      activate();
+    }
+
+    // Initial state
+    measure();
+    current = target;
+    apply(current);
+  })();
+
   /* ---------- footer year ---------- */
 
   Array.prototype.forEach.call(
