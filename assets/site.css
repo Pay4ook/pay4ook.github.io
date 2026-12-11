@@ -1139,15 +1139,15 @@ h3 {
 }
 #works .works__content {
   position: relative;
-  z-index: 3; /* text/links above decorative bg + windows */
+  z-index: 4; /* text/links above decorative bg + windows */
 }
 #works .section-head {
   position: relative;
-  z-index: 3;
+  z-index: 5;
 }
 #works .projects-list {
   position: relative;
-  z-index: 2;
+  z-index: 4;
 }
 .works-bg {
   position: absolute;
@@ -1157,31 +1157,41 @@ h3 {
   user-select: none;
 }
 .works-decor { position: absolute; inset: 0; pointer-events: none; }
-.works-glows { z-index: 0; }
+.works-spots { z-index: 0; }
+.works-spot {
+  position: absolute;
+  left: var(--sx); top: var(--sy);
+  width: var(--ss); height: var(--ss);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(166,124,82,0.05) 0%, rgba(166,124,82,0.0) 70%);
+  filter: blur(140px);
+  transform: translate3d(0,0,0);
+}
+.works-glows { z-index: 1; }
 .works-glow {
   position: absolute;
   left: var(--gx); top: var(--gy);
   width: var(--gs); height: var(--gs);
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(166,124,82, var(--go)) 0%, rgba(166,124,82,0.0) 68%);
-  filter: blur(90px);
+  background: radial-gradient(circle at 50% 50%, rgba(var(--gc,166,124,82), var(--go)) 0%, rgba(var(--gc,166,124,82),0.0) 68%);
+  filter: blur(120px);
   transform: translate3d(0,0,0);
-  opacity: 0.9;
+  opacity: 0.12;
   will-change: transform, opacity;
 }
-.works-constellations { z-index: 1; }
+.works-constellations { z-index: 2; }
 .works-constellation {
   position: absolute;
   left: var(--cx); top: var(--cy);
-  width: clamp(110px, 14vw, 180px);
+  width: clamp(140px, 18vw, 240px);
   height: auto;
   overflow: visible;
   transform-origin: 50% 50%;
   will-change: transform;
 }
-.works-constellation line { stroke: #c4b5a0; stroke-width: 0.5; opacity: 0.15; }
-.works-constellation circle { fill: #a67c52; opacity: 0.3; }
-.works-dots { z-index: 1; }
+.works-constellation line { stroke: #c4b5a0; stroke-width: 0.8; opacity: 0.2; }
+.works-constellation circle { fill: #a67c52; opacity: 0.4; }
+.works-dots { z-index: 2; }
 .works-dot {
   position: absolute;
   left: var(--dx); top: var(--dy);
@@ -1192,24 +1202,35 @@ h3 {
   transform: translate3d(0,0,0);
   will-change: transform;
 }
+.works-trajectories { z-index: 2; }
+.works-trajectory {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.works-path {
+  stroke: #c4b5a0;
+  stroke-width: 1;
+  opacity: 0.1;
+  fill: none;
+  stroke-linecap: round;
+}
 /* light veil keeps text readable while screenshots remain recognizable */
 .works-bg__veil {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(245,240,232,.52) 0%, rgba(245,240,232,.30) 35%, rgba(245,240,232,.54) 100%);
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(245,240,232,.42) 0%, rgba(245,240,232,.18) 35%, rgba(245,240,232,.44) 100%);
 }
 .preview-window {
   position: absolute;
   margin: 0;
-  width: 280px;
+  width: 320px;
   border-radius: 8px;
-  border: 1px solid rgba(196,181,160,0.3);
+  border: 1px solid rgba(196,181,160,0.5);
   background: #fbfaf7;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.12);
   overflow: hidden;
-  opacity: 0.35; /* JS animates actual opacity */
-  z-index: 0; /* behind text layers */
+  opacity: 0.6; /* JS animates actual opacity */
+  z-index: 3; /* above decor, below text */
   pointer-events: none;
   transform: translate3d(0,0,0) scale(1);
   transform-origin: center center;
@@ -1219,15 +1240,15 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 28px;
+  height: 30px;
   padding: 0 10px;
   border-bottom: 1px solid #e6dccb;
   background: linear-gradient(180deg, #fbf8f2, #f1ece2);
 }
-.preview-window__dots { display: inline-flex; align-items: center; gap: 5px; }
+.preview-window__dots { display: inline-flex; align-items: center; gap: 6px; }
 .preview-window__dots i {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   display: block;
 }
@@ -1245,7 +1266,7 @@ h3 {
 }
 .preview-window__screen {
   width: 100%;
-  height: 152px; /* 280x180 total minus bar */
+  height: 170px; /* 320x200 total minus bar */
   background: #ece8df;
 }
 .preview-window__screen img {
@@ -1258,21 +1279,23 @@ h3 {
 }
 
 /* Placement (inside #works) - keep windows in empty zones, not over text */
-.preview-window--pcmaster { top: 15%; right: 5%; left: auto; }
-.preview-window--fitness  { top: 50%; right: 2%; left: auto; }
-.preview-window--zerna    { bottom: 10%; right: 8%; left: auto; }
-.preview-window--store    { top: 20%; left: 2%; right: auto; }
-.preview-window--healt    { bottom: 20%; left: 5%; right: auto; }
+.preview-window--pcmaster { top: 15%; right: 5%; left: auto; filter: none; }
+.preview-window--fitness  { top: 50%; right: 2%; left: auto; filter: none; }
+.preview-window--zerna    { bottom: 10%; right: 8%; left: auto; filter: blur(1px); }
+.preview-window--store    { top: 20%; left: 2%; right: auto; filter: blur(2px); }
+.preview-window--healt    { bottom: 20%; left: 5%; right: auto; filter: blur(2px); }
 
 @media (max-width: 767px) {
-  .preview-window { width: 200px; }
-  .preview-window__screen { height: 102px; } /* 200x130 total minus bar */
+  .preview-window { width: 220px; }
+  .preview-window__screen { height: 120px; } /* ~220x150 */
   /* mobile: 3 windows instead of 5, weaker motion handled in JS */
   .preview-window--store,
   .preview-window--healt { display: none; }
-  .preview-window--pcmaster { top: 8%; right: 2%; left: auto; }
-  .preview-window--fitness  { top: 52%; right: 1%; left: auto; }
-  .preview-window--zerna    { bottom: 6%; right: 4%; left: auto; }
+  .preview-window--pcmaster { top: 8%; right: 2%; left: auto; filter: none; }
+  .preview-window--fitness  { top: 52%; right: 1%; left: auto; filter: none; }
+  .preview-window--zerna    { bottom: 6%; right: 4%; left: auto; filter: blur(0.5px); }
+  .works-hide-mobile { display: none !important; }
+  .works-spot { filter: blur(110px); opacity: .8; }
 }
 @media (prefers-reduced-motion: reduce) {
   .works-glow, .works-dot, .works-constellation { transform: none !important; }
