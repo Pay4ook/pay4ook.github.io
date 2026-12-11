@@ -211,11 +211,16 @@
   let atomizerPress = 0;
   let atomizerPressVel = 0;
 
-  // Simple liquid volume spring/damper + surface wave state + refs
+  // Multi-layer liquid system (volume + surface waves + meniscus + bubbles + caustics)
   let waterSurface = null;
+  let liquidMeniscus = null;
+  let liquidBubbles = null;
+  let liquidCaustic = null;
+  let liquidLight = null;
   const liquidFX = {
     tiltX: 0, tiltZ: 0, vX: 0, vZ: 0,
-    amp: 0, phase: 0, px: null, py: null, pry: null, pscroll: null
+    amp: 0, phase: 0, px: null, py: null, pry: null, pscroll: null,
+    bubbles: [], bubblesReady: false
   };
 
   // Smooth transform pipeline: phases set targets only; clamp touches x/y only.
@@ -708,21 +713,35 @@
 
     const weak = prefersReduced() || (navigator.hardwareConcurrency || 4) <= 4 || window.innerWidth < 900;
 
-    // Simple full-volume water mesh: 80% inner fill; no particle system.
+    // 1) Main liquid volume (80% of inner cavity, 90% inner width/depth)
     const waterWidth = BW * 0.90;   // 90% inner width
     const waterDepth = BD * 0.90;   // 90% inner depth
     const waterGeo = new THREE.BoxGeometry(waterWidth, waterHeight, waterDepth);
-    const water = new THREE.Mesh(waterGeo, waterMat);
+    const liquidMat = new THREE.MeshPhysicalMaterial({
+      color: 0xb8860b,          // dark amber
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.02,
+      metalness: 0.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.02,
+      ior: 1.33,
+      attenuationColor: new THREE.Color(0x8b6914),
+      attenuationDistance: 0.8,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const water = new THREE.Mesh(waterGeo, liquidMat);
     water.name = 'liquid';
-    water.position.set(0, floorY + waterHeight / 2, 0);
+    water.position.set(0, floorY + waterHeight / 2, 0); // floorY + 0.05..surfY volume
     water.renderOrder = 3;
     liquidGroup.add(water);
     parts.liquid = water;
     parts.water = water;
 
-    // Horizontal water surface with slight damped vertex waves + spring/damper tilt.
-    const segX = weak ? 8 : 14;
-    const segZ = weak ? 5 : 8;
+    // 2) Water surface (waves by vertex displacement)
+    const segX = 32;
+    const segZ = 32;
     const surfaceGeo = new THREE.PlaneGeometry(waterWidth, waterDepth, segX, segZ);
     {
       const sp = surfaceGeo.attributes.position;
@@ -730,9 +749,17 @@
       for (let i = 0; i < sp.count; i++) baseZ[i] = sp.getZ(i);
       surfaceGeo.userData.baseZ = baseZ;
     }
-    const waterSurfaceMat = waterMat.clone();
-    waterSurfaceMat.opacity = 0.75;
-    waterSurfaceMat.depthWrite = false;
+    const waterSurfaceMat = new THREE.MeshPhysicalMaterial({
+      color: 0xc4943a,
+      transparent: true,
+      opacity: 0.85,
+      roughness: 0.05,
+      metalness: 0.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
     const surface = new THREE.Mesh(surfaceGeo, waterSurfaceMat);
     surface.name = 'waterSurface';
     surface.rotation.x = -Math.PI / 2;
@@ -743,6 +770,107 @@
     liquidGroup.add(surface);
     waterSurface = surface;
     parts.waterSurface = surface;
+
+    // 3) Meniscus near walls (thin perimeter ring)
+    const meniscusOuterX = waterWidth / 2;
+    const meniscusOuterZ = waterDepth / 2;
+    const meniscusInnerX = Math.max(0.01, meniscusOuterX - 0.018);
+    const meniscusInnerZ = Math.max(0.01, meniscusOuterZ - 0.018);
+    const meniscusShape = new THREE.Shape();
+    meniscusShape.moveTo(-meniscusOuterX, -meniscusOuterZ);
+    meniscusShape.lineTo(meniscusOuterX, -meniscusOuterZ);
+    meniscusShape.lineTo(meniscusOuterX, meniscusOuterZ);
+    meniscusShape.lineTo(-meniscusOuterX, meniscusOuterZ);
+    meniscusShape.lineTo(-meniscusOuterX, -meniscusOuterZ);
+    const meniscusHole = new THREE.Path();
+    meniscusHole.moveTo(-meniscusInnerX, -meniscusInnerZ);
+    meniscusHole.lineTo(-meniscusInnerX, meniscusInnerZ);
+    meniscusHole.lineTo(meniscusInnerX, meniscusInnerZ);
+    meniscusHole.lineTo(meniscusInnerX, -meniscusInnerZ);
+    meniscusHole.lineTo(-meniscusInnerX, -meniscusInnerZ);
+    meniscusShape.holes.push(meniscusHole);
+    const meniscusGeo = new THREE.ShapeGeometry(meniscusShape);
+    const meniscusMat = new THREE.MeshPhysicalMaterial({
+      color: 0x8b6914,
+      transparent: true,
+      opacity: 0.6,
+      roughness: 0.08,
+      metalness: 0.0,
+      clearcoat: 0.8,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const meniscus = new THREE.Mesh(meniscusGeo, meniscusMat);
+    meniscus.name = 'liquidMeniscus';
+    meniscus.rotation.x = -Math.PI / 2;
+    meniscus.position.set(0, surfY - 0.005, 0);
+    meniscus.renderOrder = 5;
+    liquidGroup.add(meniscus);
+    liquidMeniscus = meniscus;
+    parts.liquidMeniscus = meniscus;
+
+    // 4) Bubbles (InstancedMesh)
+    const bubbleCount = 20;
+    const bubbleGeo = new THREE.SphereGeometry(1, 10, 10);
+    const bubbleMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.3,
+      roughness: 0.0,
+      metalness: 0.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.0,
+      depthWrite: false
+    });
+    const bubbles = new THREE.InstancedMesh(bubbleGeo, bubbleMat, bubbleCount);
+    bubbles.name = 'liquidBubbles';
+    bubbles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    bubbles.renderOrder = 4;
+    liquidGroup.add(bubbles);
+    liquidBubbles = bubbles;
+    parts.liquidBubbles = bubbles;
+    liquidFX.bubbles = Array.from({ length: bubbleCount }, () => {
+      const r = 0.004 + Math.random() * 0.008;
+      return {
+        x: (Math.random() * 2 - 1) * (waterWidth * 0.42),
+        y: floorY + 0.03 + Math.random() * (waterHeight * 0.85),
+        z: (Math.random() * 2 - 1) * (waterDepth * 0.42),
+        r,
+        vy: 0.0005 + Math.random() * 0.0015,
+        vx: 0,
+        vz: 0,
+        phase: Math.random() * Math.PI * 2,
+        wobble: 0.003 + Math.random() * 0.006
+      };
+    });
+    liquidFX.bubblesReady = true;
+
+    // 5) Caustic on bottom
+    const causticGeo = new THREE.PlaneGeometry(waterWidth * 0.7, waterDepth * 0.7, 1, 1);
+    const causticMat = new THREE.MeshBasicMaterial({
+      color: 0xf5c06a,
+      transparent: true,
+      opacity: 0.15,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const caustic = new THREE.Mesh(causticGeo, causticMat);
+    caustic.name = 'liquidCaustic';
+    caustic.rotation.x = -Math.PI / 2;
+    caustic.position.set(0, floorY + 0.01, 0);
+    caustic.renderOrder = 2;
+    liquidGroup.add(caustic);
+    liquidCaustic = caustic;
+    parts.liquidCaustic = caustic;
+
+    // 7) Inner glow light
+    const innerLight = new THREE.PointLight(0xffe4b5, 0.3, 0.5);
+    innerLight.position.set(0, floorY + waterHeight * 0.5, 0);
+    innerLight.name = 'liquidLight';
+    liquidGroup.add(innerLight);
+    liquidLight = innerLight;
+    parts.liquidLight = innerLight;
 
     // Glass specular strips (sell thickness/refraction without transmission cost)
     const hl1 = new THREE.Mesh(new THREE.PlaneGeometry(0.028, 1.18), highlightMat);
@@ -1977,6 +2105,13 @@
         const g = waterSurface.geometry; const pos = g.attributes.position; const baseZ = g.userData.baseZ;
         if (baseZ) { for (let i=0;i<pos.count;i++) pos.setZ(i, baseZ[i]); pos.needsUpdate = true; g.computeVertexNormals(); }
       }
+      if (liquidMeniscus) { liquidMeniscus.rotation.x = -Math.PI / 2; liquidMeniscus.rotation.z = 0; liquidMeniscus.position.y = (waterSurface && waterSurface.userData.surfY || 0) - 0.005; }
+      if (liquidCaustic && liquidCaustic.material) liquidCaustic.material.opacity = 0.12;
+      if (liquidBubbles && liquidFX.bubbles) {
+        const dummy = updateLiquid._dummy || (updateLiquid._dummy = new THREE.Object3D());
+        liquidFX.bubbles.forEach((b, i) => { dummy.position.set(b.x, b.y, b.z); dummy.scale.setScalar(b.r); dummy.updateMatrix(); liquidBubbles.setMatrixAt(i, dummy.matrix); });
+        liquidBubbles.instanceMatrix.needsUpdate = true;
+      }
       return;
     }
 
@@ -1991,37 +2126,45 @@
     const scrollDelta = Math.abs(scrollP - prevScrollP); liquidFX.pscroll = scrollP;
     const userShake = dragging || Math.abs(velX) > 0.0004 || Math.abs(velY) > 0.0004 || scrollDelta > 0.001;
     const motion = Math.abs(vx) + Math.abs(vy) + Math.abs(vz) + Math.abs(wz) * 0.15;
-    const activeShake = motion > 0.05 && userShake;
+    const activeShake = (motion > 0.05 && userShake) || (scrollDelta > 0.0015);
 
-    // Spring/damper simple water tilt + surface pan; no particle physics.
-    const maxTilt = 0.03;
-    const tTiltZ = clamp(vx * 0.008 + wz * 0.025, -maxTilt, maxTilt);
-    const tTiltX = clamp(-vy * 0.0022, -maxTilt, maxTilt);
-    const stiff = 60, damp = 5.0;
+    // Spring/damper tilt (more visible slosh)
+    const maxTiltZ = 0.06;
+    const maxTiltX = 0.04;
+    const tTiltZ = clamp(vx * 0.012 + wz * 0.03, -maxTiltZ, maxTiltZ);
+    const tTiltX = clamp(-vy * 0.0035 + (Math.abs(velX) * 0.6), -maxTiltX, maxTiltX);
+    const stiff = 50;
+    const damp = 6.0;
     liquidFX.vX += (tTiltZ - liquidFX.tiltZ) * stiff * sdt - liquidFX.vX * damp * sdt;
     liquidFX.vZ += (tTiltX - liquidFX.tiltX) * stiff * sdt - liquidFX.vZ * damp * sdt;
-    liquidFX.tiltZ = clamp(liquidFX.tiltZ + liquidFX.vX * sdt, -maxTilt, maxTilt);
-    liquidFX.tiltX = clamp(liquidFX.tiltX + liquidFX.vZ * sdt, -maxTilt, maxTilt);
+    liquidFX.tiltZ = clamp(liquidFX.tiltZ + liquidFX.vX * sdt, -maxTiltZ, maxTiltZ);
+    liquidFX.tiltX = clamp(liquidFX.tiltX + liquidFX.vZ * sdt, -maxTiltX, maxTiltX);
 
     liquid.rotation.z = liquidFX.tiltZ;
     liquid.rotation.x = liquidFX.tiltX;
 
-    // Surface `surfY`; slightly tilts + damped vertex waves, returns to level when idle.
+    const surfYLocal = (waterSurface && typeof waterSurface.userData.surfY === 'number') ? waterSurface.userData.surfY : (liquid.position.y + (liquid.geometry.parameters.height / 2));
+
+    // Surface follows tilt; waves are vertex displacement
     if (waterSurface) {
       const baseSurfaceX = -Math.PI / 2;
       waterSurface.rotation.x = baseSurfaceX + liquidFX.tiltX;
       waterSurface.rotation.z = liquidFX.tiltZ;
-      waterSurface.position.y = typeof waterSurface.userData.surfY === 'number' ? waterSurface.userData.surfY : waterSurface.position.y;
+      waterSurface.position.y = surfYLocal;
+    }
+    if (liquidMeniscus) {
+      liquidMeniscus.rotation.x = -Math.PI / 2 + liquidFX.tiltX;
+      liquidMeniscus.rotation.z = liquidFX.tiltZ;
+      liquidMeniscus.position.y = surfYLocal - 0.005;
     }
 
-    // Surface wave amplitude follows shake, then decays.
-    const excite = activeShake ? clamp(motion * 0.00045, 0, 0.003) : 0;
-    liquidFX.amp += (excite - liquidFX.amp) * 0.06;
-    liquidFX.phase += sdt * 4.2;
-    if (liquidFX.amp < 0.00015) liquidFX.amp = 0;
-    if (liquidFX.amp === 0 && Math.abs(liquidFX.tiltX) < 0.0004 && Math.abs(liquidFX.tiltZ) < 0.0004) {
-      liquidFX.tiltX = 0; liquidFX.tiltZ = 0;
-    }
+    // Wave amplitude: gentle idle waves, stronger on shake
+    const baseAmp = 0.0045;
+    const excite = activeShake ? clamp(baseAmp + motion * 0.0012 + scrollDelta * 0.8, 0.006, 0.015) : baseAmp;
+    liquidFX.amp += (excite - liquidFX.amp) * (activeShake ? 0.16 : 0.04);
+    liquidFX.phase += sdt * (activeShake ? 2.8 : 2.0);
+    if (!activeShake && liquidFX.amp < 0.0032) liquidFX.amp += (baseAmp - liquidFX.amp) * 0.02;
+    liquidFX.amp = clamp(liquidFX.amp, 0.003, 0.015);
 
     if (waterSurface) {
       const g = waterSurface.geometry;
@@ -2031,14 +2174,84 @@
         const a = liquidFX.amp;
         for (let i = 0; i < pos.count; i++) {
           const x = pos.getX(i), y = pos.getY(i);
-          const w = a * (Math.sin(x * 16 + liquidFX.phase) * 0.6 + Math.cos(y * 22 - liquidFX.phase * 1.35) * 0.4);
-          pos.setZ(i, baseZ[i] + w); // local +Z maps to world vertical for -X-rotated horizontal plane
+          // Requested wave pattern (sin/cos) with subtle layered detail
+          const w = a * (Math.sin(x * 12 + liquidFX.phase * 2.0) * 0.65 + Math.cos(y * 10 - liquidFX.phase * 1.5) * 0.55)
+                  + a * 0.18 * Math.sin((x + y) * 8.0 + liquidFX.phase * 1.2);
+          pos.setZ(i, baseZ[i] + w);
         }
         pos.needsUpdate = true;
         g.computeVertexNormals();
       }
-      // `surfY` resting height; vertex displacement is local, mesh tilt follows liquidFX.
-      if (typeof waterSurface.userData.surfY === 'number') waterSurface.position.y = waterSurface.userData.surfY;
+    }
+
+    // Keep bubble/caustic layers aligned with slosh tilt
+    if (liquidBubbles) { liquidBubbles.rotation.x = liquidFX.tiltX; liquidBubbles.rotation.z = liquidFX.tiltZ; }
+    if (liquidCaustic) { liquidCaustic.rotation.x = -Math.PI / 2 + liquidFX.tiltX; liquidCaustic.rotation.z = liquidFX.tiltZ; }
+
+    // Bubbles rise + wobble; shake adds horizontal impulse
+    if (liquidBubbles && liquidFX.bubbles && liquidFX.bubbles.length) {
+      const dummy = updateLiquid._dummy || (updateLiquid._dummy = new THREE.Object3D());
+      const minX = - (liquid.geometry.parameters.width / 2) + 0.03;
+      const maxX =   (liquid.geometry.parameters.width / 2) - 0.03;
+      const minZ = - (liquid.geometry.parameters.depth / 2) + 0.03;
+      const maxZ =   (liquid.geometry.parameters.depth / 2) - 0.03;
+      const minY = liquid.position.y - (liquid.geometry.parameters.height / 2) + 0.03;
+      const maxY = surfYLocal - 0.02;
+      const impulse = activeShake ? clamp(motion * 0.0012, 0, 0.012) : 0;
+
+      for (let i = 0; i < liquidFX.bubbles.length; i++) {
+        const b = liquidFX.bubbles[i];
+        // gentle wobble
+        b.x += Math.sin(liquidFX.phase * 1.3 + b.phase) * b.wobble * sdt * 8;
+        b.z += Math.cos(liquidFX.phase * 1.1 + b.phase) * b.wobble * sdt * 8;
+        // rise
+        b.y += b.vy * (60 * sdt);
+
+        // shake impulse opposite to motion/tilt
+        if (impulse > 0) {
+          b.vx += (-Math.sign(vx || liquidFX.tiltZ || 0.0001) * impulse + (Math.random() - 0.5) * impulse * 0.3);
+          b.vz += ((Math.random() - 0.5) * impulse * 0.5);
+        }
+        b.vx *= 0.92;
+        b.vz *= 0.92;
+        b.x += b.vx;
+        b.z += b.vz;
+        b.x = clamp(b.x, minX, maxX);
+        b.z = clamp(b.z, minZ, maxZ);
+
+        let scale = b.r;
+        if (b.y >= maxY) {
+          // disappear and respawn at bottom
+          scale = 0;
+          b.y = minY + Math.random() * 0.05;
+          b.x = (Math.random() * 2 - 1) * ((liquid.geometry.parameters.width * 0.42));
+          b.z = (Math.random() * 2 - 1) * ((liquid.geometry.parameters.depth * 0.42));
+          b.vx = 0; b.vz = 0;
+          b.vy = 0.0005 + Math.random() * 0.0015;
+          b.phase = Math.random() * Math.PI * 2;
+        }
+
+        dummy.position.set(b.x, b.y, b.z);
+        dummy.scale.setScalar(scale);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        liquidBubbles.setMatrixAt(i, dummy.matrix);
+      }
+      liquidBubbles.instanceMatrix.needsUpdate = true;
+      if (liquidBubbles.material) liquidBubbles.material.opacity = 0.28 + Math.min(0.08, liquidFX.amp * 3.0);
+    }
+
+    // Caustic shimmer on bottom
+    if (liquidCaustic && liquidCaustic.material) {
+      const pulse = 0.15 + Math.sin(liquidFX.phase * 1.8) * 0.04 + liquidFX.amp * 1.2;
+      liquidCaustic.material.opacity = clamp(pulse, 0.1, 0.2);
+      liquidCaustic.position.x = Math.sin(liquidFX.phase * 0.6) * 0.01;
+      liquidCaustic.position.z = Math.cos(liquidFX.phase * 0.5) * 0.008;
+    }
+
+    // Inner liquid glow subtle response
+    if (liquidLight) {
+      liquidLight.intensity = 0.26 + clamp(liquidFX.amp * 6, 0, 0.12);
     }
   }
 
