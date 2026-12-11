@@ -188,65 +188,65 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var active = false;
     var raf = 0;
-    var lastY = -1;
     var current = 0;
     var target = 0;
-    var visible = false;
 
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function lerp(a, b, t) { return a + (b - a) * t; }
-
-    function isMobile() { return window.innerWidth <= 700; }
+    // peak in the middle of scroll progress (0 -> 1 -> 0)
+    function peak(p, a, mid, b) { return p < 0.5 ? lerp(a, mid, p * 2) : lerp(mid, b, (p - 0.5) * 2); }
+    function isMobile() { return window.innerWidth < 768; }
 
     function measure() {
       var rect = section.getBoundingClientRect();
       var vh = window.innerHeight || 1;
       var total = rect.height + vh;
       var seen = vh - rect.top;
-      // 0..1 while section passes through viewport
-      target = clamp(seen / total, 0, 1);
+      target = clamp(seen / total, 0, 1); // progress inside #works (0..1)
     }
 
     function apply(p) {
-      // map 0..1 to -1..1 for symmetric motion
-      var t = (p * 2) - 1;
       var mobile = isMobile();
-      var amp = mobile ? 0.45 : 1; // weaker on mobile
+      var amp = mobile ? 0.5 : 1; // weaker on mobile
 
       for (var i = 0; i < windows.length; i++) {
         var el = windows[i];
-        if (el.offsetParent === null) continue; // hidden (mobile 3 of 5)
+        if (el.offsetParent === null) continue; // hidden on mobile (Store/Healt)
         var kind = el.getAttribute('data-anim');
-        var x = 0, y = 0, r = 0, s = 1;
+        var x = 0, y = 0, r = 0, s = 1, o = 0.35;
 
         if (kind === 'pcmaster') {
-          // translateY from -20px to +30px
-          y = lerp(-20, 30, p) * amp;
+          y = lerp(-30, 40, p) * amp;
+          r = lerp(-3, 2, p) * amp;
+          o = peak(p, 0.25, 0.45, 0.25);
         } else if (kind === 'fitness') {
-          // translateY from +15px to -25px
-          y = lerp(15, -25, p) * amp;
+          y = lerp(20, -35, p) * amp;
+          r = lerp(4, -3, p) * amp;
+          o = peak(p, 0.30, 0.50, 0.30);
         } else if (kind === 'zerna') {
-          // rotate from -5deg to +5deg (added to base rotate)
-          r = lerp(-5, 5, p) * amp;
+          x = lerp(-15, 25, p) * amp;
+          r = lerp(-2, 4, p) * amp;
+          o = peak(p, 0.28, 0.48, 0.28);
         } else if (kind === 'store') {
-          // translateX from -10px to +20px
-          x = lerp(-10, 20, p) * amp;
+          y = lerp(25, -20, p) * amp;
+          x = lerp(-10, 15, p) * amp;
+          o = peak(p, 0.30, 0.50, 0.30);
         } else if (kind === 'healt') {
-          // scale from 0.95 to 1.05
-          s = lerp(0.95, 1.05, p);
-          if (mobile) s = 1 + (s - 1) * 0.45;
+          s = lerp(0.92, 1.08, p);
+          if (mobile) s = 1 + (s - 1) * 0.5;
+          r = lerp(3, -2, p) * amp;
+          o = peak(p, 0.25, 0.45, 0.25);
         }
 
-        el.style.setProperty('--px', x.toFixed(2) + 'px');
-        el.style.setProperty('--py', y.toFixed(2) + 'px');
-        el.style.setProperty('--pr', r.toFixed(2) + 'deg');
-        el.style.setProperty('--ps', s.toFixed(3));
+        el.style.opacity = o.toFixed(3);
+        el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) rotate(' + r.toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
       }
     }
 
     function render() {
       raf = 0;
-      current += (target - current) * 0.1; // smooth inertial easing
+      // lerp smoothing (do not apply target directly)
+      current = lerp(current, target, 0.08);
       if (Math.abs(target - current) < 0.0008) current = target;
       apply(current);
       if (active && Math.abs(target - current) >= 0.0008) {
@@ -261,17 +261,8 @@
 
     function onScroll() {
       if (!active) return;
-      var y = window.scrollY || window.pageYOffset || 0;
-      if (y === lastY) return;
-      lastY = y;
       measure();
       requestRender();
-    }
-
-    function reveal() {
-      if (visible) return;
-      visible = true;
-      for (var i = 0; i < windows.length; i++) windows[i].classList.add('is-visible');
     }
 
     function activate() {
@@ -292,31 +283,25 @@
     }
 
     if (reduce) {
-      for (var i = 0; i < windows.length; i++) windows[i].classList.add('is-visible');
-      apply(0.5);
+      apply(0.5); // static composition, no animation
       return;
     }
 
-    // Appear when section enters viewport, animate while in/near viewport.
+    // Animate only while #works is in viewport.
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.target !== section) return;
-          if (entry.isIntersecting) {
-            reveal();
-            activate();
-          } else {
-            deactivate();
-          }
+          if (entry.isIntersecting) activate();
+          else deactivate();
         });
-      }, { rootMargin: '15% 0px 15% 0px', threshold: 0.05 });
+      }, { rootMargin: '10% 0px 10% 0px', threshold: 0 });
       io.observe(section);
     } else {
-      reveal();
       activate();
     }
 
-    // Initial state
+    // Initial placement
     measure();
     current = target;
     apply(current);
