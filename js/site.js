@@ -232,40 +232,33 @@
         var base = el._baseRot || 0;
 
         if (kind === 'pcmaster') {
-          // near: scale 1.1, blur 0, opacity 0.6, speed x1.0
-          speed = 1.0; depthScale = 1.1;
-          y = lerp(-70, 90, p) * amp * speed;
-          x = lerp(10, -30, p) * amp * speed;
-          r = lerp(-1.5, 2.5, p) * amp;
-          o = peak(p, 0.52, 0.66, 0.52);
+          speed = 0.5; depthScale = 1;
+          y = lerp(-18, 24, p) * amp * speed;
+          x = lerp(8, -10, p) * amp * speed;
+          r = lerp(-1, 1.5, p) * amp;
+          o = peak(p, 0.82, 0.95, 0.82);
         } else if (kind === 'fitness') {
-          // mid (IRONFORGE): scale 0.95, blur 1.5px, opacity 0.45, speed x0.6
-          speed = 0.6; depthScale = 0.95;
-          y = lerp(60, -80, p) * amp * speed;
-          x = lerp(-15, 20, p) * amp * speed;
-          r = lerp(2, -2.5, p) * amp;
-          o = peak(p, 0.38, 0.5, 0.38);
+          speed = 0.45; depthScale = 1;
+          y = lerp(16, -20, p) * amp * speed;
+          x = lerp(-8, 8, p) * amp * speed;
+          r = lerp(1, -1, p) * amp;
+          o = peak(p, 0.82, 0.95, 0.82);
         } else if (kind === 'zerna') {
-          // near: scale 1.1, blur 0, opacity 0.6, speed x1.0
-          speed = 1.0; depthScale = 1.1;
-          y = lerp(50, -70, p) * amp * speed;
-          x = lerp(-20, 25, p) * amp * speed;
-          r = lerp(2, -3, p) * amp;
-          o = peak(p, 0.52, 0.66, 0.52);
+          speed = 0.5; depthScale = 1;
+          y = lerp(14, -18, p) * amp * speed;
+          x = lerp(-8, 10, p) * amp * speed;
+          r = lerp(-1, 1, p) * amp;
+          o = peak(p, 0.82, 0.95, 0.82);
         } else if (kind === 'store') {
-          // mid: scale 0.95, blur 1.5px, opacity 0.45, speed x0.6
-          speed = 0.6; depthScale = 0.95;
-          x = lerp(-35, 55, p) * amp * speed;
-          y = lerp(30, -40, p) * amp * speed;
-          r = lerp(-2, 2, p) * amp;
-          o = peak(p, 0.38, 0.5, 0.38);
+          speed = 0.3; depthScale = 0.95;
+          x = lerp(-10, 10, p) * amp * speed;
+          y = lerp(10, -10, p) * amp * speed;
+          o = 0;
         } else if (kind === 'healt') {
-          // far: scale 0.8, blur 3px, opacity 0.3, speed x0.35
-          speed = 0.35; depthScale = 0.8;
-          x = lerp(25, -35, p) * amp * speed;
-          y = lerp(-20, 35, p) * amp * speed;
-          r = lerp(1.5, -1.5, p) * amp;
-          o = peak(p, 0.24, 0.34, 0.24);
+          speed = 0.3; depthScale = 0.95;
+          x = lerp(10, -10, p) * amp * speed;
+          y = lerp(-10, 10, p) * amp * speed;
+          o = 0;
         }
 
         // subtle "flight" drift
@@ -275,7 +268,12 @@
         if (mobile) s = 1 + (s - 1) * 0.6;
 
         el.style.opacity = o.toFixed(3);
-        el.style.transform = 'translate3d(' + (x + floatX).toFixed(2) + 'px,' + (y + floatY).toFixed(2) + 'px,0) rotate(' + (base + r).toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
+        var baseX = (kind === 'fitness') ? '-50% + ' + (x + floatX).toFixed(2) + 'px' : (x + floatX).toFixed(2) + 'px';
+        if (kind === 'fitness') {
+          el.style.transform = 'translate3d(calc(-50% + ' + (x + floatX).toFixed(2) + 'px),' + (y + floatY).toFixed(2) + 'px,0) rotate(' + (base + r).toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
+        } else {
+          el.style.transform = 'translate3d(' + (x + floatX).toFixed(2) + 'px,' + (y + floatY).toFixed(2) + 'px,0) rotate(' + (base + r).toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
+        }
       }
 
     }
