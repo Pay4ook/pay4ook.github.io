@@ -1807,19 +1807,19 @@ img, svg, canvas { max-width: 100%; }
   top: 50%;
   z-index: 1;
   width: max-content;
-  max-width: none;
+  max-width: calc(100% - 32px);
   margin: 0;
   transform: translate(-50%, -50%);
   font-family: var(--serif); /* Cormorant Garamond */
-  font-size: 25vw;
+  font-size: clamp(60px, 8vw, 140px);
   font-weight: 400;
   line-height: .9;
-  letter-spacing: .015em;
+  letter-spacing: .2em;
   text-transform: uppercase;
   text-align: center;
   white-space: nowrap;
   color: #5c4a32;
-  opacity: .85;
+  opacity: .15;
   pointer-events: none;
   user-select: none;
   background: transparent;
@@ -1828,7 +1828,7 @@ img, svg, canvas { max-width: 100%; }
 }
 
 /* 3D perfume canvas sits over wordmark */
-#scene-canvas { z-index: 2; }
+#scene-canvas { position: fixed; z-index: 2; }
 .hero-pin > .scroll-cue,
 .hero-pin > .hero-step { z-index: 3; }
 

@@ -1327,11 +1327,11 @@
     revealIntroBlock('.hero-step--actions', .35, .45, progress, 40);
     revealIntroBlock('.hero-step--meta', .45, .55, progress, 40);
 
-    // Giant wordmark: opacity .85 on screen1, smoothly fades to .1 on scroll.
-    let wordmarkOpacity = lerp(.85, .10, smoothstep(.1, .3, progress));
-    if (!info.active && info.released) wordmarkOpacity = .10;
-    if (!info.active && !info.released) wordmarkOpacity = .85;
-    if (wordmark) wordmark.style.opacity = String(clamp(wordmarkOpacity, .10, .85));
+    // Giant wordmark: very pale watermark behind bottle, fades further on scroll.
+    let wordmarkOpacity = lerp(.15, .05, smoothstep(.1, .3, progress));
+    if (!info.active && info.released) wordmarkOpacity = .05;
+    if (!info.active && !info.released) wordmarkOpacity = .15;
+    if (wordmark) wordmark.style.opacity = String(clamp(wordmarkOpacity, .05, .15));
 
     const scrollCue = document.querySelector('.scroll-cue--intro');
     if (scrollCue) {
