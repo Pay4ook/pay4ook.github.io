@@ -183,10 +183,11 @@
     var section = document.getElementById('works');
     if (!section) return;
     var windows = Array.prototype.slice.call(section.querySelectorAll('.preview-window[data-anim]'));
-    var glows = Array.prototype.slice.call(section.querySelectorAll('.works-glow'));
-    var constellations = Array.prototype.slice.call(section.querySelectorAll('.works-constellation'));
-    var dots = Array.prototype.slice.call(section.querySelectorAll('.works-dot'));
-    if (!windows.length && !glows.length && !constellations.length && !dots.length) return;
+    var stars = Array.prototype.slice.call(section.querySelectorAll('.wstar'));
+    var clusters = Array.prototype.slice.call(section.querySelectorAll('.wcluster'));
+    var wglows = Array.prototype.slice.call(section.querySelectorAll('.wglow'));
+    var trails = Array.prototype.slice.call(section.querySelectorAll('.wtrail'));
+    if (!windows.length && !stars.length && !clusters.length && !wglows.length) return;
 
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var active = false;
@@ -281,53 +282,58 @@
         el.style.transform = 'translate3d(' + (x + floatX).toFixed(2) + 'px,' + (y + floatY).toFixed(2) + 'px,0) rotate(' + (base + r).toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
       }
 
-      // Glows: pulse 0.08..0.16 (5-8s) + sine drift + scroll parallax (0.02-0.06)
-      for (var g = 0; g < glows.length; g++) {
-        var glow = glows[g];
-        if (mobile && g % 2 === 1) { glow.style.display = 'none'; continue; } // mobile x0.4 feel
-        glow.style.display = '';
-        var gp = parseFloat(glow.style.getPropertyValue('--gp')) || 0.03;
-        var pulse = 0.08 + ((Math.sin(f * 0.012 + g * 1.1) + 1) / 2) * 0.08; // 0.08..0.16
-        var driftX = Math.sin(f * 0.006 + g * 0.9) * 18;
-        var driftY = Math.cos(f * 0.005 + g * 1.3) * 14;
-        var gy = (p - 0.5) * 260 * gp; // scroll parallax (0.02-0.06 via --gp)
-        glow.style.opacity = pulse.toFixed(3);
-        glow.style.transform = 'translate3d(' + driftX.toFixed(2) + 'px,' + (gy + driftY).toFixed(2) + 'px,0)';
+      // White star field: twinkle + depth-based parallax
+      for (var si = 0; si < stars.length; si++) {
+        var st = stars[si];
+        if (mobile && (si % 3 === 0)) { st.style.display = 'none'; continue; } // ~x0.66 on mobile
+        st.style.display = '';
+        var so = parseFloat(st.style.getPropertyValue('--o')) || 0.7;
+        var sph = parseFloat(st.style.getPropertyValue('--ph')) || 0;
+        var stw = parseFloat(st.style.getPropertyValue('--tw')) || 0.012;
+        var ssp = parseFloat(st.style.getPropertyValue('--sp')) || 0.04;
+        // twinkle 0.7..1.0 range around base
+        var twk = 0.85 + Math.sin(f * stw + sph) * 0.15; // 0.7..1.0
+        var o = clamp(so * twk, 0.35, 1);
+        // depth parallax (near faster, far slower) + tiny drift
+        var sy = (p - 0.5) * 140 * ssp + Math.sin(f * 0.004 + sph) * 2;
+        var sx = Math.cos(f * 0.003 + sph) * 1.5;
+        st.style.opacity = o.toFixed(3);
+        st.style.transform = 'translate3d(' + sx.toFixed(2) + 'px,' + sy.toFixed(2) + 'px,0)';
       }
 
-      // Constellations: slow rotation (0.0008 rad/frame) + scroll parallax 0.04
-      for (var c = 0; c < constellations.length; c++) {
-        var con = constellations[c];
-        var cp = parseFloat(con.style.getPropertyValue('--cp')) || 0.04;
-        var rot = (f * 0.0008) * (180 / Math.PI); // 0.0008 rad/frame
-        var cy = (p - 0.5) * 100 * cp; // parallax
-        con.style.transform = 'translate3d(0,' + cy.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
+      // 3D clusters: slow rotation + depth parallax
+      for (var ci = 0; ci < clusters.length; ci++) {
+        var cl = clusters[ci];
+        if (mobile && cl.classList.contains('wcluster--far')) { cl.style.display = 'none'; continue; }
+        cl.style.display = '';
+        var csp = parseFloat(cl.style.getPropertyValue('--sp')) || 0.04;
+        var crot = (f * 0.001) * (180 / Math.PI) * (ci % 2 === 0 ? 1 : -1);
+        var cy = (p - 0.5) * 160 * csp;
+        var cx = Math.sin(f * 0.002 + ci) * 4;
+        cl.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px,0) rotate(' + crot.toFixed(2) + 'deg)';
       }
 
-      // Floating particles: sinusoid X/Y (0.0003-0.0008 rad/frame) + scroll shift 0.03
-      for (var d = 0; d < dots.length; d++) {
-        var dot = dots[d];
-        if (mobile && dot.classList.contains('works-hide-mobile')) { dot.style.display = 'none'; continue; }
-        if (mobile && d % 3 === 0) { dot.style.display = 'none'; continue; } // extra thinning to ~x0.4
-        dot.style.display = '';
-        var dpx = parseFloat(dot.style.getPropertyValue('--dpx')) || 1;
-        var dpy = parseFloat(dot.style.getPropertyValue('--dpy')) || 1;
-        var dph = parseFloat(dot.style.getPropertyValue('--dph')) || 0;
-        var speed = 0.0003 + (Math.min(dpx + dpy, 3) / 3) * 0.0005; // 0.0003..0.0008
-        var dx = Math.sin(f * speed * dpx + dph) * 12;
-        var dy = Math.cos(f * speed * dpy + dph * 1.3) * 10 + (p - 0.5) * 100 * 0.03;
-        dot.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)';
+      // White glows: soft pulse + parallax
+      for (var gi = 0; gi < wglows.length; gi++) {
+        var wg = wglows[gi];
+        if (mobile && gi % 2 === 1) { wg.style.display = 'none'; continue; }
+        wg.style.display = '';
+        var ggp = parseFloat(wg.style.getPropertyValue('--gp')) || 0.03;
+        var gpulse = 0.55 + ((Math.sin(f * 0.01 + gi * 1.2) + 1) / 2) * 0.35; // 0.55..0.9
+        var gx = Math.sin(f * 0.005 + gi) * 16;
+        var gy2 = (p - 0.5) * 200 * ggp + Math.cos(f * 0.004 + gi) * 10;
+        wg.style.opacity = gpulse.toFixed(3);
+        wg.style.transform = 'translate3d(' + gx.toFixed(2) + 'px,' + gy2.toFixed(2) + 'px,0)';
       }
 
-      // Trajectories: draw on scroll (stroke-dashoffset 100% -> 0%)
-      var paths = section.querySelectorAll('.works-path');
-      for (var pi = 0; pi < paths.length; pi++) {
-        var path = paths[pi];
-        if (!path._len) path._len = path.getTotalLength ? path.getTotalLength() : 1000;
-        var len = path._len;
-        var offset = len * (1 - clamp((p - 0.05) / 0.9, 0, 1));
-        path.style.strokeDasharray = len.toFixed(1);
-        path.style.strokeDashoffset = offset.toFixed(1);
+      // Trajectories: draw on scroll
+      for (var ti = 0; ti < trails.length; ti++) {
+        var tr = trails[ti];
+        if (!tr._len) tr._len = tr.getTotalLength ? tr.getTotalLength() : 1000;
+        var tlen = tr._len;
+        var toff = tlen * (1 - clamp((p - 0.05) / 0.9, 0, 1));
+        tr.style.strokeDasharray = tlen.toFixed(1);
+        tr.style.strokeDashoffset = toff.toFixed(1);
       }
     }
 
@@ -375,9 +381,8 @@
       // static composition, no animation
       measure(); current = target; time = 0; apply(0.5);
       // show trajectories fully
-      var rpaths = section.querySelectorAll('.works-path');
-      for (var rp = 0; rp < rpaths.length; rp++) {
-        var rpEl = rpaths[rp];
+      for (var rp = 0; rp < trails.length; rp++) {
+        var rpEl = trails[rp];
         if (!rpEl._len) rpEl._len = rpEl.getTotalLength ? rpEl.getTotalLength() : 1000;
         rpEl.style.strokeDasharray = rpEl._len.toFixed(1);
         rpEl.style.strokeDashoffset = '0';
