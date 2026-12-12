@@ -455,15 +455,15 @@
     const orderActive = orderWeight > 0.25 && vis>0.1;
     const orderEl = document.getElementById('order');
 
-    if(orderActive || vis>0.2){
-      if(bottle) bottle.visible = true;
+    // ---- Order scene objects visibility: stump, beans, leaves, dust ----
+    // Force show when entering section 07 viewport
+    if(vis > 0.05){
       if(stumpGroup) stumpGroup.visible = true;
       if(beansGroup) beansGroup.visible = true;
       if(leavesGroup) leavesGroup.visible = true;
     }
-    // Also force visibility when entering section regardless of phase weight
-    if(vis > 0.05){
-      if(bottle) bottle.visible = true;
+    // If order active, always show all (covers drop/land/reveal)
+    if(orderActive || vis>0.2){
       if(stumpGroup) stumpGroup.visible = true;
       if(beansGroup) beansGroup.visible = true;
       if(leavesGroup) leavesGroup.visible = true;
