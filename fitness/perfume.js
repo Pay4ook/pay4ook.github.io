@@ -231,6 +231,19 @@
   let beansGroup = null, leavesGroup = null;
   let dustPuffs = [];
   let orderDrop = { inited:false, startY:0, contact:false, vy:0, y:0, landed:false, settled:0, shake:0, camShake:0, reveal:false, prevP:0, baseOffset:0.95, baseReady:false, BH:1, BW:0.7 };
+  // Guard functions for safe position/scale assignments
+  function isFin(n){ return typeof n==='number' && isFinite(n); }
+  function setFin(o,x,y,z){ if(o && isFin(x)&&isFin(y)&&isFin(z)) o.position.set(x,y,z); }
+  function scaleFin(o,s){ if(o && isFin(s) && s>0){ if(o.isGroup||o.isObject3D) o.scale.setScalar(s); } }
+  function safeWorldXForScreenFrac(frac, fallback){
+    try{
+      if (typeof worldXForScreenFrac === 'function') {
+        const v = worldXForScreenFrac(frac);
+        if (isFin(v)) return v;
+      }
+    }catch(e){}
+    return isFin(fallback) ? fallback : 0.55;
+  }
   function stumpX(){ return safeWorldXForScreenFrac(0.76, 0.55); }
   function orderProgress(){
     const el = document.getElementById('order');
@@ -258,8 +271,8 @@
   }
   function bottleMetrics(){
     try{
-      bottle.updateMatrixWorld(true);
-      const bb = new THREE.Box3().setFromObject(bottle);
+      if (bottle) bottle.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(bottle || {});
       let BH = bb.max.y - bb.min.y;
       let BW = bb.max.x - bb.min.x;
       if (!isFin(BH) || BH <= 0) { BH = 1.1; BW = 0.45; }
@@ -274,7 +287,7 @@
     try{
       const m = bottleMetrics();
       orderDrop.BH = m.BH; orderDrop.BW = m.BW;
-      orderDrop.baseOffset = Math.max(0.2, bottle.position.y - m.bb.min.y);
+      orderDrop.baseOffset = Math.max(0.2, isFin(bottle.position.y) ? bottle.position.y - m.bb.min.y : 0.95);
       if(!isFin(orderDrop.baseOffset) || orderDrop.baseOffset<=0) orderDrop.baseOffset = 0.95;
       orderDrop.baseReady = true;
       console.info('[order-metrics]', { BH: orderDrop.BH, BW: orderDrop.BW, baseOffset: orderDrop.baseOffset });
@@ -287,7 +300,7 @@
     if(!stumpGroup || !bottle) return;
     if(!isFin(stumpTopY)) return;
     try{
-      bottle.updateMatrixWorld(true);
+      if (bottle) bottle.updateMatrixWorld(true);
       const b2 = new THREE.Box3().setFromObject(bottle);
       if(!isFin(b2.min.y)) return;
       const dy = (stumpTopY - b2.min.y);
@@ -347,7 +360,8 @@
     stumpGroup.visible = false;
     scene.add(stumpGroup);
     stumpGroup.updateMatrixWorld(true);
-    stumpTopY = stumpTopLocal; // local y in world (group y is 0)
+    // stumpTopY = trunk top in world y (group y is 0, trunk sits at stumpTopLocal - stumpH/2, top at stumpTopLocal)
+    stumpTopY = stumpTopLocal;
     if (!isFin(stumpTopY)) stumpTopY = -0.6;
 
     beansGroup = new THREE.Group(); beansGroup.name='beansGroup';
@@ -447,6 +461,13 @@
       if(beansGroup) beansGroup.visible = true;
       if(leavesGroup) leavesGroup.visible = true;
     }
+    // Also force visibility when entering section regardless of phase weight
+    if(vis > 0.05){
+      if(bottle) bottle.visible = true;
+      if(stumpGroup) stumpGroup.visible = true;
+      if(beansGroup) beansGroup.visible = true;
+      if(leavesGroup) leavesGroup.visible = true;
+    }
     if(orderActive){
       if(!isFin(stumpTopY)) stumpTopY = -0.6;
       const endY = stumpTopY + (isFin(orderDrop.baseOffset)?orderDrop.baseOffset:0.95);
@@ -459,7 +480,7 @@
         orderDrop.vy = (orderDrop.y - (isFin(orderDrop.prevY)?orderDrop.prevY:orderDrop.y)) / Math.max(dt,0.016);
         orderDrop.prevY = orderDrop.y;
         bottle.rotation.z = lerp(bottle.rotation.z || 0, 0.04, 0.08);
-        if(tDrop >= 0.999){ orderDrop.contact=true; orderDrop.landed=true; orderDrop.vy = 0.15; orderDrop.y = endY - 0.015; spawnDust(); orderDrop.camShake=1.0; if(isFin(cur.scale)&&cur.scale>0) bottle.scale.y = cur.scale*0.96; setTimeout(()=>{ if(bottle && isFin(cur.scale) && cur.scale>0) bottle.scale.setScalar(cur.scale); }, 120); }
+        if(tDrop >= 0.999){ orderDrop.contact=true; orderDrop.landed=true; orderDrop.vy = 0.15; orderDrop.y = endY - 0.015; spawnDust(); orderDrop.camShake=1.0; scaleFin(bottle, cur.scale*0.96); setTimeout(()=>{ if(bottle && isFin(cur.scale) && cur.scale>0) scaleFin(bottle, cur.scale); }, 120); }
       } else {
         const k=60, d=7;
         const disp = orderDrop.y - endY;
@@ -470,11 +491,11 @@
         else orderDrop.settled = Math.max(0, orderDrop.settled - dt*0.5);
         bottle.rotation.z = lerp(bottle.rotation.z || 0, 0, 0.12);
       }
-      target.x = sx; cur.x += (sx - cur.x)*0.12; if(isFin(cur.x)) bottle.position.x = cur.x;
-      target.y = orderDrop.y; cur.y = orderDrop.y; if(isFin(orderDrop.y)) bottle.position.y = orderDrop.y;
+      target.x = sx; cur.x += (sx - cur.x)*0.12; setFin(bottle, cur.x, bottle.position.y, 0);
+      target.y = orderDrop.y; cur.y = orderDrop.y; setFin(bottle, bottle.position.x, orderDrop.y, 0);
       if(orderDrop.contact || tDrop >= 1){ placeOnStump(); cur.y = bottle.position.y; orderDrop.y = bottle.position.y; }
       if(orderDrop.settled > 0.8 && isFin(bottle.position.y)){ bottle.position.y += Math.sin(t*1.6)*0.002; placeOnStump(); }
-      if(orderDrop.camShake>0){ orderDrop.camShake = Math.max(0, orderDrop.camShake - dt*2.5); const sh=(Math.random()-0.5)*0.004*orderDrop.camShake; if(isFin(sh)&&isFin(cur.camY)) { camera.position.x = sh; camera.position.y = cur.camY + sh; } }
+      if(orderDrop.camShake>0){ orderDrop.camShake = Math.max(0, orderDrop.camShake - dt*2.5); const sh=(Math.random()-0.5)*0.004*orderDrop.camShake; if(isFin(sh)&&isFin(cur.camY)) { camera.position.x = sh; camera.position.y = cur.camY + sh; } else { camera.position.x += (0-camera.position.x)*0.1; } }
       else { camera.position.x += (0-camera.position.x)*0.1; }
       if((orderDrop.settled >= 0.6 || (orderDrop.landed && Math.abs(orderDrop.vy) < 0.02)) && !orderDrop.reveal){ placeOnStump(); orderDrop.reveal=true; if(orderEl){ orderEl.classList.add('order-revealed'); var oc=orderEl.querySelector('.order__copy'); if(oc) oc.classList.add('revealed'); } }
     } else {
@@ -2644,18 +2665,18 @@
     cur.rotX += (target.rotX - cur.rotX) * 0.06;
     for (const k in cur) { if (!isFinite(cur[k])) cur[k] = target[k]; }
 
-    // Apply (single place)
+    // Apply (single place) - use guard functions for safe assignment
     const _orderW = (phaseInfo.weights && phaseInfo.weights.order) || 0;
     const _orderActive = _orderW > 0.25;
     if(!_orderActive){
-      if(isFin(cur.x)&&isFin(cur.y)) bottle.position.set(cur.x, cur.y, 0);
-      if(isFin(cur.scale)&&cur.scale>0) bottle.scale.setScalar(cur.scale);
-      if(isFin(cur.rotX)&&isFin(cur.rotY)) bottle.rotation.set(cur.rotX, cur.rotY, 0);
+      setFin(bottle, cur.x, cur.y, 0);
+      scaleFin(bottle, cur.scale);
+      bottle.rotation.set( isFin(cur.rotX) ? cur.rotX : 0, isFin(cur.rotY) ? cur.rotY : 0, 0 );
     } else {
       // let updateOrderScene control x/y/z-tilt; still apply scale/rotation base smoothly
-      if(isFin(cur.scale)&&cur.scale>0) bottle.scale.setScalar(cur.scale);
-      if(isFin(cur.rotX)) bottle.rotation.x = cur.rotX;
-      if(isFin(cur.rotY)) bottle.rotation.y = cur.rotY;
+      scaleFin(bottle, cur.scale);
+      bottle.rotation.x = isFin(cur.rotX) ? cur.rotX : 0;
+      bottle.rotation.y = isFin(cur.rotY) ? cur.rotY : 0;
       // z handled by drop
       if(isFin(cur.x)&&isFin(bottle.position.x)) bottle.position.x += (cur.x - bottle.position.x)*0.08;
       // y handled by drop
@@ -2783,6 +2804,9 @@
       el.classList.toggle('is-visible', onScreen && local > 0.02);
     });
   }
+
+  // Get current smooth scroll position (used by init and order scene)
+  function getScrollP(){ return smoothP; }
 
   function onResize() {
     if (!renderer || !camera) return;
