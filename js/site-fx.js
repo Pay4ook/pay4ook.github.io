@@ -1,9 +1,15 @@
 (function () {
-  var V = '1214';
+  var V = '1215';
   if (window.__siteFx === V) return;
   window.__siteFx = V;
+  function showErr(msg) {
+    var b = document.getElementById('fx-badge');
+    if (!b) { b = document.createElement('div'); b.id = 'fx-badge'; document.body.appendChild(b); }
+    b.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99999;background:#8a1f1f;color:#fff;font:12px/1.3 monospace;padding:8px 10px;border-radius:6px;max-width:70vw;';
+    b.textContent = 'FX ERR: ' + msg;
+  }
   function boot() {
-    document.querySelectorAll('#reactor-bg,.works-bg,[class*="glow-blob"],[class*="constellation"],#reactor-badge,#fx-badge').forEach(function (n) { n.remove(); });
+    document.querySelectorAll('#reactor-bg,.works-bg,[class*="glow-blob"],[class*="constellation"],#reactor-badge').forEach(function (n) { n.remove(); });
     var css = '' +
       'html,body{background:#f5f0e8;}' +
       'main,footer{position:relative;z-index:1;}' +
@@ -121,7 +127,10 @@
     var NAMES = { 'PCMASTER': 'PCMASTER', 'IRONFORGE': 'IRONFORGE', 'NOCTURNE': 'NOCTURNE', 'ЗЁРНА': 'Зёрна', 'ZERNA': 'Zerna', 'STORE': 'Store', 'HEALT': 'Healt' };
     function key(t) { t = (t || '').toUpperCase(); for (var k in MAP) { if (t.indexOf(k) !== -1) return k; } return null; }
 
-    var works = document.getElementById('works');
+    var works = document.getElementById('works') ||
+      document.querySelector('section[id*="work"],section[id*="project"],section[id*="demo"]') ||
+      (function () { var s = document.querySelectorAll('section'); for (var i = 0; i < s.length; i++) if (/Демонстрационные|Demonstration|Portfolio works/i.test(s[i].textContent)) return s[i]; return null; })();
+    if (works) works.id = works.id || 'works';
     var worksRow = null, rowTy = 0;
     function normalize(w) {
       w.classList.add('preview-window');
@@ -209,7 +218,7 @@
     var iv = setInterval(function () { ensureCanvas(); buildRow(); fixLinks(); fixContrast(); if (++ticks > 12) clearInterval(iv); }, 500);
     if (reduce) { drawReactor(); updateWorks(); } else start();
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
-    console.info('[site-fx] v' + V, { works: !!works, cards: worksRow ? worksRow.children.length : 0 });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  function run() { try { boot(); } catch (e) { showErr(e && e.message ? e.message : String(e)); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
