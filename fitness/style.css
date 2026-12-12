@@ -894,8 +894,8 @@ body.notes-active .ing[data-note].is-active { opacity: 0.34; }
 /* ==========================================
    ORDER
    ========================================== */
-.order { align-items: flex-start; gap: 48px; }
-.order__copy { flex: 0 1 40%; max-width: 44%; min-width: 300px; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(236,231,223,0.04); }
+.order { align-items: flex-start; gap: 28px; flex-direction: column; max-width: 46%; }
+.order__copy { flex: 0 1 auto; max-width: 100%; min-width: 300px; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(236,231,223,0.04); }
 .order__price {
   margin: 10px 0 24px;
   display: flex;
@@ -923,9 +923,10 @@ body.notes-active .ing[data-note].is-active { opacity: 0.34; }
 }
 
 .order__form {
-  flex: 0 1 40%;
-  max-width: 480px;
-  margin-left: auto;
+  flex: 0 1 auto;
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
   padding: clamp(24px, 3vw, 40px);
   background: rgba(20, 16, 12, 0.52);
   border: 1px solid var(--line-soft);
@@ -1186,8 +1187,9 @@ body.notes-active .ing[data-note].is-active { opacity: 0.34; }
   }
   .callout.is-visible { display: inline-flex; opacity: 1; }
   .callout__line { width: 18px; }
-  .order__copy { margin-bottom: 28px; }
-  .order__form { margin-left: 0; max-width: 640px; }
+  .order { max-width: 100%; }
+  .order__copy { margin-bottom: 28px; max-width: 100%; }
+  .order__form { margin-left: 0; max-width: 100%; }
 
   .bottle-fallback {
     right: 50%;
@@ -2142,3 +2144,18 @@ img, svg, canvas { max-width: 100%; }
 @media (min-width: 768px) {
   .section.section--hero.scroll-intro { padding-left: 0; padding-right: 0; }
 }
+
+/* Order reveal (after stump landing) */
+.section--order .order__copy .section__title,
+.section--order .order__copy .order__price,
+.section--order .order__copy .section__lead,
+.section--order .order__form{opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .7s ease, transform .7s ease;}
+.section--order .order__copy .section__title{transition-delay:.0s;}
+.section--order .order__copy .order__price{transition-delay:.12s;}
+.section--order .order__copy .section__lead{transition-delay:.24s;}
+.section--order .order__form{transition-delay:.36s;}
+.section--order.order-revealed .order__copy .section__title,
+.section--order.order-revealed .order__copy .order__price,
+.section--order.order-revealed .order__copy .section__lead,
+.section--order.order-revealed .order__form{opacity:1;transform:none;pointer-events:auto;}
+.section--order .order__copy .section-number{opacity:1;transform:none;}
