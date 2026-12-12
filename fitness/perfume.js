@@ -55,8 +55,7 @@
   });
 
   // Reveal on scroll
-  const revealEls = Array.from(document.querySelectorAll('.hero__copy, .anatomy__copy, .spray__copy, .notes__copy, .details__copy, .note-group, .detail, .order__copy .section-number'));
-  // order copy/form are revealed after stump landing (see updateOrderScene)
+  const revealEls = Array.from(document.querySelectorAll('.hero__copy, .anatomy__copy, .spray__copy, .notes__copy, .details__copy, .order__copy, .order__form, .note-group, .detail'));
   revealEls.forEach((el, i) => {
     el.classList.add('reveal');
     el.style.transitionDelay = ((i % 6) * 0.08) + 's';
@@ -174,8 +173,6 @@
     document.documentElement.classList.add('no-webgl');
     if (canvas) canvas.style.display = 'none';
     if (fallback) fallback.style.display = 'flex';
-    const orderEl = document.getElementById('order');
-    if (orderEl) orderEl.classList.add('order-revealed');
     return;
   }
 
@@ -226,288 +223,18 @@
     bubbles: [], bubblesReady: false
   };
 
-  // --- Order stump/drop scene (section 07) ---
-  let stumpGroup = null, stumpTopY = 0;
-  let beansGroup = null, leavesGroup = null;
-  let dustPuffs = [];
-  let orderDrop = { inited:false, startY:0, contact:false, vy:0, y:0, landed:false, settled:0, shake:0, camShake:0, reveal:false, prevP:0, baseOffset:0.95, baseReady:false, BH:1, BW:0.7 };
-  // Guard functions for safe position/scale assignments
-  function isFin(n){ return typeof n==='number' && isFinite(n); }
-  function setFin(o,x,y,z){ if(o && isFin(x)&&isFin(y)&&isFin(z)) o.position.set(x,y,z); }
-  function scaleFin(o,s){ if(o && isFin(s) && s>0){ if(o.isGroup||o.isObject3D) o.scale.setScalar(s); } }
-  function safeWorldXForScreenFrac(frac, fallback){
-    try{
-      if (typeof worldXForScreenFrac === 'function') {
-        const v = worldXForScreenFrac(frac);
-        if (isFin(v)) return v;
-      }
-    }catch(e){}
-    return isFin(fallback) ? fallback : 0.55;
-  }
-  function stumpX(){ return safeWorldXForScreenFrac(0.76, 0.55); }
-  function orderProgress(){
-    const el = document.getElementById('order');
-    if(!el) return {p:0, vis:0};
-    const r = el.getBoundingClientRect();
-    const vh = Math.max(1, window.innerHeight||1);
-    const total = r.height + vh;
-    const passed = vh - r.top;
-    const raw = clamp(passed/Math.max(1,total), 0, 1);
-    const local = clamp((-r.top) / Math.max(1, r.height - vh*0.6), 0, 1);
-    const vis = clamp((vh - r.top) / Math.max(1, vh*0.5), 0, 1) * clamp((r.bottom) / Math.max(1, vh*0.5), 0, 1);
-    return {p:clamp(local,0,1), vis:clamp(vis,0,1), raw};
-  }
-  function isFin(n){ return typeof n==='number' && isFinite(n); }
-  function setFin(o,x,y,z){ if(o && isFin(x)&&isFin(y)&&isFin(z)) o.position.set(x,y,z); }
-  function scaleFin(o,s){ if(o && isFin(s) && s>0){ if(o.isGroup||o.isObject3D) o.scale.setScalar(s); } }
-  function safeWorldXForScreenFrac(frac, fallback){
-    try{
-      if (typeof worldXForScreenFrac === 'function') {
-        const v = worldXForScreenFrac(frac);
-        if (isFin(v)) return v;
-      }
-    }catch(e){}
-    return isFin(fallback) ? fallback : 0.55;
-  }
-  function bottleMetrics(){
-    try{
-      if (bottle) bottle.updateMatrixWorld(true);
-      const bb = new THREE.Box3().setFromObject(bottle || {});
-      let BH = bb.max.y - bb.min.y;
-      let BW = bb.max.x - bb.min.x;
-      if (!isFin(BH) || BH <= 0) { BH = 1.1; BW = 0.45; }
-      if (!isFin(BW) || BW <= 0) { BW = 0.45; }
-      return {bb, BH, BW};
-    }catch(e){
-      return {bb:new THREE.Box3(), BH:1.1, BW:0.45};
-    }
-  }
-  function ensureOrderBase(){
-    if(orderDrop.baseReady) return;
-    try{
-      const m = bottleMetrics();
-      orderDrop.BH = m.BH; orderDrop.BW = m.BW;
-      orderDrop.baseOffset = Math.max(0.2, isFin(bottle.position.y) ? bottle.position.y - m.bb.min.y : 0.95);
-      if(!isFin(orderDrop.baseOffset) || orderDrop.baseOffset<=0) orderDrop.baseOffset = 0.95;
-      orderDrop.baseReady = true;
-      console.info('[order-metrics]', { BH: orderDrop.BH, BW: orderDrop.BW, baseOffset: orderDrop.baseOffset });
-    }catch(e){
-      orderDrop.baseOffset = 0.95; orderDrop.BH=1.1; orderDrop.BW=0.45; orderDrop.baseReady=true;
-      console.info('[order-metrics]', { BH: orderDrop.BH, BW: orderDrop.BW, baseOffset: orderDrop.baseOffset, fallback:true });
-    }
-  }
-  function placeOnStump(){
-    if(!stumpGroup || !bottle) return;
-    if(!isFin(stumpTopY)) return;
-    try{
-      if (bottle) bottle.updateMatrixWorld(true);
-      const b2 = new THREE.Box3().setFromObject(bottle);
-      if(!isFin(b2.min.y)) return;
-      const dy = (stumpTopY - b2.min.y);
-      if(!isFin(dy)) return;
-      bottle.position.y += dy;
-    }catch(e){}
-  }
-  function makeStump(){
-    if (stumpGroup) return;
-    ensureOrderBase();
-    const BH = orderDrop.BH, BW = orderDrop.BW;
-    stumpGroup = new THREE.Group(); stumpGroup.name='stumpGroup';
-    const floorY = -0.975;
-    const stumpH = BH*0.30;
-    const stumpTopLocal = floorY + stumpH;
-    const barkMat = new THREE.MeshStandardMaterial({color:0x6b4a2f, roughness:0.95, metalness:0.02});
-    try{
-      const bc=document.createElement('canvas'); bc.width=128; bc.height=128; const bx=bc.getContext('2d');
-      bx.fillStyle='#7a5a3a'; bx.fillRect(0,0,128,128);
-      for(let i=0;i<260;i++){bx.strokeStyle='rgba(35,20,8,'+(0.18+Math.random()*0.28)+')'; bx.lineWidth=1+Math.random()*0.8; const x=Math.random()*128; bx.beginPath(); bx.moveTo(x,0); bx.lineTo(x+(Math.random()-0.5)*20,128); bx.stroke();}
-      const btex=new THREE.CanvasTexture(bc); btex.wrapS=btex.wrapT=THREE.RepeatWrapping; btex.repeat.set(2,1);
-      barkMat.map=btex; barkMat.bumpMap=btex; barkMat.bumpScale=0.06; barkMat.needsUpdate=true;
-    }catch(e){}
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(BW*0.75, BW*0.95, stumpH, 24), barkMat);
-    trunk.position.y = stumpTopLocal - stumpH/2;
-    stumpGroup.add(trunk);
-    const tc=document.createElement('canvas'); tc.width=256; tc.height=256; const tx=tc.getContext('2d');
-    tx.fillStyle='#8a6a45'; tx.fillRect(0,0,256,256);
-    for(let r=10;r<120;r+=8){tx.strokeStyle= (r%16===0)?'#5d3f28':'#7a5a3a'; tx.lineWidth= (r%16===0)?2.2:1.2; tx.beginPath(); tx.arc(128+(Math.random()-0.5)*4,128+(Math.random()-0.5)*4,r+(Math.random()-0.5)*2,0,Math.PI*2); tx.stroke();}
-    tx.strokeStyle='#4a321f'; tx.lineWidth=1.8;
-    for(let k=0;k<3;k++){const a=Math.random()*Math.PI*2; tx.beginPath(); tx.moveTo(128,128); tx.lineTo(128+Math.cos(a)*118,128+Math.sin(a)*118); tx.stroke();}
-    const ttex=new THREE.CanvasTexture(tc);
-    const topMat = new THREE.MeshStandardMaterial({map:ttex, color:0xd2b48c, roughness:0.8, metalness:0.02});
-    const topMesh = new THREE.Mesh(new THREE.CircleGeometry(BW*0.75, 32), topMat);
-    topMesh.rotation.x = -Math.PI/2;
-    topMesh.position.y = stumpTopLocal + 0.001;
-    stumpGroup.add(topMesh);
-    for(let i=0;i<4;i++){
-      const a = (i/4)*Math.PI*2 + Math.PI/4;
-      const root = new THREE.Mesh(new THREE.CylinderGeometry(BW*0.10, BW*0.05, BW*0.5, 10), barkMat.clone());
-      root.position.set(Math.cos(a)*(BW*0.78), floorY+0.03, Math.sin(a)*(BW*0.78));
-      root.rotation.z = Math.cos(a)*1.05;
-      root.rotation.x = Math.sin(a)*1.05;
-      stumpGroup.add(root);
-    }
-    const sc=document.createElement('canvas'); sc.width=128; sc.height=128; const sx=sc.getContext('2d');
-    const g=sx.createRadialGradient(64,64,8,64,64,64); g.addColorStop(0,'rgba(60,42,20,0.28)'); g.addColorStop(1,'rgba(60,42,20,0)');
-    sx.fillStyle=g; sx.fillRect(0,0,128,128);
-    const stex=new THREE.CanvasTexture(sc);
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(BW*3, BW*3), new THREE.MeshBasicMaterial({map:stex,transparent:true,depthWrite:false}));
-    shadow.rotation.x = -Math.PI/2;
-    shadow.position.y = floorY + 0.002;
-    stumpGroup.add(shadow);
+  // Smooth transform pipeline: phases set targets only; clamp touches x/y only.
+  const target = { x: 1.0, y: 0.0, scale: 1.0, camZ: 5.8, camY: 0.12, fov: 45, rotX: 0.08, rotY: 0.45 };
+  const cur    = { x: 1.0, y: 0.0, scale: 1.0, camZ: 5.8, camY: 0.12, fov: 45, rotX: 0.08, rotY: 0.45 };
+  let targetExplode = 0;
+  let currentExplode = 0;
 
-    stumpGroup.position.x = safeWorldXForScreenFrac(0.76, 0.55);
-    stumpGroup.position.y = 0;
-    stumpGroup.visible = false;
-    scene.add(stumpGroup);
-    stumpGroup.updateMatrixWorld(true);
-    // stumpTopY = trunk top in world y (group y is 0, trunk sits at stumpTopLocal - stumpH/2, top at stumpTopLocal)
-    stumpTopY = stumpTopLocal;
-    if (!isFin(stumpTopY)) stumpTopY = -0.6;
-
-    beansGroup = new THREE.Group(); beansGroup.name='beansGroup';
-    const beanMat = new THREE.MeshStandardMaterial({color:0x5a3a22, roughness:0.45, metalness:0.05});
-    const grooveMat = new THREE.MeshStandardMaterial({color:0x3d2715, roughness:0.8, metalness:0.02});
-    function xForFrac(frac){ return (frac - 0.5) * (BW * 5.2); }
-    const S = BH * 0.09;
-    const beanSlots = [
-      [xForFrac(0.08), stumpTopY + BH*0.90, -BW*0.20], [xForFrac(0.20), stumpTopY + BH*0.72, BW*0.12], [xForFrac(0.35), stumpTopY + BH*0.95, -BW*0.10],
-      [xForFrac(0.50), stumpTopY + BH*0.78, BW*0.16], [xForFrac(0.62), stumpTopY + BH*0.92, -BW*0.18], [xForFrac(0.75), stumpTopY + BH*0.74, BW*0.08], [xForFrac(0.88), stumpTopY + BH*0.88, -BW*0.12],
-      [xForFrac(0.15), stumpTopY + BH*0.42, BW*0.14], [xForFrac(0.85), stumpTopY + BH*0.38, -BW*0.14]
-    ];
-    for(let i=0;i<beanSlots.length;i++){
-      const g = new THREE.Group();
-      const b = new THREE.Mesh(new THREE.SphereGeometry(1,16,12), beanMat);
-      b.scale.set(S, S*0.65, S*0.8);
-      g.add(b);
-      const groove = new THREE.Mesh(new THREE.BoxGeometry(S*0.15, S*0.7, S*1.6), grooveMat);
-      groove.position.y = 0;
-      g.add(groove);
-      g.position.set(beanSlots[i][0], beanSlots[i][1], beanSlots[i][2]);
-      g.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
-      g.userData = { base:g.position.clone(), rot:new THREE.Vector3((Math.random()-.5)*0.35,(Math.random()-.5)*0.35,(Math.random()-.5)*0.25), phase:Math.random()*Math.PI*2 };
-      beansGroup.add(g);
-    }
-    beansGroup.visible = false;
-    scene.add(beansGroup);
-
-    leavesGroup = new THREE.Group(); leavesGroup.name='leavesGroup';
-    const leafMat = new THREE.MeshStandardMaterial({color:0xf7f3ea, roughness:0.85, metalness:0.0, transparent:true, opacity:0.9, side:THREE.DoubleSide});
-    const leafGeo = new THREE.PlaneGeometry(BH*0.22, BH*0.30, 1, 1);
-    const leafSlots = [
-      [xForFrac(0.12) - stumpGroup.position.x, stumpTopY + BH*0.55, BW*0.15], [xForFrac(0.30) - stumpGroup.position.x, stumpTopY + BH*0.30, -BW*0.10],
-      [-BW*0.55, stumpTopY + BH*0.28, BW*0.20], [BW*0.10, stumpTopY + BH*0.55, -BW*0.18], [BW*0.70, stumpTopY + BH*0.22, BW*0.10]
-    ];
-    for(let i=0;i<leafSlots.length;i++){
-      const m = new THREE.Mesh(leafGeo, leafMat.clone());
-      m.position.set(leafSlots[i][0], leafSlots[i][1], leafSlots[i][2]);
-      m.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
-      m.userData = { base:m.position.clone(), rot:new THREE.Vector3((Math.random()-.5)*0.6,(Math.random()-.5)*0.6,(Math.random()-.5)*0.4), phase:Math.random()*Math.PI*2 };
-      leavesGroup.add(m);
-    }
-    leavesGroup.visible = false;
-    scene.add(leavesGroup);
-  }
-  function spawnDust(){
-    if(!stumpGroup) return;
-    if(orderDrop.dustSpawned) return;
-    orderDrop.dustSpawned = true;
-    ensureOrderBase();
-    const BH = orderDrop.BH || 1.1;
-    const origin = new THREE.Vector3(stumpGroup.position.x, (isFin(stumpTopY)?stumpTopY:-0.6)+0.01, 0.05);
-    for(let i=0;i<8;i++){
-      const geo = new THREE.SphereGeometry(BH*0.015, 8, 8);
-      const mat = new THREE.MeshBasicMaterial({color:0xf7f3ea, transparent:true, opacity:0.55, depthWrite:false});
-      const m = new THREE.Mesh(geo, mat);
-      m.position.copy(origin);
-      m.userData = { v:new THREE.Vector3((Math.random()-0.5)*0.6, 0.35+Math.random()*0.45, (Math.random()-0.5)*0.35), life:0.8, max:0.8 };
-      scene.add(m); dustPuffs.push(m);
-    }
-  }
-  function updateOrderScene(dt){
-    if(!bottle) return;
-    makeStump();
-    ensureOrderBase();
-    const info = orderProgress();
-    const p = info.p; const vis = info.vis;
-    const mobile = (window.innerWidth||1200) < 768;
-    const sx = safeWorldXForScreenFrac(0.76, 0.55);
-    if(stumpGroup){ stumpGroup.visible = vis>0.02; if(isFin(sx)) stumpGroup.position.x = sx; stumpGroup.position.y = 0; }
-    if(beansGroup){ beansGroup.visible = vis>0.02; beansGroup.position.x = 0; beansGroup.position.y = 0; }
-    if(leavesGroup){ leavesGroup.visible = vis>0.02; if(isFin(sx)) leavesGroup.position.x = sx; leavesGroup.position.y = 0; }
-    const fade = clamp((vis-0.05)/0.2,0,1);
-    if(stumpGroup){
-      stumpGroup.traverse(o=>{ if(o.isMesh && o.material){ o.material.transparent=true; if(o.userData.baseOpacity==null) o.userData.baseOpacity = (o.material.opacity!=null?o.material.opacity:1); o.material.opacity = o.userData.baseOpacity * fade; }});
-    }
-    [beansGroup,leavesGroup].forEach(g=>{ if(!g) return; g.traverse(o=>{ if(o.material && 'opacity' in o.material){ o.material.transparent=true; if(o.userData.baseOpacity==null) o.userData.baseOpacity = (o.material.opacity!=null?o.material.opacity:1); o.material.opacity = o.userData.baseOpacity * fade; } }); });
-    const t = perfNow()*0.001;
-    const amp = mobile ? 0.6 : 1;
-    if(beansGroup && beansGroup.visible){
-      beansGroup.children.forEach((g,i)=>{ g.rotation.x += g.userData.rot.x*dt; g.rotation.y += g.userData.rot.y*dt; g.rotation.z += g.userData.rot.z*dt; g.position.y = g.userData.base.y + Math.sin(t*0.6 + g.userData.phase)*0.02; g.position.x = g.userData.base.x + Math.sin(t*0.4 + g.userData.phase)*0.02*amp; });
-    }
-    if(leavesGroup && leavesGroup.visible){
-      leavesGroup.children.forEach((m)=>{ m.rotation.x += m.userData.rot.x*dt; m.rotation.y += m.userData.rot.y*dt; m.rotation.z += m.userData.rot.z*dt; m.position.y = m.userData.base.y + Math.sin(t*0.8 + m.userData.phase)*0.03; m.position.x = m.userData.base.x + Math.cos(t*0.5 + m.userData.phase)*0.02*amp; });
-    }
-    for(let i=dustPuffs.length-1;i>=0;i--){
-      const m=dustPuffs[i]; const d=m.userData; d.life-=dt; d.v.y -= 0.6*dt; d.v.x*=0.96; d.v.z*=0.96; m.position.addScaledVector(d.v, dt); m.material.opacity = 0.55*clamp(d.life/d.max,0,1); if(d.life<=0){ m.visible=false; scene.remove(m); if(m.geometry) m.geometry.dispose(); if(m.material) m.material.dispose(); dustPuffs.splice(i,1);} }
-
-    const phaseInfo = getSectionPhaseInfo();
-    const orderWeight = (phaseInfo.weights && phaseInfo.weights.order) || 0;
-    const orderActive = orderWeight > 0.25 && vis>0.1;
-    const orderEl = document.getElementById('order');
-
-    // ---- Order scene objects visibility: stump, beans, leaves, dust ----
-    // Force show when entering section 07 viewport
-    if(vis > 0.05){
-      if(stumpGroup) stumpGroup.visible = true;
-      if(beansGroup) beansGroup.visible = true;
-      if(leavesGroup) leavesGroup.visible = true;
-    }
-    // If order active, always show all (covers drop/land/reveal)
-    if(orderActive || vis>0.2){
-      if(stumpGroup) stumpGroup.visible = true;
-      if(beansGroup) beansGroup.visible = true;
-      if(leavesGroup) leavesGroup.visible = true;
-    }
-    if(orderActive){
-      if(!isFin(stumpTopY)) stumpTopY = -0.6;
-      const endY = stumpTopY + (isFin(orderDrop.baseOffset)?orderDrop.baseOffset:0.95);
-      if(!orderDrop.inited){ orderDrop.inited=true; orderDrop.startY = endY + Math.max(orderDrop.BH*0.9, 1.0); orderDrop.y = orderDrop.startY; orderDrop.vy=0; orderDrop.contact=false; orderDrop.landed=false; orderDrop.settled=0; orderDrop.reveal=false; orderDrop.prevY = orderDrop.startY; orderDrop.dustSpawned=false; console.info('[order-drop-init]', {stumpTopY, endY, startY:orderDrop.startY, BH:orderDrop.BH, BW:orderDrop.BW, baseOffset:orderDrop.baseOffset}); }
-      const startY = Math.max(orderDrop.startY, endY + 0.8);
-      const tDrop = clamp(p / 0.55, 0, 1);
-      if(tDrop < 1 && !orderDrop.contact){
-        const eased = tDrop*tDrop;
-        orderDrop.y = lerp(startY, endY, eased);
-        orderDrop.vy = (orderDrop.y - (isFin(orderDrop.prevY)?orderDrop.prevY:orderDrop.y)) / Math.max(dt,0.016);
-        orderDrop.prevY = orderDrop.y;
-        bottle.rotation.z = lerp(bottle.rotation.z || 0, 0.04, 0.08);
-        if(tDrop >= 0.999){ orderDrop.contact=true; orderDrop.landed=true; orderDrop.vy = 0.15; orderDrop.y = endY - 0.015; spawnDust(); orderDrop.camShake=1.0; scaleFin(bottle, cur.scale*0.96); setTimeout(()=>{ if(bottle && isFin(cur.scale) && cur.scale>0) scaleFin(bottle, cur.scale); }, 120); }
-      } else {
-        const k=60, d=7;
-        const disp = orderDrop.y - endY;
-        const acc = -k*disp - d*orderDrop.vy;
-        orderDrop.vy += acc*dt;
-        orderDrop.y += orderDrop.vy*dt;
-        if(Math.abs(disp) < 0.002 && Math.abs(orderDrop.vy) < 0.01) orderDrop.settled = Math.min(1, orderDrop.settled + dt*1.5);
-        else orderDrop.settled = Math.max(0, orderDrop.settled - dt*0.5);
-        bottle.rotation.z = lerp(bottle.rotation.z || 0, 0, 0.12);
-      }
-      target.x = sx; cur.x += (sx - cur.x)*0.12; setFin(bottle, cur.x, bottle.position.y, 0);
-      target.y = orderDrop.y; cur.y = orderDrop.y; setFin(bottle, bottle.position.x, orderDrop.y, 0);
-      if(orderDrop.contact || tDrop >= 1){ placeOnStump(); cur.y = bottle.position.y; orderDrop.y = bottle.position.y; }
-      if(orderDrop.settled > 0.8 && isFin(bottle.position.y)){ bottle.position.y += Math.sin(t*1.6)*0.002; placeOnStump(); }
-      if(orderDrop.camShake>0){ orderDrop.camShake = Math.max(0, orderDrop.camShake - dt*2.5); const sh=(Math.random()-0.5)*0.004*orderDrop.camShake; if(isFin(sh)&&isFin(cur.camY)) { camera.position.x = sh; camera.position.y = cur.camY + sh; } else { camera.position.x += (0-camera.position.x)*0.1; } }
-      else { camera.position.x += (0-camera.position.x)*0.1; }
-      if((orderDrop.settled >= 0.6 || (orderDrop.landed && Math.abs(orderDrop.vy) < 0.02)) && !orderDrop.reveal){ placeOnStump(); orderDrop.reveal=true; if(orderEl){ orderEl.classList.add('order-revealed'); var oc=orderEl.querySelector('.order__copy'); if(oc) oc.classList.add('revealed'); } }
-    } else {
-      if(vis < 0.02 && orderDrop.inited && p < 0.1){ orderDrop.inited=false; orderDrop.landed=false; orderDrop.contact=false; orderDrop.settled=0; orderDrop.reveal=false; orderDrop.dustSpawned=false; if(orderEl){ orderEl.classList.remove('order-revealed'); var oc=orderEl.querySelector('.order__copy'); if(oc) oc.classList.remove('revealed'); } }
-      if(stumpGroup) stumpGroup.visible = vis>0.02;
-      if(beansGroup) beansGroup.visible = vis>0.02;
-      if(leavesGroup) leavesGroup.visible = vis>0.02;
-      camera.position.x += (0-camera.position.x)*0.1;
-    }
-    orderDrop.prevP = p;
+  function getScrollP() {
+    const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    return clamp(window.scrollY / h, 0, 1);
   }
 
+  /* -------------------- RIGHT SECTION NAVIGATION -------------------- */
   function initSectionNav() {
     const nav = document.getElementById('sectionNav');
     if (!nav) return;
@@ -2556,7 +2283,7 @@
     const xSpray = mobile ? 0 : worldXForScreenFrac(0.70);
     const xNotes = mobile ? 0 : worldXForScreenFrac(0.30);
     const xDetails = mobile ? 0 : worldXForScreenFrac(0.56, mobile?7.2:6.0, mobile?0.55:0.12); // details: gap between cards and art
-    const xOrder = mobile ? safeWorldXForScreenFrac(0.76, 0.55) : safeWorldXForScreenFrac(0.76, 0.55);  // order: stump on the right
+    const xOrder = mobile ? 0 : worldXForScreenFrac(0.515, mobile?7.0:5.8, mobile?0.50:0.05);  // order: gap between copy and form
     return {
       hero:    { x:xHero,    y: mobile?0.85:0.0,   scale: mobile?0.62:1.0,  camZ: mobile?7.2:5.8, camY: mobile?0.55:L.camY, zone:{minX:0.56,maxX:0.92,minY:0.14,maxY:0.86} },
       anatomy: { x:xAnat,    y: mobile?0.75:-0.05, scale: mobile?0.56:0.80, camZ: mobile?7.6:6.0, camY: mobile?0.55:0.0,   zone:{minX:0.52,maxX:0.94,minY:0.10,maxY:0.90} },
@@ -2665,22 +2392,10 @@
     cur.rotX += (target.rotX - cur.rotX) * 0.06;
     for (const k in cur) { if (!isFinite(cur[k])) cur[k] = target[k]; }
 
-    // Apply (single place) - use guard functions for safe assignment
-    const _orderW = (phaseInfo.weights && phaseInfo.weights.order) || 0;
-    const _orderActive = _orderW > 0.25;
-    if(!_orderActive){
-      setFin(bottle, cur.x, cur.y, 0);
-      scaleFin(bottle, cur.scale);
-      bottle.rotation.set( isFin(cur.rotX) ? cur.rotX : 0, isFin(cur.rotY) ? cur.rotY : 0, 0 );
-    } else {
-      // let updateOrderScene control x/y/z-tilt; still apply scale/rotation base smoothly
-      scaleFin(bottle, cur.scale);
-      bottle.rotation.x = isFin(cur.rotX) ? cur.rotX : 0;
-      bottle.rotation.y = isFin(cur.rotY) ? cur.rotY : 0;
-      // z handled by drop
-      if(isFin(cur.x)&&isFin(bottle.position.x)) bottle.position.x += (cur.x - bottle.position.x)*0.08;
-      // y handled by drop
-    }
+    // Apply (single place)
+    bottle.position.set(cur.x, cur.y, 0);
+    bottle.scale.setScalar(cur.scale);
+    bottle.rotation.set(cur.rotX, cur.rotY, 0);
 
     camera.position.set(0, cur.camY, cur.camZ);
     camera.fov = cur.fov;
@@ -2691,11 +2406,9 @@
     applyExplode(explodeVisual);
 
     // XY-only clamp (does NOT touch scale/camZ/target) + sync cur so no fight
-    if(!_orderActive){
-      clampBottleXYOnly(zone);
-      cur.x = bottle.position.x;
-      cur.y = bottle.position.y;
-    }
+    clampBottleXYOnly(zone);
+    cur.x = bottle.position.x;
+    cur.y = bottle.position.y;
 
     // Gold glow follows bottle
     try {
@@ -2805,9 +2518,6 @@
     });
   }
 
-  // Get current smooth scroll position (used by init and order scene)
-  function getScrollP(){ return smoothP; }
-
   function onResize() {
     if (!renderer || !camera) return;
     const w = window.innerWidth;
@@ -2867,7 +2577,6 @@
     updateSpray(dt, now);
     applyLayout();
     updateLiquid(dt);
-    updateOrderScene(dt);
     renderer.render(scene, camera);
   }
 
