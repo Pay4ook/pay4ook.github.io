@@ -230,10 +230,10 @@
   let stumpGroup = null, stumpTopY = 0;
   let beansGroup = null, leavesGroup = null;
   let dustPuffs = [];
-  let orderDrop = { inited:false, startY:0, contact:false, vy:0, y:0, landed:false, settled:0, shake:0, camShake:0, reveal:false, prevP:0 };
+  let orderDrop = { inited:false, startY:0, contact:false, vy:0, y:0, landed:false, settled:0, shake:0, camShake:0, reveal:false, prevP:0, bottleHalfH:0.95 };
   function stumpX(){
     const m = (window.innerWidth||1200) < 768;
-    return m ? worldXForScreenFrac(0.72) : worldXForScreenFrac(0.72);
+    return m ? worldXForScreenFrac(0.76) : worldXForScreenFrac(0.76);
   }
   function orderProgress(){
     const el = document.getElementById('order');
@@ -252,52 +252,63 @@
   function makeStump(){
     if (stumpGroup) return;
     stumpGroup = new THREE.Group(); stumpGroup.name='stumpGroup';
-    const envMap = scene.environment || scene.userData.fallbackEnv || null;
     const floorY = -0.975; // matches contact shadow plane
-    const top = floorY + 0.18;
+    const top = floorY + 0.30;
     stumpTopY = top; // top surface of stump
     const barkMat = new THREE.MeshStandardMaterial({color:0x6b4a2f, roughness:0.95, metalness:0.02});
-    // bark bump via canvas
+    // bark bump via canvas (stronger)
     try{
       const bc=document.createElement('canvas'); bc.width=128; bc.height=128; const bx=bc.getContext('2d');
       bx.fillStyle='#7a5a3a'; bx.fillRect(0,0,128,128);
-      for(let i=0;i<220;i++){bx.strokeStyle='rgba(40,25,10,'+(0.15+Math.random()*0.2)+')'; bx.lineWidth=1; const x=Math.random()*128; bx.beginPath(); bx.moveTo(x,0); bx.lineTo(x+(Math.random()-0.5)*10,128); bx.stroke();}
+      for(let i=0;i<260;i++){bx.strokeStyle='rgba(35,20,8,'+(0.18+Math.random()*0.28)+')'; bx.lineWidth=1+Math.random()*0.8; const x=Math.random()*128; bx.beginPath(); bx.moveTo(x,0); bx.lineTo(x+(Math.random()-0.5)*20,128); bx.stroke();}
       const btex=new THREE.CanvasTexture(bc); btex.wrapS=btex.wrapT=THREE.RepeatWrapping; btex.repeat.set(2,1);
-      barkMat.map=btex; barkMat.bumpMap=btex; barkMat.bumpScale=0.03; barkMat.needsUpdate=true;
+      barkMat.map=btex; barkMat.bumpMap=btex; barkMat.bumpScale=0.06; barkMat.needsUpdate=true;
     }catch(e){}
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.21,0.2,24), barkMat);
-    trunk.position.y = top - 0.1;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.32,0.30,24), barkMat);
+    trunk.position.y = top - 0.15;
     stumpGroup.add(trunk);
     // top cut
     const tc=document.createElement('canvas'); tc.width=256; tc.height=256; const tx=tc.getContext('2d');
     tx.fillStyle='#8a6a45'; tx.fillRect(0,0,256,256);
-    for(let r=8;r<120;r+=7){tx.strokeStyle= (r%14===0)?'#5d3f28':'#7a5a3a'; tx.lineWidth= (r%14===0)?2:1; tx.beginPath(); tx.arc(128+(Math.random()-0.5)*4,128+(Math.random()-0.5)*4,r+(Math.random()-0.5)*2,0,Math.PI*2); tx.stroke();}
-    tx.strokeStyle='#4a321f'; tx.lineWidth=1.5;
-    for(let k=0;k<3;k++){const a=Math.random()*Math.PI*2; tx.beginPath(); tx.moveTo(128,128); tx.lineTo(128+Math.cos(a)*110,128+Math.sin(a)*110); tx.stroke();}
+    for(let r=10;r<120;r+=8){tx.strokeStyle= (r%16===0)?'#5d3f28':'#7a5a3a'; tx.lineWidth= (r%16===0)?2.2:1.2; tx.beginPath(); tx.arc(128+(Math.random()-0.5)*4,128+(Math.random()-0.5)*4,r+(Math.random()-0.5)*2,0,Math.PI*2); tx.stroke();}
+    tx.strokeStyle='#4a321f'; tx.lineWidth=1.8;
+    for(let k=0;k<3;k++){const a=Math.random()*Math.PI*2; tx.beginPath(); tx.moveTo(128,128); tx.lineTo(128+Math.cos(a)*118,128+Math.sin(a)*118); tx.stroke();}
     const ttex=new THREE.CanvasTexture(tc);
     const topMat = new THREE.MeshStandardMaterial({map:ttex, color:0xd2b48c, roughness:0.8, metalness:0.02});
-    const topMesh = new THREE.Mesh(new THREE.CircleGeometry(0.16,28), topMat);
+    const topMesh = new THREE.Mesh(new THREE.CircleGeometry(0.24,32), topMat);
     topMesh.rotation.x = -Math.PI/2;
     topMesh.position.y = top + 0.001;
     stumpGroup.add(topMesh);
     // roots
     for(let i=0;i<4;i++){
-      const a = (i/4)*Math.PI*2 + 0.3;
-      const root = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.02,0.16,8), barkMat.clone());
-      root.position.set(Math.cos(a)*0.16, floorY+0.02, Math.sin(a)*0.16);
-      root.rotation.z = Math.cos(a)*0.9;
-      root.rotation.x = Math.sin(a)*0.9;
+      const a = (i/4)*Math.PI*2 + Math.PI/4;
+      const root = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.025,0.18,10), barkMat.clone());
+      root.position.set(Math.cos(a)*0.28, floorY+0.03, Math.sin(a)*0.28);
+      root.rotation.z = Math.cos(a)*1.05;
+      root.rotation.x = Math.sin(a)*1.05;
       stumpGroup.add(root);
     }
+    // contact shadow under stump
+    const sc=document.createElement('canvas'); sc.width=128; sc.height=128; const sx=sc.getContext('2d');
+    const g=sx.createRadialGradient(64,64,8,64,64,64); g.addColorStop(0,'rgba(60,42,20,0.28)'); g.addColorStop(1,'rgba(60,42,20,0)');
+    sx.fillStyle=g; sx.fillRect(0,0,128,128);
+    const stex=new THREE.CanvasTexture(sc);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.9), new THREE.MeshBasicMaterial({map:stex,transparent:true,depthWrite:false}));
+    shadow.rotation.x = -Math.PI/2;
+    shadow.position.y = floorY + 0.002;
+    stumpGroup.add(shadow);
+
     stumpGroup.position.x = stumpX();
     stumpGroup.visible = false;
     scene.add(stumpGroup);
-
-    // beans (upper band across section: left-top, center-top, right-top, center)
+    // beans: spread across full width (upper band + 2 middle)
     beansGroup = new THREE.Group(); beansGroup.name='beansGroup';
     const beanMat = new THREE.MeshStandardMaterial({color:0x6f4a2f, roughness:0.6, metalness:0.05});
+    function xForFrac(frac){ return (frac - 0.5) * 3.2; }
     const beanSlots = [
-      [-0.95, 1.05, -0.15], [-0.35, 1.25, 0.05], [0.25, 1.10, -0.10], [0.85, 1.30, 0.0], [0.05, 0.85, 0.12], [-0.65, 0.75, 0.08], [0.65, 0.78, -0.05]
+      [xForFrac(0.08), 1.25, -0.10], [xForFrac(0.20), 1.05, 0.05], [xForFrac(0.35), 1.30, -0.05],
+      [xForFrac(0.50), 1.10, 0.10], [xForFrac(0.62), 1.28, -0.12], [xForFrac(0.75), 1.08, 0.04], [xForFrac(0.88), 1.22, -0.06],
+      [xForFrac(0.15), 0.72, 0.08], [xForFrac(0.85), 0.68, -0.08]
     ];
     for(let i=0;i<beanSlots.length;i++){
       const g = new THREE.Group();
@@ -315,12 +326,13 @@
     beansGroup.visible = false;
     scene.add(beansGroup);
 
-    // leaves (around stump on right + one in center)
+    // leaves: 2 left, 3 around stump on right
     leavesGroup = new THREE.Group(); leavesGroup.name='leavesGroup';
     const leafMat = new THREE.MeshStandardMaterial({color:0xf7f3ea, roughness:0.85, metalness:0.0, transparent:true, opacity:0.9, side:THREE.DoubleSide});
     const leafGeo = new THREE.PlaneGeometry(0.08,0.11,1,1);
     const leafSlots = [
-      [0.20, 0.55, 0.10], [0.48, 0.35, -0.12], [-0.05, 0.75, 0.05], [0.35, 0.95, -0.05]
+      [xForFrac(0.12) - stumpX(), 0.85, 0.10], [xForFrac(0.30) - stumpX(), 0.60, -0.08],
+      [-0.22, 0.55, 0.12], [0.10, 0.82, -0.10], [0.32, 0.45, 0.06]
     ];
     for(let i=0;i<leafSlots.length;i++){
       const m = new THREE.Mesh(leafGeo, leafMat.clone());
@@ -382,8 +394,11 @@
     if(orderEl && !orderEl.classList.contains('order-revealed') && orderDrop.reveal) { /*keep*/ }
 
     if(orderActive){
-      const endY = stumpTopY + 0.95 + yOff; // bottle group origin offset so base sits on stump top
-      if(!orderDrop.inited){ orderDrop.inited=true; orderDrop.startY = (cur.y||target.y) + 0.9; orderDrop.y = orderDrop.startY; orderDrop.vy=0; orderDrop.contact=false; orderDrop.landed=false; orderDrop.settled=0; orderDrop.reveal=false; }
+      if(!orderDrop.baseReady){
+        try{ const box=new THREE.Box3().setFromObject(bottle); orderDrop.baseOffset = Math.max(0.2, bottle.position.y - box.min.y); orderDrop.bottleHalfH = Math.max(0.2, (box.max.y-box.min.y)/2); orderDrop.baseReady=true; }catch(e){ orderDrop.baseOffset = 0.95; orderDrop.baseReady=true; }
+      }
+      const endY = stumpTopY + orderDrop.baseOffset + yOff; // bottom of bottle sits on stump top (no gap)
+      if(!orderDrop.inited){ orderDrop.inited=true; orderDrop.startY = endY + 1.1; orderDrop.y = orderDrop.startY; orderDrop.vy=0; orderDrop.contact=false; orderDrop.landed=false; orderDrop.settled=0; orderDrop.reveal=false; orderDrop.prevY = orderDrop.startY; }
       // ensure start above
       const startY = Math.max(orderDrop.startY, endY + 0.8);
       const tDrop = clamp(p / 0.55, 0, 1); // 0..0.55 -> fall
@@ -416,11 +431,10 @@
       if(orderDrop.camShake>0){ orderDrop.camShake = Math.max(0, orderDrop.camShake - dt*2.5); camera.position.x = (Math.random()-0.5)*0.004*orderDrop.camShake; camera.position.y = cur.camY + (Math.random()-0.5)*0.004*orderDrop.camShake; }
       else { camera.position.x += (0-camera.position.x)*0.1; }
       // reveal (after contact/settle)
-      if((orderDrop.settled >= 0.6 || (orderDrop.landed && tDrop >= 0.999 && Math.abs(orderDrop.y - endY) < 0.03)) && !orderDrop.reveal){ orderDrop.reveal=true; if(orderEl) orderEl.classList.add('order-revealed'); }
+      if((orderDrop.settled >= 0.6 || (orderDrop.landed && tDrop >= 0.999 && Math.abs(orderDrop.y - endY) < 0.03)) && !orderDrop.reveal){ orderDrop.reveal=true; if(orderEl){ orderEl.classList.add('order-revealed'); var oc=orderEl.querySelector('.order__copy'); if(oc) oc.classList.add('revealed'); } }
     } else {
       // reset when leaving section upward far
-      if(orderEl) { /* keep revealed once shown? reset if scrolled way above */ }
-      if(vis < 0.02 && orderDrop.inited && p < 0.1){ orderDrop.inited=false; orderDrop.landed=false; orderDrop.contact=false; orderDrop.settled=0; orderDrop.reveal=false; if(orderEl) orderEl.classList.remove('order-revealed'); }
+      if(vis < 0.02 && orderDrop.inited && p < 0.1){ orderDrop.inited=false; orderDrop.landed=false; orderDrop.contact=false; orderDrop.settled=0; orderDrop.reveal=false; if(orderEl){ orderEl.classList.remove('order-revealed'); var oc=orderEl.querySelector('.order__copy'); if(oc) oc.classList.remove('revealed'); } }
       if(stumpGroup) stumpGroup.visible = vis>0.02;
       if(beansGroup) beansGroup.visible = vis>0.02;
       if(leavesGroup) leavesGroup.visible = vis>0.02;
@@ -2489,7 +2503,7 @@
     const xSpray = mobile ? 0 : worldXForScreenFrac(0.70);
     const xNotes = mobile ? 0 : worldXForScreenFrac(0.30);
     const xDetails = mobile ? 0 : worldXForScreenFrac(0.56, mobile?7.2:6.0, mobile?0.55:0.12); // details: gap between cards and art
-    const xOrder = mobile ? worldXForScreenFrac(0.72) : worldXForScreenFrac(0.72);  // order: stump on the right
+    const xOrder = mobile ? worldXForScreenFrac(0.76) : worldXForScreenFrac(0.76);  // order: stump on the right
     return {
       hero:    { x:xHero,    y: mobile?0.85:0.0,   scale: mobile?0.62:1.0,  camZ: mobile?7.2:5.8, camY: mobile?0.55:L.camY, zone:{minX:0.56,maxX:0.92,minY:0.14,maxY:0.86} },
       anatomy: { x:xAnat,    y: mobile?0.75:-0.05, scale: mobile?0.56:0.80, camZ: mobile?7.6:6.0, camY: mobile?0.55:0.0,   zone:{minX:0.52,maxX:0.94,minY:0.10,maxY:0.90} },

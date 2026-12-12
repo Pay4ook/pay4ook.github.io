@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1220">
+  <link rel="stylesheet" href="style.css?v=1221">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -333,37 +333,38 @@
       </div>
     </section>
 
-    <section class="section section--order" id="order" aria-labelledby="order-title">
-      <div class="section-wordmark section-wordmark--order" aria-hidden="true">РОЗА</div>
+        <section class="section section--order" id="order" aria-labelledby="order-title">
+      <div class="section-wordmark section-wordmark--order" aria-hidden="true">ЗАКАЗ</div>
       <div class="section__inner order">
         <div class="order__copy">
-          <p class="section-number">07 / ЗАКАЗ</p>
+          <p class="section-number">07 / Заказ</p>
           <h2 class="section__title" id="order-title">Оставьте<br><span class="gold">свой флакон</span></h2>
           <p class="order__price"><span class="order__price-value">18 900</span> <span class="order__price-currency">₽</span></p>
-          <p class="section__lead">50 мл, extrait de parfum. Доставка по России в плотной упаковке. Номер после подтверждения заказа.</p>
+          <p class="section__lead">50 мл, extrait de parfum. Доставка по России в тёмной упаковке. Старт после подтверждения заявки.</p>
 
+          <form class="order__form" id="orderForm" novalidate>
+            <div class="field">
+              <label class="field__label" for="orderName">Имя</label>
+              <input class="field__input" id="orderName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required>
+            </div>
+            <div class="field">
+              <label class="field__label" for="orderPhone">Телефон</label>
+              <input class="field__input" id="orderPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 ___ ___-__-__" required>
+            </div>
+            <div class="field field--row">
+              <label class="field__check">
+                <input type="checkbox" id="orderAgree" name="consent" required>
+                <span class="field__check-box" aria-hidden="true"></span>
+                <span class="field__check-text">Согласие с обработкой данных</span>
+              </label>
+            </div>
+            <button class="btn btn--gold btn--full" type="submit">
+              <span>Оформить предзаказ</span>
+            </button>
+            <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+          </form>
         </div>
-        <form class="order__form" id="orderForm" novalidate>
-          <div class="field">
-            <label class="field__label" for="orderName">Имя</label>
-            <input class="field__input" id="orderName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required>
-          </div>
-          <div class="field">
-            <label class="field__label" for="orderPhone">Телефон</label>
-            <input class="field__input" id="orderPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 ___ ___-__-__" required>
-          </div>
-          <div class="field field--row">
-            <label class="field__check">
-              <input type="checkbox" id="orderAgree" name="consent" required>
-              <span class="field__check-box" aria-hidden="true"></span>
-              <span class="field__check-text">Согласен с обработкой данных</span>
-            </label>
-          </div>
-          <button class="btn btn--gold btn--full" type="submit">
-            <span>Оформить предзаказ</span>
-          </button>
-          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
-        </form>
+        <div class="order__scene" aria-hidden="true"></div>
       </div>
     </section>
 
@@ -407,6 +408,6 @@
   </div>
 
   <script src="../vendor/three.min.js" defer></script>
-  <script src="perfume.js?v=1220" defer></script>
+  <script src="perfume.js?v=1221" defer></script>
 </body>
 </html>

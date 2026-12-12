@@ -894,8 +894,9 @@ body.notes-active .ing[data-note].is-active { opacity: 0.34; }
 /* ==========================================
    ORDER
    ========================================== */
-.order { align-items: flex-start; gap: 28px; flex-direction: column; max-width: 46%; }
-.order__copy { flex: 0 1 auto; max-width: 100%; min-width: 300px; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(236,231,223,0.04); }
+.order { display:grid; grid-template-columns: minmax(320px, 46%) minmax(0, 54%); align-items: start; gap: 28px; max-width: 100%; }
+.order__copy { min-width: 0; padding: clamp(18px,2.4vw,30px); position:relative; z-index:3; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(236,231,223,0.04); }
+.order__scene { min-height: 72vh; }
 .order__price {
   margin: 10px 0 24px;
   display: flex;
@@ -2146,16 +2147,17 @@ img, svg, canvas { max-width: 100%; }
 }
 
 /* Order reveal (after stump landing) */
-.section--order .order__copy .section__title,
 .section--order .order__copy .order__price,
 .section--order .order__copy .section__lead,
 .section--order .order__form{opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .7s ease, transform .7s ease;}
-.section--order .order__copy .section__title{transition-delay:.0s;}
-.section--order .order__copy .order__price{transition-delay:.12s;}
-.section--order .order__copy .section__lead{transition-delay:.24s;}
-.section--order .order__form{transition-delay:.36s;}
-.section--order.order-revealed .order__copy .section__title,
+.section--order .order__copy .order__price{transition-delay:.0s;}
+.section--order .order__copy .section__lead{transition-delay:.12s;}
+.section--order .order__form{transition-delay:.24s;}
 .section--order.order-revealed .order__copy .order__price,
 .section--order.order-revealed .order__copy .section__lead,
-.section--order.order-revealed .order__form{opacity:1;transform:none;pointer-events:auto;}
-.section--order .order__copy .section-number{opacity:1;transform:none;}
+.section--order.order-revealed .order__form,
+.section--order .order__copy.revealed .order__price,
+.section--order .order__copy.revealed .section__lead,
+.section--order .order__copy.revealed .order__form{opacity:1;transform:none;pointer-events:auto;}
+.section--order .order__copy .section-number,
+.section--order .order__copy .section__title{opacity:1;transform:none;pointer-events:auto;}
