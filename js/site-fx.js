@@ -1,9 +1,9 @@
 (function () {
-  var V = '1213';
+  var V = '1214';
   if (window.__siteFx === V) return;
   window.__siteFx = V;
   function boot() {
-    document.querySelectorAll('#reactor-bg,.works-bg,[class*="glow-blob"],[class*="constellation"],#reactor-badge').forEach(function (n) { n.remove(); });
+    document.querySelectorAll('#reactor-bg,.works-bg,[class*="glow-blob"],[class*="constellation"],#reactor-badge,#fx-badge').forEach(function (n) { n.remove(); });
     var css = '' +
       'html,body{background:#f5f0e8;}' +
       'main,footer{position:relative;z-index:1;}' +
@@ -118,6 +118,7 @@
       'STORE': 'https://t.me/Store12p_bot',
       'HEALT': 'https://t.me/healt12p_bot'
     };
+    var NAMES = { 'PCMASTER': 'PCMASTER', 'IRONFORGE': 'IRONFORGE', 'NOCTURNE': 'NOCTURNE', 'ЗЁРНА': 'Зёрна', 'ZERNA': 'Zerna', 'STORE': 'Store', 'HEALT': 'Healt' };
     function key(t) { t = (t || '').toUpperCase(); for (var k in MAP) { if (t.indexOf(k) !== -1) return k; } return null; }
 
     var works = document.getElementById('works');
@@ -147,9 +148,9 @@
         var url = k ? MAP[k] : null;
         if (url) {
           var a = document.createElement('a');
-          a.className = 'demo-card-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = k;
+          a.className = 'demo-card-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = NAMES[k];
           row.appendChild(a); a.appendChild(w);
-          var cta = document.createElement('span'); cta.className = 'demo-card-cta'; cta.textContent = 'открыть ↗'; a.appendChild(cta);
+          var cta = document.createElement('span'); cta.className = 'demo-card-cta'; cta.textContent = NAMES[k] + ' ↗'; a.appendChild(cta);
         } else { row.appendChild(w); }
       });
       seen.slice(3).forEach(function (w) { w.style.display = 'none'; });
@@ -160,14 +161,22 @@
     }
     function fixLinks() {
       if (!works) return;
-      Array.prototype.forEach.call(works.querySelectorAll('.projects-list a'), function (a) {
-        var row = a.closest('li,tr,[class*="row"],[class*="project"]') || a.parentNode;
-        var k = key(row.textContent); if (!k) return;
+      Array.prototype.forEach.call(works.querySelectorAll('a,button'), function (el) {
+        if (el.closest('.demo-card-link')) return;
+        if (el.dataset.fx === V) return;
+        var node = el, k = null, depth = 0;
+        while (node && node !== works && depth < 5) { k = key(node.textContent); if (k) break; node = node.parentElement; depth++; }
+        if (!k) return;
         var url = MAP[k];
-        var href = a.getAttribute('href') || '';
-        var bad = !href || href === '#' || href === '/' || /pay4ook\.github\.io\/?(index\.html)?(#.*)?$/.test(href);
-        if ((k === 'ЗЁРНА' || k === 'ZERNA') && !bad && href.indexOf('t.me') === -1) url = href;
-        if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        var href = el.getAttribute ? el.getAttribute('href') : null;
+        var bad = !href || href === '#' || href === '/' || /pay4ook\.github\.io\/?(index\.html)?(#.*)?$/.test(href || '');
+        if ((k === 'ЗЁРНА' || k === 'ZERNA') && href && !bad && href.indexOf('t.me') === -1) url = href;
+        if (!url) return;
+        if (el.tagName === 'A') { el.href = url; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+        else { el.removeAttribute('onclick'); el.onclick = function (ev) { ev.preventDefault(); window.open(url, '_blank', 'noopener'); }; }
+        var t = (el.textContent || '').trim();
+        if (t.length <= 18 && /демо|demo|открыть|open|↗/i.test(t)) el.textContent = NAMES[k] + ' ↗';
+        el.dataset.fx = V;
       });
     }
     buildRow(); fixLinks();
