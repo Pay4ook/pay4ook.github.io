@@ -321,40 +321,26 @@
   </section>
 
   <!-- ===== PROJECTS ===== -->
-  <section class="section section--compact" id="works" aria-labelledby="works-title">
-    <div class="works-bg" aria-hidden="true">
-      <div class="bg-star" style="top:8%;left:12%"></div>
-      <div class="bg-star" style="top:14%;left:28%"></div>
-      <div class="bg-star" style="top:6%;left:46%"></div>
-      <div class="bg-star" style="top:18%;left:63%"></div>
-      <div class="bg-star" style="top:10%;left:82%"></div>
-      <div class="bg-star" style="top:28%;left:8%"></div>
-      <div class="bg-star" style="top:32%;left:38%"></div>
-      <div class="bg-star" style="top:26%;left:72%"></div>
-      <div class="bg-star" style="top:42%;left:18%"></div>
-      <div class="bg-star" style="top:46%;left:52%"></div>
-      <div class="bg-star" style="top:38%;left:88%"></div>
-      <div class="bg-star" style="top:58%;left:10%"></div>
-      <div class="bg-star" style="top:56%;left:34%"></div>
-      <div class="bg-star" style="top:62%;left:60%"></div>
-      <div class="bg-star" style="top:54%;left:84%"></div>
-      <div class="bg-star" style="top:74%;left:22%"></div>
-      <div class="bg-star" style="top:78%;left:44%"></div>
-      <div class="bg-star" style="top:70%;left:76%"></div>
-      <div class="bg-star" style="top:88%;left:14%"></div>
-      <div class="bg-star" style="top:86%;left:66%"></div>
-      <div class="bg-glow" style="top:10%;left:20%"></div>
-      <div class="bg-glow" style="top:50%;left:70%"></div>
-      <div class="bg-glow" style="bottom:20%;left:30%"></div>
-      <div class="bg-glow" style="top:30%;left:80%"></div>
+    <section class="section section--compact" id="works" aria-labelledby="works-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">Projects</p>
+          <h2 id="works-title">Learning demos</h2>
+        </div>
+        <p class="section-head__aside">
+          I built these as learning projects to show different kinds of sites.
+          You don't have to judge by the first screen alone.
+        </p>
+      </div>
 
-      <div class="preview-window preview-window--pcmaster" data-anim="pcmaster" style="--base-rotate:-6deg;">
+      <div class="preview-window" style="--base-rotate:-2deg;">
         <div class="preview-window__bar">
           <span class="preview-window__dots"><i></i><i></i><i></i></span>
           <span class="preview-window__name">PCMASTER</span>
         </div>
         <div class="preview-window__screen">
-          <img src="/assets/screenshots/pcs-preview.jpg" alt="" loading="lazy" decoding="async" width="1400" height="900">
+          <img src="../assets/screenshots/pcs-preview.jpg" alt="PCMASTER preview" loading="lazy" decoding="async" width="1400" height="900">
         </div>
       </div>
 
@@ -364,7 +350,7 @@
           <span class="preview-window__name">IRONFORGE</span>
         </div>
         <div class="preview-window__screen">
-          <img src="/assets/screenshots/fitness-preview.jpg" alt="" loading="lazy" decoding="async" width="1400" height="900">
+          <img src="../assets/screenshots/fitness-preview.jpg" alt="IRONFORGE preview" loading="lazy" decoding="async" width="1400" height="900">
         </div>
       </div>
 
@@ -374,60 +360,27 @@
           <span class="preview-window__name">Zerna</span>
         </div>
         <div class="preview-window__screen">
-          <img src="/assets/screenshots/zerna-preview.jpg" alt="" loading="lazy" decoding="async" width="1400" height="900">
+          <img src="../assets/screenshots/zerna-preview.jpg" alt="Zerna preview" loading="lazy" decoding="async" width="1400" height="900">
         </div>
-      </div>
-
-      <div class="preview-window preview-window--store" data-anim="store" style="--base-rotate:6deg;">
-        <div class="preview-window__bar">
-          <span class="preview-window__dots"><i></i><i></i><i></i></span>
-          <span class="preview-window__name">Store</span>
-        </div>
-        <div class="preview-window__screen">
-          <img src="/assets/screenshots/store-preview.svg" alt="" loading="lazy" decoding="async" width="1200" height="800">
-        </div>
-      </div>
-
-      <div class="preview-window preview-window--healt" data-anim="healt" style="--base-rotate:-5deg;">
-        <div class="preview-window__bar">
-          <span class="preview-window__dots"><i></i><i></i><i></i></span>
-          <span class="preview-window__name">Healt</span>
-        </div>
-        <div class="preview-window__screen">
-          <img src="/assets/screenshots/healt-preview.svg" alt="" loading="lazy" decoding="async" width="1200" height="800">
-        </div>
-      </div>
-    </div>
-
-    <div class="wrap works__content">
-      <div class="section-head">
-        <div class="section-head__text">
-          <p class="eyebrow">Projects</p>
-          <h2 id="works-title">Learning demos</h2>
-        </div>
-        <p class="section-head__aside">
-          All projects are learning demos I built from scratch to show different types of site.
-          Their forms do not send data to a server.
-        </p>
       </div>
 
       <ol class="projects-list">
-        <li class="project-row reveal" style="--row-bg:url(/assets/screenshots/pcs-preview.jpg)">
+        <li class="project-row reveal" style="--row-bg:url(../assets/screenshots/pcs-preview.jpg)">
           <span class="project-row__num">01</span>
           <div class="project-row__info">
             <h3>PCMASTER</h3>
-            <p class="project-row__type">Custom PC store</p>
+            <p class="project-row__type">PC build landing page</p>
           </div>
           <div class="project-row__meta">
             <span class="project-row__stack">HTML, CSS, JS, Three.js</span>
             <a class="project-row__link" href="/pcs/" target="_blank" rel="noopener">
               <span class="project-row__preview project-row__preview--pcs" aria-hidden="true"></span>
-              Demo ↗
+              Open →
             </a>
           </div>
         </li>
 
-        <li class="project-row reveal" style="--row-bg:url(/assets/screenshots/fitness-preview.jpg)">
+        <li class="project-row reveal" style="--row-bg:url(../assets/screenshots/fitness-preview.jpg)">
           <span class="project-row__num">02</span>
           <div class="project-row__info">
             <h3>IRONFORGE</h3>
@@ -437,27 +390,27 @@
             <span class="project-row__stack">HTML, CSS, JS, Three.js</span>
             <a class="project-row__link" href="/fitness/" target="_blank" rel="noopener">
               <span class="project-row__preview project-row__preview--fitness" aria-hidden="true"></span>
-              Demo ↗
+              Open →
             </a>
           </div>
         </li>
 
-        <li class="project-row reveal" style="--row-bg:url(/assets/screenshots/zerna-preview.jpg)">
+        <li class="project-row reveal" style="--row-bg:url(../assets/screenshots/zerna-preview.jpg)">
           <span class="project-row__num">03</span>
           <div class="project-row__info">
-            <h3>Зёрна</h3>
-            <p class="project-row__type">Coffee shop &amp; pizzeria</p>
+            <h3>Zerna</h3>
+            <p class="project-row__type">Coffee shop &amp; menu</p>
           </div>
           <div class="project-row__meta">
             <span class="project-row__stack">HTML, CSS, JS, Schema.org</span>
             <a class="project-row__link" href="/zerna/" target="_blank" rel="noopener">
               <span class="project-row__preview project-row__preview--zerna" aria-hidden="true"></span>
-              Demo ↗
+              Open →
             </a>
           </div>
         </li>
 
-        <li class="project-row reveal" style="--row-bg:url(/assets/screenshots/store-preview.svg)">
+        <li class="project-row reveal" style="--row-bg:url(../assets/screenshots/store-preview.svg)">
           <span class="project-row__num">04</span>
           <div class="project-row__info">
             <h3>Store</h3>
@@ -467,12 +420,12 @@
             <span class="project-row__stack">Python, Telegram Bot API</span>
             <a class="project-row__link" href="https://t.me/Store12p_bot" target="_blank" rel="noopener">
               <span class="project-row__preview project-row__preview--store" aria-hidden="true"></span>
-              Open bot ↗
+              Open bot →
             </a>
           </div>
         </li>
 
-        <li class="project-row reveal" style="--row-bg:url(/assets/screenshots/healt-preview.svg)">
+        <li class="project-row reveal" style="--row-bg:url(../assets/screenshots/healt-preview.svg)">
           <span class="project-row__num">05</span>
           <div class="project-row__info">
             <h3>Healt</h3>
@@ -482,7 +435,7 @@
             <span class="project-row__stack">Python, Telegram Bot API</span>
             <a class="project-row__link" href="https://t.me/healt12p_bot" target="_blank" rel="noopener">
               <span class="project-row__preview project-row__preview--healt" aria-hidden="true"></span>
-              Open bot ↗
+              Open bot →
             </a>
           </div>
         </li>
@@ -664,6 +617,6 @@ Best way to reach me:</textarea>
     </p>
   </div>
 </footer>
-  <script src="../js/site-fx.js?v=1216" defer></script>
+  <script src="../js/site-fx.js?v=1217" defer></script>
 </body>
 </html>
