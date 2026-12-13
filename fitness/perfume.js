@@ -2371,7 +2371,7 @@
     const r = rough.getContext('2d');
     const rnd = makeRng(9137);
 
-    g.fillStyle = '#5d4028';
+    g.fillStyle = '#4a3220';
     g.fillRect(0, 0, S, S);
     b.fillStyle = '#808080';
     b.fillRect(0, 0, S, S);
@@ -2459,7 +2459,8 @@
     const roughnessMap = canvasTex(rough, false);
     [map, bumpMap, roughnessMap].forEach((t) => {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(2.2, 1);
+      t.repeat.set(3, 1);
+      t.anisotropy = 8;
     });
     return { map: map, bumpMap: bumpMap, roughnessMap: roughnessMap };
   }
@@ -2489,7 +2490,7 @@
     g.fillStyle = '#6a4c31';
     g.fill();
 
-    r.fillStyle = '#9e9e9e';
+    r.fillStyle = '#d9d9d9';
     r.fillRect(0, 0, S, S);
 
     const rings = 66;
@@ -2575,12 +2576,20 @@
       }
     }
 
-    // Pale sapwood grain at the outer 8%.
-    for (let i = 0; i < 260; i++) {
+    // Pale sapwood ring at the outer 6% (thin, not white).
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, R * 0.98, 0, Math.PI * 2);
+    g.arc(cx, cy, R * 0.94, 0, Math.PI * 2, true);
+    g.closePath();
+    g.fillStyle = 'rgba(201,168,120,0.55)';
+    g.fill();
+    g.restore();
+    for (let i = 0; i < 220; i++) {
       const a = rnd() * Math.PI * 2;
-      const r0 = R * (0.925 + rnd() * 0.06);
-      const len = R * (0.02 + rnd() * 0.045);
-      g.strokeStyle = 'rgba(150,116,72,' + (0.08 + rnd() * 0.12).toFixed(3) + ')';
+      const r0 = R * (0.94 + rnd() * 0.04);
+      const len = R * (0.01 + rnd() * 0.035);
+      g.strokeStyle = 'rgba(201,168,120,' + (0.08 + rnd() * 0.12).toFixed(3) + ')';
       g.lineWidth = 0.8 + rnd();
       g.beginPath();
       g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
@@ -2691,7 +2700,7 @@
     const barkMat = new THREE.MeshStandardMaterial({
       map: bark.map,
       bumpMap: bark.bumpMap,
-      bumpScale: 0.12,
+      bumpScale: 0.10,
       roughnessMap: bark.roughnessMap,
       roughness: 1.0,
       metalness: 0.0,
@@ -2700,7 +2709,7 @@
     const cutMat = new THREE.MeshStandardMaterial({
       map: cut.map,
       roughnessMap: cut.roughnessMap,
-      roughness: 1.0,
+      roughness: 0.85,
       metalness: 0.0,
       envMapIntensity: 0.5,
       polygonOffset: true,
@@ -2713,22 +2722,14 @@
     trunk.receiveShadow = shadowsOn;
     stumpGroup.add(trunk);
 
-    // Bark lip around the cut.
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(topR, BW * 0.035, 12, 64), barkMat);
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = -BW * 0.012;
-    rim.castShadow = shadowsOn;
-    rim.receiveShadow = shadowsOn;
-    stumpGroup.add(rim);
-
-    // Root flares, sunk into the trunk.
-    const rootGeo = new THREE.CylinderGeometry(BW * 0.05, BW * 0.14, BW * 0.6, 12, 1);
+    // Root flares, sunk into the trunk (short, tapered).
+    const rootGeo = new THREE.CylinderGeometry(BW * 0.03, BW * 0.16, BW * 0.45, 10, 1);
     for (let i = 0; i < 5; i++) {
       const piv = new THREE.Group();
       piv.rotation.y = (i / 5) * Math.PI * 2 + 0.35;
       const root = new THREE.Mesh(rootGeo, barkMat);
       root.rotation.z = -Math.PI / 2 - 0.32;
-      root.position.set(botR * 0.92, -H * 0.62, 0);
+      root.position.set(botR * 0.88, -H * 0.72, 0);
       root.castShadow = shadowsOn;
       root.receiveShadow = shadowsOn;
       piv.add(root);
@@ -2759,11 +2760,11 @@
     groundAO.renderOrder = 1;
     stumpGroup.add(groundAO);
 
-    // Ambience under the bottle on the cut.
+    // Dark AO under the bottle on the cut (no additive glare).
     const cutAO = new THREE.Mesh(
-      new THREE.PlaneGeometry(BW * 1.5, BW * 1.5),
+      new THREE.PlaneGeometry(BW * 1.1, BW * 0.7),
       new THREE.MeshBasicMaterial({
-        map: makeRadialTexture('rgba(30,20,10,0.40)', 'rgba(30,20,10,0.16)'),
+        map: makeRadialTexture('rgba(40,30,20,0.25)', 'rgba(40,30,20,0.0)'),
         transparent: true,
         depthWrite: false
       })
@@ -2773,26 +2774,11 @@
     cutAO.renderOrder = 3;
     stumpGroup.add(cutAO);
 
-    // Warm glass reflection in the wood.
-    const reflect = new THREE.Mesh(
-      new THREE.PlaneGeometry(BW * 0.9, BW * 0.5),
-      new THREE.MeshBasicMaterial({
-        map: makeRadialTexture('rgba(255,231,194,0.85)', 'rgba(255,214,160,0.28)'),
-        transparent: true,
-        opacity: 0.08,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      })
-    );
-    reflect.rotation.x = -Math.PI / 2;
-    reflect.position.y = 0.005;
-    reflect.renderOrder = 4;
-    stumpGroup.add(reflect);
-
     stumpGroup.visible = false;
     scene.add(stumpGroup);
     stumpGroup.updateMatrixWorld(true);
   }
+
 
 
   /* ---------------- chocolate ---------------- */
@@ -2821,56 +2807,33 @@
     return t;
   }
 
-  function makeChocolateBump() {
-    const c = document.createElement('canvas');
-    c.width = c.height = 256;
-    const g = c.getContext('2d');
-    g.fillStyle = '#808080';
-    g.fillRect(0, 0, 256, 256);
-    const rnd = makeRng(991);
-    for (let i = 0; i < 2200; i++) {
-      const x = rnd() * 256, y = rnd() * 256;
-      g.fillStyle = rnd() > 0.5 ? 'rgba(150,150,150,0.12)' : 'rgba(95,95,95,0.12)';
-      g.fillRect(x, y, 1 + rnd() * 2, 1 + rnd() * 2);
-    }
-    function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
-    // stamped rectangular frame (emboss) on the top face
-    g.strokeStyle = 'rgba(58,58,58,0.55)';
-    g.lineWidth = 10;
-    rr(34, 34, 188, 188, 18);
-    g.stroke();
-    g.strokeStyle = 'rgba(175,175,175,0.22)';
-    g.lineWidth = 4;
-    rr(42, 42, 172, 172, 14);
-    g.stroke();
-    const t = canvasTex(c, false);
-    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    return t;
-  }
-
   function makeChocolateMaterials() {
     const env = scene.environment || scene.userData.fallbackEnv || null;
-    const bump = makeChocolateBump();
-    const gloss = [0x38220f, 0x3a2313, 0x4a2c17].map((color) => new THREE.MeshPhysicalMaterial({
+    const bump = makeMicroNoise();
+    const gloss = [0x2b1608, 0x3a2313, 0x452a12].map((color) => new THREE.MeshPhysicalMaterial({
       color: color,
-      roughness: 0.18,
+      roughness: 0.22,
       metalness: 0.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      clearcoatRoughness: 0.08,
       bumpMap: bump,
-      bumpScale: 0.0012,
+      bumpScale: 0.002,
       envMap: env,
-      envMapIntensity: 1.8
+      envMapIntensity: 1.8,
+      specularIntensity: 1.0
     }));
+    // matte broken edge / crumbs (dark, no light map)
     const matte = new THREE.MeshStandardMaterial({
-      color: 0x5a3a22,
+      color: 0x24120a,
       roughness: 0.55,
       metalness: 0.0,
+      bumpMap: bump,
+      bumpScale: 0.002,
       envMap: env,
-      envMapIntensity: 0.55,
+      envMapIntensity: 0.4,
       flatShading: true
     });
-    return { gloss: gloss, matte: matte };
+    return { gloss, matte, env };
   }
 
   function makeSlabGeometry(size) {
@@ -2882,16 +2845,32 @@
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth: depth,
       bevelEnabled: true,
-      bevelThickness: size * 0.05,
-      bevelSize: size * 0.05,
-      bevelSegments: 2,
+      bevelThickness: size * 0.06,
+      bevelSize: size * 0.06,
+      bevelSegments: 3,
       curveSegments: 4,
       steps: 1
     });
+    // rotate so slab lies flat (Y up)
     geo.rotateX(-Math.PI / 2);
     geo.computeBoundingBox();
     geo.translate(0, -geo.boundingBox.min.y, 0);
+    geo.computeBoundingBox();
+    // top-face indentation (square stamp) ? depress center of top surface
+    const pos = geo.attributes.position;
+    const maxY = geo.boundingBox.max.y;
+    const innerW = w * 0.58;
+    const innerH = h * 0.58;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      if (y > maxY - size * 0.04 && Math.abs(x) < innerW / 2 && Math.abs(z) < innerH / 2) {
+        pos.setY(i, y - size * 0.04);
+      }
+    }
     geo.computeVertexNormals();
+    geo.computeBoundingBox();
     return geo;
   }
 
@@ -2930,7 +2909,6 @@
       g.fillStyle = col + (0.08 + rnd() * 0.14).toFixed(3) + ')';
       g.beginPath(); g.ellipse(x, y, r, r * (0.5 + rnd() * 0.6), rnd() * Math.PI, 0, Math.PI * 2); g.fill();
     }
-    // lighter longitudinal strokes near crease
     for (let i = 0; i < 80; i++) {
       const x = 118 + (rnd() - 0.5) * 30;
       const y = rnd() * 256;
@@ -2963,9 +2941,7 @@
       clearcoat: 0.9,
       clearcoatRoughness: 0.22,
       envMap: env,
-      envMapIntensity: 1.6,
-      sheen: 0.15,
-      sheenColor: new THREE.Color(0x8a6a45)
+      envMapIntensity: 1.6
     });
     m.color.multiplyScalar(tint);
     return m;
@@ -2995,25 +2971,27 @@
       mesh.userData.bobAmp = opts.bob || 0;
       mesh.userData.sway = opts.sway || 0;
       mesh.userData.baseRot = mesh.rotation.clone();
+      mesh.userData.baseScale = 1;
       chocGroup.add(mesh);
       chocPieces.push(mesh);
       return mesh;
     }
 
     function addBrokenCrumbs(around, count) {
-      // small matte shards near a broken edge
+      // cluster of small matte dark crumbs near a broken edge
       for (let i = 0; i < count; i++) {
-        const s = 0.012 + rng() * 0.018;
-        const geo = new THREE.BoxGeometry(s, s * 0.45, s * (0.6 + rng() * 0.5));
+        const s = 0.012 + rng() * 0.02;
+        const geo = new THREE.BoxGeometry(s, s * 0.45, s * (0.6 + rng() * 0.6));
         const m = mats.matte.clone();
         m.roughness = 0.55;
+        m.color.setHex(0x24120a);
         const mesh = new THREE.Mesh(geo, m);
         mesh.position.set(
           around.x + (rng() - 0.5) * 0.18,
-          around.y + 0.004 + rng() * 0.01,
+          around.y + 0.004 + rng() * 0.012,
           around.z + (rng() - 0.5) * 0.14
         );
-        mesh.rotation.set(rng() * 0.6, rng() * Math.PI, rng() * 0.6);
+        mesh.rotation.set(rng() * 0.8, rng() * Math.PI, rng() * 0.8);
         mesh.castShadow = shadowsOn;
         mesh.receiveShadow = shadowsOn;
         mesh.userData.kind = 'crumbMesh';
@@ -3041,23 +3019,23 @@
       return mesh;
     }
 
-    // 6 chocolate slabs (larger): 3 on the cut, 2 floating, 1 by roots.
-    const s1 = addSlab({ size: 0.18, color: 0, x: -0.34, y: 0.012, z: 0.18, rz: 0.08, ry: 0.5 });
-    const s2 = addSlab({ size: 0.16, color: 1, x: 0.30, y: 0.012, z: 0.24, rx: 0.08, ry: -0.25, rz: -0.26 }); // leans toward bottle
-    const s3 = addSlab({ size: 0.14, color: 2, x: -0.58, y: 0.01, z: -0.20, ry: 1.1 });
-    addBrokenCrumbs(s1.position, 7);
-    addBrokenCrumbs(s2.position, 6);
+    // 2 slabs on the cut (one leans against bottle), dark & glossy, large.
+    const s1 = addSlab({ size: 0.20, color: 0, x: -0.30, y: 0.012, z: 0.20, rx: 0.10, ry: 0.45, rz: 0.24 }); // leaning
+    const s2 = addSlab({ size: 0.16, color: 1, x: 0.46, y: 0.01, z: -0.18, ry: 1.2, rz: -0.06 });
+    addBrokenCrumbs(s1.position, 8);
+    addBrokenCrumbs(s2.position, 7);
 
-    // 2 floating slabs (bob, no orbit)
-    addSlab({ size: 0.13, color: 2, x: -0.72, y: 0.42, z: 0.10, rx: 0.5, ry: 0.9, rz: 0.2, bob: 0.02, sway: 0.05 });
-    addSlab({ size: 0.12, color: 0, x: 0.74, y: 0.36, z: -0.06, rx: -0.4, ry: 1.6, rz: -0.15, bob: 0.018, sway: 0.04 });
+    // 3 floating slabs near bottle at mid height (large, close) - bob only, no orbit.
+    addSlab({ size: 0.18, color: 2, x: -0.58, y: 0.42, z: 0.12, rx: 0.45, ry: 0.8, rz: 0.18, bob: 0.02, sway: 0.05 });
+    addSlab({ size: 0.16, color: 0, x: 0.62, y: 0.34, z: -0.04, rx: -0.35, ry: 1.5, rz: -0.12, bob: 0.018, sway: 0.04 });
+    addSlab({ size: 0.14, color: 1, x: -0.10, y: 0.62, z: -0.42, rx: 0.25, ry: 0.3, rz: 0.35, bob: 0.022, sway: 0.035 });
 
-    // 1 by roots on the ground
-    addSlab({ size: 0.15, color: 1, x: 1.08, y: -0.47, z: 0.36, rx: 0.08, ry: 2.2, rz: 0.05 });
+    // 1 slab by roots.
+    addSlab({ size: 0.18, color: 2, x: 0.95, y: -0.47, z: 0.34, rx: 0.08, ry: 2.2, rz: 0.05 });
 
     // Beans: 3 on cut, 5 floating (slow tumble), 2 by roots.
-    addBean({ s: 0.14, x: -0.10, y: 0.018, z: 0.42, rx: Math.PI * 0.5, ry: 0.3, rz: 0.15 }); // crease up
-    addBean({ s: 0.12, x: 0.58, y: 0.016, z: -0.06, rx: Math.PI * 0.5, ry: 1.2, rz: -0.1 });
+    addBean({ s: 0.14, x: -0.08, y: 0.018, z: 0.44, rx: Math.PI * 0.5, ry: 0.3, rz: 0.15 });
+    addBean({ s: 0.12, x: 0.60, y: 0.016, z: -0.06, rx: Math.PI * 0.5, ry: 1.2, rz: -0.1 });
     addBean({ s: 0.11, x: -0.02, y: 0.016, z: -0.46, rx: Math.PI * 0.5, ry: 2.1, rz: 0.05 });
 
     for (let i = 0; i < 5; i++) {
@@ -3076,7 +3054,7 @@
     addBean({ s: 0.13, x: -1.08, y: -0.47, z: 0.30, rx: Math.PI * 0.45, ry: 0.8, rz: 0.2 });
     addBean({ s: 0.11, x: 1.18, y: -0.48, z: -0.28, rx: Math.PI * 0.5, ry: 2.4, rz: -0.15 });
 
-    // Cocoa dust on the cut (around pieces).
+    // Cocoa dust on the cut (small, dark).
     const dustN = 20;
     const dg = new THREE.BufferGeometry();
     const dp = new Float32Array(dustN * 3);
@@ -3759,6 +3737,15 @@
     updateChocolate(dt, orderVis);
     updateAtmosphere(dt, orderVis);
     updateLiquid(dt);
+    // Guard: never let scene/order fades kill bottle glass/liquid visibility.
+    if (orderVis > 0.05) {
+      const skip = { spray:1, sprayMist:1, sprayHaze:1, caustic:1, bubbles:1 };
+      Object.keys(parts).forEach((k) => {
+        if (skip[k]) return;
+        const o = parts[k];
+        if (o && o.material && o.userData.baseOpacity !== undefined) o.material.opacity = o.userData.baseOpacity;
+      });
+    }
     try { renderer.render(scene, camera); } catch (e) { console.error('render', e); }
   }
 
