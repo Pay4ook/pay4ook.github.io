@@ -249,7 +249,7 @@
   function initSectionNav() {
     const nav = document.getElementById('sectionNav');
     if (!nav) return;
-    const sections = ['hero','anatomy','spray','helix','notes','details','order']
+    const sections = ['hero','anatomy','spray','notes','details','order']
       .map(id => document.getElementById(id)).filter(Boolean);
     const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
     if (!sections.length || !links.length) return;
@@ -278,38 +278,6 @@
     update();
   }
 
-  function initHelixParallax() {
-    const section = document.getElementById('helix');
-    if (!section) return;
-    const shots = Array.from(section.querySelectorAll('.helix-shot[data-parallax]'));
-    if (!shots.length) return;
-    const reduce = prefersReduced();
-
-    let raf = 0;
-    function apply() {
-      raf = 0;
-      const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      if (rect.bottom < -80 || rect.top > vh + 80) return;
-      const progress = (vh * 0.5 - (rect.top + rect.height * 0.5)) / (vh * 0.5 + rect.height * 0.5);
-      shots.forEach((shot) => {
-        const speed = parseFloat(shot.dataset.parallax || '0.05') || 0.05;
-        const y = reduce ? 0 : clamp(progress * speed * 220, -26, 26);
-        const x = reduce ? 0 : clamp(progress * speed * 42, -6, 6);
-        shot.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
-      });
-    }
-    function requestApply() {
-      if (raf) return;
-      raf = requestAnimationFrame(apply);
-    }
-
-    window.addEventListener('scroll', requestApply, { passive: true });
-    window.addEventListener('resize', requestApply, { passive: true });
-    requestApply();
-  }
-
-  /* -------------------- SCENE SETUP -------------------- */
   function init() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(DPR());
@@ -1690,163 +1658,6 @@
     if (reduce) renderStaticOnce(); else requestAnimationFrame(render);
   }
 
-  /* -------------------- Molecule scroll helix -------------------- */
-  function initScrollHelix() {
-    const canvas = document.getElementById('helixCanvas');
-    if (!canvas || !canvas.getContext) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const section = document.getElementById('helix');
-    if (!section) return;
-
-    const reduce = prefersReduced();
-    const POINT_COLOR = '#a67c52';
-    const GLOW_COLOR = 'rgba(166,124,82,.10)';
-    let width=0,height=0,dpr=1;
-    let mouse={x:-9999,y:-9999};
-    let idleSpin=0;
-
-    function resize(){
-      const rect=section.getBoundingClientRect();
-      width=Math.max(1, rect.width || window.innerWidth || 320);
-      height=Math.max(1, rect.height || (window.innerHeight||1)*.6 || 480);
-      dpr=Math.min(window.devicePixelRatio || 1, reduce ?1.5:2);
-      canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-    }
-
-    const scatterState = new Map(); // key -> damped outward offset + velocity; returns home when influence leaves
-    let activeInfluences = [];      // cursor + perfume `scroll-driven` influences for this frame
-    let frameDt = .016;
-    let lastRender = 0;
-    const PERFUME_REACTION_RADIUS = 150; // px threshold around perfume center
-    const PERFUME_MAX_PUSH = 28;         // outward impulse; closer perfume scatters harder
-    const SPRING_STIFFNESS = 70;         // spring back when influence disappears
-    const SPRING_DAMPING = 8;
-
-    function scatteredPoint(rawX,rawY,key){
-      key = key || 'point';
-      let state = scatterState.get(key);
-      if(!state){ state = { ox:0,oy:0,vx:0,vy:0 }; scatterState.set(key,state); }
-
-      let targetOx=0, targetOy=0;
-      activeInfluences.forEach(influence => {
-        const homeDx=rawX-influence.x, homeDy=rawY-influence.y;
-        const dist=Math.hypot(homeDx,homeDy)||1;
-        if(dist < influence.radius){
-          // outward unit vector; `push` scales with proximity: closer perfume scatters harder
-          const push=(1-dist/influence.radius) * influence.push;
-          targetOx += homeDx/dist * push;
-          targetOy += homeDy/dist * push;
-        }
-      });
-
-      const dt=clamp(frameDt,.001,.05);
-      state.vx += ((targetOx-state.ox)*SPRING_STIFFNESS - state.vx*SPRING_DAMPING) * dt;
-      state.vy += ((targetOy-state.oy)*SPRING_STIFFNESS - state.vy*SPRING_DAMPING) * dt;
-      state.ox += state.vx * dt;
-      state.oy += state.vy * dt;
-      return { x:rawX + state.ox, y:rawY + state.oy };
-    }
-
-    function drawRawPoint(x,y,size,glow){
-      ctx.save(); ctx.globalCompositeOperation='lighter';
-      if(glow){
-        ctx.beginPath();ctx.arc(x,y,size*3,0,Math.PI*2);ctx.fillStyle=GLOW_COLOR;ctx.fill();
-      }
-      // one accent color, 3-5px point threads; no white blowout.
-      const pointSize=clamp(size,3,5);
-      ctx.beginPath();ctx.arc(x,y,pointSize,0,Math.PI*2);ctx.fillStyle=POINT_COLOR;ctx.fill();ctx.restore();
-    }
-
-    function drawPoint(rawX,rawY,size,glow,key){
-      const scattered=scatteredPoint(rawX,rawY,key);
-      drawRawPoint(scattered.x,scattered.y,size,glow);
-    }
-
-    function render(){
-      if(!width || !height) resize();
-      ctx.clearRect(0,0,width,height);
-      const rect=section.getBoundingClientRect(); const vh=window.innerHeight||1;
-      const progress=clamp((vh - rect.top) / (rect.height + vh || 1),0,1);
-      const canvasRect=canvas.getBoundingClientRect();
-      const renderTime=performance.now();
-      frameDt=lastRender ? clamp((renderTime-lastRender)/1000,.001,.05):.016;
-      lastRender=renderTime;
-
-      activeInfluences=[];
-      if(mouse.x > -9000 && mouse.y > -9000){
-        activeInfluences.push({ x:mouse.x, y:mouse.y, radius:90, push:18, source:'cursor' });
-      }
-      // Perfume proximity: perfume center relative to this canvas; scroll moves it past points.
-      let perfumeRect=null;
-      try { perfumeRect=getBottleScreenRect(); } catch (e) {}
-      if(perfumeRect && isFinite(perfumeRect.cx) && isFinite(perfumeRect.cy)){
-        activeInfluences.push({
-          x: perfumeRect.cx - canvasRect.left,
-          y: perfumeRect.cy - canvasRect.top,
-          radius: PERFUME_REACTION_RADIUS,
-          push: PERFUME_MAX_PUSH,
-          source:'perfume'
-        });
-      }
-
-      if(!reduce) idleSpin += .00045; // slower idle spin; rotation remains scroll-driven
-      const phase=progress * Math.PI * 1.5 + idleSpin; // slower scroll-driven rotation
-
-      // ~150 rendered points: 40% strand1 + 40% strand2 + 20% crossbars.
-      const pointCount=reduce ? 75 : 150;
-      const strandN=Math.round(pointCount * .4); // two point threads
-      const rungN=Math.round(pointCount * .2);   // crossbars
-      const top=height*.12; const bottom=height*.88; const span=bottom-top;
-      const startX=width*.74; const endX=width*.18; // begin at perfume; curve left toward next text
-      const curveLeft=startX-endX;
-      const amp=Math.min(width*.055, 64); // local helix radius; axis curve supplies the leftward bend
-      const turns=4; // two helical turns across the shorter 60vh section
-
-      function axisX(t){ return startX - curveLeft * smoothstep(0,1,t); }
-      function axisY(t){ return top + span * t; }
-
-      function strandPoint(t,side){
-        const angle=t * Math.PI * turns + phase;
-        const sign=side===0 ? 1 : -1;
-        const x=axisX(t) + sign * Math.sin(angle) * amp;
-        const y=axisY(t);
-        const depth=Math.cos(angle); const size=3 + (depth + 1); // clamped to 3-5px in drawPoint
-        return {x,y,size};
-      }
-
-      // two point DNA strands + crossbars, curved left; cursor scatter + warm additive glow.
-      for(let i=0;i<strandN;i++){
-        const t=i/(strandN-1||1);
-        const a=strandPoint(t,0); drawPoint(a.x,a.y,a.size,true,'strand0:'+i);
-      }
-      for(let i=0;i<strandN;i++){
-        const t=i/(strandN-1||1);
-        const b=strandPoint(t,1); drawPoint(b.x,b.y,b.size,true,'strand1:'+i);
-      }
-      for(let i=0;i<rungN;i++){
-        const t=i/(rungN-1||1); const angle=t * Math.PI * turns + phase;
-        const x1=axisX(t) + Math.sin(angle)*amp; const x2=axisX(t) - Math.sin(angle)*amp; const y=axisY(t);
-        const x1s=scatteredPoint(x1,y,'rung'+i+':a'); const x2s=scatteredPoint(x2,y,'rung'+i+':b'); const y1s=x1s.y; const y2s=x2s.y;
-        ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=GLOW_COLOR; ctx.lineWidth=.5;
-        ctx.beginPath(); ctx.moveTo(x1s.x,y1s); ctx.lineTo(x2s.x,y2s); ctx.stroke(); ctx.restore();
-        drawPoint((x1+x2)/2,y,4,true,'rung'+i+':mid');
-      }
-      if(!reduce) requestAnimationFrame(render);
-    }
-
-    function renderStaticOnce(){ render(); }
-
-    window.addEventListener('pointermove',(e)=>{ const r=canvas.getBoundingClientRect(); mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top; if(reduce) renderStaticOnce(); });
-    window.addEventListener('pointerleave',()=>{mouse.x=-9999;mouse.y=-9999;if(reduce)renderStaticOnce();});
-    window.addEventListener('resize',()=>{resize();if(reduce)renderStaticOnce();});
-    window.addEventListener('scroll',()=>{if(reduce)renderStaticOnce();},{passive:true});
-    resize();
-    if(reduce) renderStaticOnce(); else requestAnimationFrame(render);
-  }
-
-  /* -------------------- DRAG / ROTATION -------------------- */
   function getBottleScreenRect() {
     // approximate bottle area for pointer capture decision
     if (!camera || !bottle) return null;
@@ -2035,6 +1846,8 @@
     const section = document.getElementById('anatomy');
     if (!section) return { ap: 0, inView: false, active: false };
     const r = section.getBoundingClientRect();
+    // If anatomy is above the viewport (scrolled past upward), force reset state.
+    if (r.bottom < 0) return { ap: 0, inView: false, active: false };
     const total = Math.max(1, r.height - window.innerHeight);
     const ap = clamp(-r.top / total, 0, 1);
     const inView = r.bottom > 0 && r.top < window.innerHeight;
@@ -3463,7 +3276,11 @@
 
     updateHeroIntro();
     const heroIntro = getHeroIntroProgress();
-    if (heroIntro.active) { applyHeroIntroPose(heroIntro.progress, mobile); return; }
+    if (heroIntro.active) {
+      if (currentExplode > 0.0001 || targetExplode > 0.0001) { targetExplode = 0; currentExplode = 0; applyExplode(0); }
+      applyHeroIntroPose(heroIntro.progress, mobile);
+      return;
+    }
 
     const phaseTargets = getPhaseTargets();
     const phaseInfo = getSectionPhaseInfo();
@@ -3990,9 +3807,7 @@
   // Init
   initHeroWordmark();
   init();
-  initScrollHelix();
   initSectionNav();
-  initHelixParallax();
   initOrderReveal();
 })();
 
