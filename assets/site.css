@@ -839,24 +839,26 @@ h3 {
   background: var(--accent);
   color: var(--on-accent);
 }
-.contact::before {
-  content: "";
+.contact::before { content: none; }
+.contact-smoke {
   position: absolute;
   z-index: 0;
-  inset: -22%;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  overflow: visible;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 38% 13% at 12% 54%, rgba(255,255,255,.58), transparent 74%),
-    radial-gradient(ellipse 34% 11% at 29% 39%, rgba(235,244,255,.62), transparent 76%),
-    radial-gradient(ellipse 42% 14% at 48% 57%, rgba(255,255,255,.48), transparent 76%),
-    radial-gradient(ellipse 35% 12% at 68% 40%, rgba(229,239,255,.58), transparent 75%),
-    radial-gradient(ellipse 40% 13% at 88% 58%, rgba(255,255,255,.52), transparent 76%),
-    radial-gradient(ellipse 25% 8% at 39% 24%, rgba(255,255,255,.32), transparent 78%),
-    radial-gradient(ellipse 28% 9% at 73% 76%, rgba(231,240,255,.34), transparent 78%);
-  filter: blur(13px) url("#contact-smoke-warp");
-  opacity: .78;
-  transform: rotate(-8deg) scale(1.12);
-  animation: contactClouds 46s ease-in-out infinite alternate;
+  opacity: .56;
+  mix-blend-mode: screen;
+}
+.contact-smoke .smoke-field { filter: url(#contact-smoke-filter); }
+.contact-smoke .smoke-field--fine {
+  filter: url(#contact-smoke-fine);
+  opacity: .48;
+}
+.contact > * { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .contact-smoke animate { display: none; }
 }
 .contact > * { position: relative; z-index: 1; }
 @keyframes contactClouds {
