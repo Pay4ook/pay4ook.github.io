@@ -1,5 +1,5 @@
 (function () {
-  var V = 'fog8';
+  var V = 'fog9';
   if (window.__fxFog === V) return;
   window.__fxFog = V;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,7 +21,7 @@
       '.fg-base{background:linear-gradient(180deg,#fcfaf6 0%,#f7f4ee 43%,#eeeae2 100%);transform:none;}',
       '.fg-smoke{filter:blur(44px);mix-blend-mode:multiply;}',
       '.s1{background-image:radial-gradient(48% 25% at 24% 34%,rgba(135,137,142,.30),rgba(135,137,142,0) 73%),radial-gradient(36% 18% at 42% 48%,rgba(165,157,147,.25),rgba(165,157,147,0) 72%),radial-gradient(42% 20% at 70% 38%,rgba(151,158,173,.17),rgba(151,158,173,0) 74%);opacity:.78;animation:fgDriftA 68s ease-in-out infinite alternate;}',
-      '.s2{background-image:radial-gradient(52% 27% at 78% 54%,rgba(139,145,157,.25),rgba(139,145,157,0) 73%),radial-gradient(38% 18% at 57% 42%,rgba(179,169,156,.27),rgba(179,169,156,0) 72%),radial-gradient(30% 16% at 32% 70%,rgba(128,139,168,.13),rgba(128,139,168,0) 75%);opacity:.76;animation:fgDriftB 82s ease-in-out infinite alternate,fgBreath 30s ease-in-out infinite alternate;}',
+      '.s2{background-image:radial-gradient(52% 27% at 78% 54%,rgba(139,145,157,.25),rgba(139,145,157,0) 73%),radial-gradient(38% 18% at 57% 42%,rgba(179,169,156,.27),rgba(179,169,156,0) 72%),radial-gradient(30% 16% at 32% 70%,rgba(128,139,168,.13),rgba(128,139,168,0) 75%);opacity:.68;animation:fgDriftB 82s ease-in-out infinite alternate;}',
       '.s3{background-image:radial-gradient(46% 23% at 46% 80%,rgba(158,151,143,.28),rgba(158,151,143,0) 73%),radial-gradient(34% 15% at 67% 72%,rgba(119,133,167,.16),rgba(119,133,167,0) 74%);opacity:.72;animation:fgDriftC 74s ease-in-out infinite alternate;}',
       '.s4{background-image:radial-gradient(34% 16% at 14% 66%,rgba(123,129,140,.23),rgba(123,129,140,0) 74%),radial-gradient(30% 13% at 35% 55%,rgba(190,181,168,.22),rgba(190,181,168,0) 75%);opacity:.65;animation:fgDriftB 96s ease-in-out infinite alternate;}',
       '.fg-high{filter:blur(34px);mix-blend-mode:screen;}',
@@ -32,7 +32,7 @@
       '.r2{background-image:radial-gradient(54% 9% at 50% 53%,rgba(151,151,154,.20),rgba(151,151,154,0) 72%),radial-gradient(34% 8% at 45% 55%,rgba(132,148,190,.17),rgba(132,148,190,0) 75%);opacity:.52;transform:translate3d(var(--mx,0px),var(--py,0px),0) rotate(15deg);animation:fgDriftC 92s ease-in-out infinite alternate;}',
       '.g1{background-image:radial-gradient(44% 34% at 65% 24%,rgba(117,139,202,.10),rgba(117,139,202,0) 73%);opacity:.85;animation:fgDriftA 54s ease-in-out infinite alternate;}',
       '.g2{background-image:radial-gradient(48% 38% at 28% 82%,rgba(168,160,151,.10),rgba(168,160,151,0) 74%);opacity:.8;animation:fgDriftC 63s ease-in-out infinite alternate;}',
-      '.fg-rays{background:linear-gradient(116deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.22) 49%,rgba(224,231,246,.16) 52%,rgba(255,255,255,0) 61%);mix-blend-mode:screen;opacity:.36;animation:fgRays 38s ease-in-out infinite alternate;transform:none;}',
+      '.fg-rays{background:linear-gradient(116deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.14) 49%,rgba(224,231,246,.10) 52%,rgba(255,255,255,0) 61%);mix-blend-mode:screen;opacity:.22;animation:none;transform:none;}',
       '.fg-grain{background-image:repeating-radial-gradient(circle at 20% 30%,rgba(100,105,118,.05) 0 1px,transparent 1px 4px);opacity:.12;mix-blend-mode:multiply;transform:none;}',
       '.fg-vig{background:radial-gradient(125% 95% at 50% 42%,rgba(0,0,0,0) 59%,rgba(77,83,99,.055) 100%);transform:none;}',
       '#fx-fog.lite .fg-smoke{filter:blur(36px);}',
@@ -40,6 +40,7 @@
       '#fx-fog.lite .fg-ribbon{filter:blur(19px);}',
       '#fx-fog.lite .s4,#fx-fog.lite .h2,#fx-fog.lite .r2{display:none;}',
       '#fx-fog.paused *{animation-play-state:paused!important;}',
+      '.bg-star{animation:none!important;opacity:.62!important;}',
       '@keyframes fgDriftA{from{background-position:8% 28%;}to{background-position:92% 64%;}}',
       '@keyframes fgDriftB{from{background-position:88% 38%;}to{background-position:12% 76%;}}',
       '@keyframes fgDriftC{from{background-position:38% 86%;}to{background-position:68% 16%;}}',
