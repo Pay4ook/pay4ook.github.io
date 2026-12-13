@@ -1,5 +1,5 @@
 (function () {
-  var V = '1220';
+  var V = '1221';
   if (window.__siteFx === V) return;
   window.__siteFx = V;
   function showErr(m) {
@@ -62,9 +62,9 @@
     var CFG = { PCMASTER: '', NOCTURNE: '', ZERNA: '' };
     var PFX = location.pathname.indexOf('/en/') === 0 ? '../' : '';
     var CAND = {
-      PCMASTER: ['assets/screens/pcmaster.png', 'assets/screens/pcmaster.jpg', 'assets/screenshots/pcmaster.png', 'assets/screenshots/pcmaster.jpg', 'assets/screens/pcs.png', 'assets/screens/pcs.jpg'],
-      NOCTURNE: ['assets/screens/nocturne.png', 'assets/screens/nocturne.jpg', 'assets/screens/fitness.png', 'assets/screens/fitness.jpg', 'assets/screenshots/nocturne.png', 'assets/screenshots/fitness.png'],
-      ZERNA: ['assets/screens/zerna.png', 'assets/screens/zerna.jpg', 'assets/screenshots/zerna.png', 'assets/screenshots/zerna.jpg', 'assets/screens/coffee.png', 'assets/screens/coffee.jpg']
+      PCMASTER: ['assets/screenshots/pcs-preview.jpg'],
+      NOCTURNE: ['assets/screenshots/nocturne-preview.jpg'],
+      ZERNA: ['assets/screenshots/zerna-preview.jpg']
     };
     function ph(n) { var c = document.createElement('canvas'); c.width = 640; c.height = 400; var x = c.getContext('2d'); x.fillStyle = '#f5f0e8'; x.fillRect(0, 0, 640, 400); x.strokeStyle = 'rgba(166,124,82,.4)'; x.lineWidth = 2; x.strokeRect(24, 24, 592, 352); x.fillStyle = '#a67c52'; x.font = '600 44px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 320, 200); return c.toDataURL(); }
     function pick(k, cb) { var list = (CFG[k] ? [CFG[k]] : CAND[k]); var i = 0; (function nx() { if (i >= list.length) { cb(null); return; } var im = new Image(); im.onload = function () { cb(PFX + list[i]); }; im.onerror = function () { i++; nx(); }; im.src = PFX + list[i]; })(); }
