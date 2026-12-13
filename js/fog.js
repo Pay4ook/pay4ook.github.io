@@ -1,55 +1,30 @@
 (function () {
-  var V = 'fog11';
-  if (window.__fxFog === V) return;
-  window.__fxFog = V;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function isLite() {
-    return window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4;
-  }
+  var VERSION = 'fog12';
+  if (window.__fxFog === VERSION) return;
+  window.__fxFog = VERSION;
 
   function boot() {
-    var old = document.getElementById('fx-fog');
-    if (old) old.remove();
-    var reactor = document.getElementById('reactor-bg');
-    if (reactor) reactor.remove();
+    var previous = document.getElementById('fx-fog');
+    if (previous) previous.remove();
 
-    var style = document.createElement('style');
+    var style = document.getElementById('fx-fog-style');
+    if (style) style.remove();
+
+    style = document.createElement('style');
+    style.id = 'fx-fog-style';
     style.textContent = [
-      '#fx-fog{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;isolation:isolate;}',
-      '#fx-fog>div{position:absolute;inset:-20%;will-change:transform;background-repeat:no-repeat;background-size:180% 170%;transform:translate3d(var(--mx,0px),var(--py,0px),0);}',
-      '.fg-base{background:linear-gradient(180deg,#fcfaf6 0%,#f7f4ee 43%,#eeeae2 100%);transform:none;}',
-      '.fg-smoke{filter:blur(44px);mix-blend-mode:multiply;}',
-      '.s1{background-image:radial-gradient(48% 25% at 24% 34%,rgba(135,137,142,.30),rgba(135,137,142,0) 73%),radial-gradient(36% 18% at 42% 48%,rgba(165,157,147,.25),rgba(165,157,147,0) 72%),radial-gradient(42% 20% at 70% 38%,rgba(151,158,173,.17),rgba(151,158,173,0) 74%);opacity:.78;animation:fgDriftA 68s ease-in-out infinite alternate;}',
-      '.s2{background-image:radial-gradient(52% 27% at 78% 54%,rgba(139,145,157,.25),rgba(139,145,157,0) 73%),radial-gradient(38% 18% at 57% 42%,rgba(179,169,156,.27),rgba(179,169,156,0) 72%),radial-gradient(30% 16% at 32% 70%,rgba(128,139,168,.13),rgba(128,139,168,0) 75%);opacity:.68;animation:fgDriftB 82s ease-in-out infinite alternate;}',
-      '.s3{background-image:radial-gradient(46% 23% at 46% 80%,rgba(158,151,143,.28),rgba(158,151,143,0) 73%),radial-gradient(34% 15% at 67% 72%,rgba(119,133,167,.16),rgba(119,133,167,0) 74%);opacity:.72;animation:fgDriftC 74s ease-in-out infinite alternate;}',
-      '.s4{background-image:radial-gradient(34% 16% at 14% 66%,rgba(123,129,140,.23),rgba(123,129,140,0) 74%),radial-gradient(30% 13% at 35% 55%,rgba(190,181,168,.22),rgba(190,181,168,0) 75%);opacity:.65;animation:fgDriftB 96s ease-in-out infinite alternate;}',
-      '.fg-high{filter:blur(34px);mix-blend-mode:screen;}',
-      '.h1{background-image:radial-gradient(36% 17% at 36% 29%,rgba(255,255,255,.72),rgba(255,255,255,0) 72%),radial-gradient(28% 12% at 55% 38%,rgba(226,232,246,.42),rgba(226,232,246,0) 74%);opacity:.68;animation:fgDriftC 58s ease-in-out infinite alternate;}',
-      '.h2{background-image:radial-gradient(40% 18% at 77% 48%,rgba(255,255,255,.66),rgba(255,255,255,0) 72%),radial-gradient(30% 13% at 58% 57%,rgba(222,229,244,.38),rgba(222,229,244,0) 74%);opacity:.62;animation:fgDriftA 76s ease-in-out infinite alternate;}',
-      '.fg-ribbon{filter:blur(27px);mix-blend-mode:multiply;}',
-      '.r1{background-image:radial-gradient(58% 10% at 50% 48%,rgba(126,134,151,.23),rgba(126,134,151,0) 72%),radial-gradient(38% 8% at 55% 45%,rgba(192,183,170,.24),rgba(192,183,170,0) 75%);opacity:.58;transform:translate3d(var(--mx,0px),var(--py,0px),0) rotate(-13deg);animation:fgDriftB 78s ease-in-out infinite alternate;}',
-      '.r2{background-image:radial-gradient(54% 9% at 50% 53%,rgba(151,151,154,.20),rgba(151,151,154,0) 72%),radial-gradient(34% 8% at 45% 55%,rgba(132,148,190,.17),rgba(132,148,190,0) 75%);opacity:.52;transform:translate3d(var(--mx,0px),var(--py,0px),0) rotate(15deg);animation:fgDriftC 92s ease-in-out infinite alternate;}',
-      '.g1{background-image:radial-gradient(44% 34% at 65% 24%,rgba(117,139,202,.10),rgba(117,139,202,0) 73%);opacity:.85;animation:fgDriftA 54s ease-in-out infinite alternate;}',
-      '.g2{background-image:radial-gradient(48% 38% at 28% 82%,rgba(168,160,151,.10),rgba(168,160,151,0) 74%);opacity:.8;animation:fgDriftC 63s ease-in-out infinite alternate;}',
-      '.fg-rays{background:linear-gradient(116deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.14) 49%,rgba(224,231,246,.10) 52%,rgba(255,255,255,0) 61%);mix-blend-mode:screen;opacity:.22;animation:none;transform:none;}',
-      '.fg-grain{background-image:repeating-radial-gradient(circle at 20% 30%,rgba(100,105,118,.05) 0 1px,transparent 1px 4px);opacity:.12;mix-blend-mode:multiply;transform:none;}',
-      '.fg-vig{background:radial-gradient(125% 95% at 50% 42%,rgba(0,0,0,0) 59%,rgba(77,83,99,.055) 100%);transform:none;}',
-      '#fx-fog.lite .fg-smoke{filter:blur(36px);}',
-      '#fx-fog.lite .fg-high{filter:blur(24px);}',
-      '#fx-fog.lite .fg-ribbon{filter:blur(19px);}',
-      '#fx-fog.lite .s4,#fx-fog.lite .h2,#fx-fog.lite .r2{display:none;}',
-      '#fx-fog.paused *{animation-play-state:paused!important;}',
-      '.bg-star{animation:none!important;opacity:.62!important;}',
-      '@keyframes fgDriftA{from{background-position:8% 28%;}to{background-position:92% 64%;}}',
-      '@keyframes fgDriftB{from{background-position:88% 38%;}to{background-position:12% 76%;}}',
-      '@keyframes fgDriftC{from{background-position:38% 86%;}to{background-position:68% 16%;}}',
-      '@keyframes fgBreath{from{opacity:.50;}to{opacity:.82;}}',
-      '@keyframes fgRays{from{opacity:.18;}to{opacity:.42;}}',
-      '@media(prefers-reduced-motion:reduce){#fx-fog *{animation:none!important;}}',
+      '#fx-fog{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;isolation:isolate;background:transparent;}',
+      '#fx-fog svg{position:absolute;width:125%;height:125%;left:-12.5%;top:-12.5%;overflow:visible;}',
+      '#fx-fog .smoke-flow{transform-box:fill-box;transform-origin:center;animation:smokeFloat 72s ease-in-out infinite alternate;will-change:transform;}',
+      '#fx-fog .smoke-flow.flow-b{animation-duration:94s;animation-direction:alternate-reverse;}',
+      '#fx-fog .smoke-flow.flow-c{animation-duration:116s;animation-delay:-31s;}',
+      '#fx-fog .smoke-core{fill:none;stroke:url(#fogBody);stroke-linecap:round;stroke-linejoin:round;filter:url(#fogSoft);}',
+      '#fx-fog .smoke-edge{fill:none;stroke:url(#fogEdge);stroke-linecap:round;stroke-linejoin:round;filter:url(#fogFine);}',
+      '@keyframes smokeFloat{0%{transform:translate3d(-2.5%,1.5%,0) scale(1.02) rotate(-1deg)}50%{transform:translate3d(1.5%,-1%,0) scale(1.06) rotate(1deg)}100%{transform:translate3d(3%,1%,0) scale(1.02) rotate(-.5deg)}}',
+      '@media(prefers-reduced-motion:reduce){#fx-fog .smoke-flow{animation:none!important;}}',
       'main,footer{position:relative;z-index:1;}',
       'header,.site-header{position:relative;z-index:50;}',
-      'section{background:transparent!important;}',
+      'section{background:transparent!important;}'
     ].join('');
     document.head.appendChild(style);
 
@@ -57,69 +32,55 @@
     fog.id = 'fx-fog';
     fog.setAttribute('aria-hidden', 'true');
     fog.innerHTML =
-      '<div class="fg-base"></div>' +
-      '<div class="fg-smoke s1" data-depth="1"></div>' +
-      '<div class="fg-smoke s2" data-depth="1.4"></div>' +
-      '<div class="fg-smoke s3" data-depth=".8"></div>' +
-      '<div class="fg-smoke s4" data-depth="1.8"></div>' +
-      '<div class="fg-high h1" data-depth="1.2"></div>' +
-      '<div class="fg-high h2" data-depth="1.6"></div>' +
-      '<div class="fg-ribbon r1" data-depth=".6"></div>' +
-      '<div class="fg-ribbon r2" data-depth="2"></div>' +
-      '<div class="fg-glow g1" data-depth=".5"></div>' +
-      '<div class="fg-glow g2" data-depth=".7"></div>' +
-      '<div class="fg-rays"></div><div class="fg-grain"></div><div class="fg-vig"></div>';
+      '<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<linearGradient id="fogBody" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#aeb6c7" stop-opacity="0"/>' +
+            '<stop offset=".22" stop-color="#aab1bf" stop-opacity=".22"/>' +
+            '<stop offset=".48" stop-color="#d0d3d9" stop-opacity=".34"/>' +
+            '<stop offset=".72" stop-color="#9ca8bd" stop-opacity=".19"/>' +
+            '<stop offset="1" stop-color="#aeb6c7" stop-opacity="0"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="fogEdge" x1="0" y1="1" x2="1" y2="0">' +
+            '<stop offset="0" stop-color="#fff" stop-opacity="0"/>' +
+            '<stop offset=".45" stop-color="#fff" stop-opacity=".36"/>' +
+            '<stop offset=".7" stop-color="#cbd4e5" stop-opacity=".2"/>' +
+            '<stop offset="1" stop-color="#fff" stop-opacity="0"/>' +
+          '</linearGradient>' +
+          '<filter id="fogSoft" x="-30%" y="-60%" width="160%" height="220%" color-interpolation-filters="sRGB">' +
+            '<feTurbulence type="fractalNoise" baseFrequency=".003 .012" numOctaves="2" seed="8" result="noise"/>' +
+            '<feDisplacementMap in="SourceGraphic" in2="noise" scale="58" xChannelSelector="R" yChannelSelector="G" result="warp"/>' +
+            '<feGaussianBlur in="warp" stdDeviation="19"/>' +
+          '</filter>' +
+          '<filter id="fogFine" x="-30%" y="-60%" width="160%" height="220%">' +
+            '<feTurbulence type="fractalNoise" baseFrequency=".004 .018" numOctaves="2" seed="17" result="noise"/>' +
+            '<feDisplacementMap in="SourceGraphic" in2="noise" scale="34"/>' +
+            '<feGaussianBlur stdDeviation="5"/>' +
+          '</filter>' +
+        '</defs>' +
+        '<g class="smoke-flow flow-a">' +
+          '<path class="smoke-core" stroke-width="210" opacity=".76" d="M-180 760 C80 610 120 420 360 470 S650 760 850 560 S1110 220 1320 360 S1540 640 1800 390"/>' +
+          '<path class="smoke-core" stroke-width="145" opacity=".68" d="M-140 420 C120 300 230 180 430 270 S700 510 900 340 S1180 100 1390 220 S1610 410 1810 210"/>' +
+          '<path class="smoke-edge" stroke-width="22" opacity=".55" d="M-160 690 C100 540 180 390 390 440 S660 680 870 500 S1130 190 1350 320 S1580 570 1800 340"/>' +
+          '<path class="smoke-edge" stroke-width="13" opacity=".48" d="M-130 370 C130 250 250 140 450 230 S710 460 920 300 S1190 70 1410 180 S1620 350 1810 170"/>' +
+        '</g>' +
+        '<g class="smoke-flow flow-b">' +
+          '<path class="smoke-core" stroke-width="180" opacity=".56" d="M-200 940 C120 760 280 650 480 710 S760 900 980 700 S1240 430 1450 560 S1660 760 1830 590"/>' +
+          '<path class="smoke-core" stroke-width="120" opacity=".54" d="M-160 120 C100 240 240 360 440 300 S730 80 930 210 S1210 460 1410 340 S1630 120 1810 280"/>' +
+          '<path class="smoke-edge" stroke-width="17" opacity=".42" d="M-180 900 C140 720 300 610 500 670 S780 850 1000 660 S1260 390 1470 520 S1680 710 1830 550"/>' +
+        '</g>' +
+        '<g class="smoke-flow flow-c">' +
+          '<path class="smoke-core" stroke-width="115" opacity=".42" d="M-150 560 C100 440 270 500 450 570 S760 680 940 500 S1190 260 1400 390 S1620 570 1810 430"/>' +
+          '<path class="smoke-edge" stroke-width="12" opacity=".38" d="M-140 530 C120 410 290 470 470 540 S780 640 960 470 S1210 230 1420 360 S1640 540 1810 400"/>' +
+        '</g>' +
+      '</svg>';
+
     document.body.insertBefore(fog, document.body.firstChild);
-
-    var layers = Array.prototype.slice.call(fog.querySelectorAll('[data-depth]'));
-    var lightLayers = Array.prototype.slice.call(fog.querySelectorAll('.s4,.h2,.r2'));
-    var tick = false;
-    var mx = 0;
-
-    function update() {
-      tick = false;
-      var y = window.scrollY || 0;
-      for (var i = 0; i < layers.length; i++) {
-        var depth = +layers[i].getAttribute('data-depth');
-        layers[i].style.setProperty('--py', (-y * .022 * depth).toFixed(1) + 'px');
-        layers[i].style.setProperty('--mx', (mx * 9 * depth).toFixed(1) + 'px');
-      }
-    }
-    function requestUpdate() {
-      if (!tick) {
-        tick = true;
-        requestAnimationFrame(update);
-      }
-    }
-    function applyLite() {
-      var lite = isLite();
-      fog.classList.toggle('lite', lite);
-      for (var i = 0; i < lightLayers.length; i++) {
-        lightLayers[i].style.display = lite ? 'none' : '';
-      }
-    }
-
-    applyLite();
-    if (!reduce) {
-      window.addEventListener('scroll', requestUpdate, {passive:true});
-      window.addEventListener('pointermove', function (e) {
-        mx = (e.clientX / Math.max(1, window.innerWidth) - .5) * 2;
-        requestUpdate();
-      }, {passive:true});
-      update();
-    }
-    window.addEventListener('resize', function () {
-      applyLite();
-      requestUpdate();
-    });
-    document.addEventListener('visibilitychange', function () {
-      fog.classList.toggle('paused', document.hidden);
-    });
-    console.info('[fog] ' + V + ' layers=' + fog.children.length + ' lite=' + isLite());
+    console.info('[fog] ' + VERSION + ' background smoke active');
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
   } else {
     boot();
   }
