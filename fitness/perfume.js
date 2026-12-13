@@ -184,6 +184,11 @@
 
   let renderer, scene, camera, bottle, spraySystem, sprayDrops, sprayLight, envRT = null;
   let parts = {};
+  let stumpGroup = null, stumpFade = 0;
+  let chocGroup = null, chocFade = 0, chocPieces = [], chocCrumbs = null;
+  let atmoGroup = null, atmoFade = 0, atmoDust = null, atmoBeam = null;
+  let shadowsOn = false;
+  let debugCam = null;
   let raf = 0;
   let running = false;
   let tPrev = 0;
@@ -202,6 +207,12 @@
   let rotY = 0.45;
   let rotX = 0.08;
   let autoRot = 0;
+  let orderVis = 0;
+  const mouseNdc = { x: 0, y: 0, tx: 0, ty: 0 };
+  window.addEventListener('pointermove', (e) => {
+    mouseNdc.tx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    mouseNdc.ty = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
+  }, { passive: true });
   let sprayCooldown = 0;
   let lastSprayPhase = false;
   let sprayBurst = 0;
@@ -308,8 +319,12 @@
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08; // luxury dark glass sweet spot
     renderer.setClearColor(0x000000, 0);
+    shadowsOn = !lowEndDevice();
+    renderer.shadowMap.enabled = shadowsOn;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xefe6d4, 9, 16);
     camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 60);
     camera.position.set(0, 0.15, 7.6);
     camera.lookAt(0, 0, 0);
@@ -317,8 +332,14 @@
     setupEnvironment();
     addLights();
     buildBottle();
+    measureBottleBase();
+    applyPartShadows();
     buildSpray();
+    buildStumpLanding();
+    makeChocolate();
+    buildOrderSpace();
     bindDrag();
+    renderer.compile(scene, camera);
 
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', onVis);
@@ -385,13 +406,34 @@
     const amb = new THREE.AmbientLight(0xffffff, 0.35); // soft ambient
     scene.add(amb);
 
+    // Sky/ground bounce keeps the stump and chocolate from going flat black.
+    scene.add(new THREE.HemisphereLight(0xf7ead6, 0x6b4a2f, 0.25));
+
     const key = new THREE.DirectionalLight(0xfff4e6, 1.4); // warm key
     key.position.set(4.5, 5.5, 5.5);
+    if (shadowsOn) {
+      key.castShadow = true;
+      const map = lowEndDevice() ? 1024 : 2048;
+      key.shadow.mapSize.set(map, map);
+      key.shadow.camera.left = -2.2;
+      key.shadow.camera.right = 2.2;
+      key.shadow.camera.top = 2.2;
+      key.shadow.camera.bottom = -2.2;
+      key.shadow.camera.near = 0.5;
+      key.shadow.camera.far = 24;
+      key.shadow.bias = -0.0005;
+      key.shadow.radius = 4;
+    }
     scene.add(key);
 
     const rim = new THREE.DirectionalLight(0xc8d4ff, 0.3); // cool rim
     rim.position.set(-4, 3.5, -4.5);
     scene.add(rim);
+
+    // Specular kick for chocolate/bean gloss (no shadows).
+    const glossKick = new THREE.DirectionalLight(0xfff0dd, 0.6);
+    glossKick.position.set(2, 3, 4);
+    scene.add(glossKick);
 
     sprayLight = new THREE.PointLight(0xffe9c4, 0, 7); // manual spray only; no permanent glow
     sprayLight.position.set(0.25, 2.2, 0.6);
@@ -658,6 +700,10 @@
     glass.renderOrder = 8;
     bottle.add(glass);
     parts.glass = glass;
+
+    // Authoritative bottle dimensions for props that must sit on its base.
+    // (Bounding boxes of the group also include wide flat shadow decals.)
+    bottle.userData.baseDims = { w: BW, h: BH, d: BD, bottom: bodyY - BH/2 };
 
     // Crisp silhouette: real glass reads by its edges, not by fill.
     const edgeMat = new THREE.LineBasicMaterial({
@@ -1816,6 +1862,7 @@
     return { x: cx - bw/2, y: cy - bh/2, w: bw, h: bh, cx, cy };
   }
   function isOverBottle(clientX, clientY) {
+    if (orderVis > 0.3) return false;
     const r = getBottleScreenRect();
     if (!r) return false;
     return clientX >= r.x && clientX <= r.x + r.w && clientY >= r.y && clientY <= r.y + r.h;
@@ -2273,6 +2320,1119 @@
     return camera.position.x + dir.x * dist;
   }
 
+  /* -------------------- ORDER SCENE: WOOD STUMP, CHOCOLATE, ATMOSPHERE -------------------- */
+
+  function makeRng(seed) {
+    let s = (seed >>> 0) || 1;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function lowEndDevice() {
+    return isMobile() || (navigator.hardwareConcurrency || 8) <= 4;
+  }
+
+  function canvasTex(canvas, srgb) {
+    const t = new THREE.CanvasTexture(canvas);
+    if (srgb) {
+      if ('colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace;
+      else t.encoding = THREE.sRGBEncoding;
+    }
+    t.anisotropy = 8;
+    return t;
+  }
+
+  function makeRadialTexture(inner, mid) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
+    g.addColorStop(0, inner);
+    g.addColorStop(0.55, mid);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return canvasTex(c, true);
+  }
+
+  /* Bark: colour + bump + roughness share one winding pattern so the relief lines up. */
+  function makeBarkMaps() {
+    const S = 1024;
+    const color = document.createElement('canvas');
+    const bump = document.createElement('canvas');
+    const rough = document.createElement('canvas');
+    color.width = color.height = S;
+    bump.width = bump.height = S;
+    rough.width = rough.height = S;
+    const g = color.getContext('2d');
+    const b = bump.getContext('2d');
+    const r = rough.getContext('2d');
+    const rnd = makeRng(9137);
+
+    g.fillStyle = '#5d4028';
+    g.fillRect(0, 0, S, S);
+    b.fillStyle = '#808080';
+    b.fillRect(0, 0, S, S);
+    r.fillStyle = '#d2d2d2';
+    r.fillRect(0, 0, S, S);
+
+    function ridge(ctx, x, amp, freq, ph, w) {
+      ctx.beginPath();
+      for (let y = -12; y <= S + 12; y += 8) {
+        const xx = x + Math.sin(y * freq + ph) * amp + Math.sin(y * freq * 2.31 + ph * 1.7) * amp * 0.35;
+        if (y === -12) ctx.moveTo(xx, y);
+        else ctx.lineTo(xx, y);
+      }
+      ctx.lineWidth = w;
+      ctx.stroke();
+    }
+
+    // Long vertical ridges and grooves.
+    for (let i = 0; i < 150; i++) {
+      const x = rnd() * S;
+      const w = 1.5 + rnd() * 4.5;
+      const amp = 3 + rnd() * 14;
+      const freq = 0.003 + rnd() * 0.012;
+      const ph = rnd() * 6.283;
+      const dark = rnd() > 0.45;
+      const a = 0.16 + rnd() * 0.34;
+      g.strokeStyle = dark ? 'rgba(44,29,15,' + a.toFixed(3) + ')' : 'rgba(128,94,60,' + (a * 0.9).toFixed(3) + ')';
+      ridge(g, x, amp, freq, ph, w);
+      b.strokeStyle = dark ? 'rgba(35,35,35,' + (0.45 + a).toFixed(3) + ')' : 'rgba(215,215,215,' + (0.25 + a).toFixed(3) + ')';
+      ridge(b, x, amp, freq, ph, w);
+      r.strokeStyle = dark ? 'rgba(255,255,255,0.28)' : 'rgba(150,150,150,0.22)';
+      ridge(r, x, amp, freq, ph, w);
+    }
+
+    // Horizontal checks and cracks.
+    for (let i = 0; i < 26; i++) {
+      const y = rnd() * S;
+      const x0 = rnd() * S;
+      const len = 40 + rnd() * 150;
+      const slope = (rnd() - 0.5) * 0.5;
+      const pts = [];
+      for (let k = 0; k <= 7; k++) {
+        pts.push([x0 + (len * k) / 7, y + slope * (len * k) / 7 + (rnd() - 0.5) * 7]);
+      }
+      const lw = 1 + rnd() * 1.6;
+      g.strokeStyle = 'rgba(26,17,9,' + (0.3 + rnd() * 0.35).toFixed(3) + ')';
+      g.lineWidth = lw;
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0], pts[k][1]);
+      g.stroke();
+      b.strokeStyle = 'rgba(30,30,30,0.55)';
+      b.lineWidth = lw;
+      b.beginPath();
+      b.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length; k++) b.lineTo(pts[k][0], pts[k][1]);
+      b.stroke();
+    }
+
+    // Speckle and broad tonal blotches.
+    for (let i = 0; i < 4200; i++) {
+      const x = rnd() * S;
+      const y = rnd() * S;
+      const s = 0.6 + rnd() * 1.8;
+      const dark = rnd() > 0.5;
+      g.fillStyle = dark
+        ? 'rgba(22,15,8,' + (0.05 + rnd() * 0.14).toFixed(3) + ')'
+        : 'rgba(150,116,80,' + (0.05 + rnd() * 0.12).toFixed(3) + ')';
+      g.fillRect(x, y, s, s);
+    }
+    for (let i = 0; i < 36; i++) {
+      const x = rnd() * S;
+      const y = rnd() * S;
+      const rad = 40 + rnd() * 150;
+      const grad = g.createRadialGradient(x, y, 0, x, y, rad);
+      const dark = rnd() > 0.5;
+      grad.addColorStop(0, dark ? 'rgba(20,13,7,0.10)' : 'rgba(170,132,92,0.08)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+
+    const map = canvasTex(color, true);
+    const bumpMap = canvasTex(bump, false);
+    const roughnessMap = canvasTex(rough, false);
+    [map, bumpMap, roughnessMap].forEach((t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(2.2, 1);
+    });
+    return { map: map, bumpMap: bumpMap, roughnessMap: roughnessMap };
+  }
+
+  /* Cut face: bark rim, pale sapwood, wobbly growth rings, a knot and radial cracks. */
+  function makeCutMaps() {
+    const S = 1024;
+    const cx = S / 2;
+    const cy = S / 2;
+    const R = S / 2;
+    const color = document.createElement('canvas');
+    const rough = document.createElement('canvas');
+    color.width = color.height = S;
+    rough.width = rough.height = S;
+    const g = color.getContext('2d');
+    const r = rough.getContext('2d');
+    const rnd = makeRng(5501);
+
+    g.fillStyle = '#4a3220';
+    g.fillRect(0, 0, S, S);
+    g.beginPath();
+    g.arc(cx, cy, R, 0, Math.PI * 2);
+    g.fillStyle = '#c9a878';
+    g.fill();
+    g.beginPath();
+    g.arc(cx, cy, R * 0.92, 0, Math.PI * 2);
+    g.fillStyle = '#6a4c31';
+    g.fill();
+
+    r.fillStyle = '#9e9e9e';
+    r.fillRect(0, 0, S, S);
+
+    const rings = 66;
+    for (let i = 0; i < rings; i++) {
+      const t = i / (rings - 1);
+      const rr = R * (0.035 + 0.86 * t);
+      const amp = 2.5 + (i % 6) * 1.4;
+      const k = 5 + (i % 5);
+      const pts = [];
+      for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.022) {
+        const rad = rr + Math.sin(a * k + i * 1.31) * amp + Math.sin(a * 3.1 + i * 0.47) * 1.6;
+        pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]);
+      }
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (let p = 1; p < pts.length; p++) g.lineTo(pts[p][0], pts[p][1]);
+      g.strokeStyle = i % 2 === 0 ? '#8a6a45' : '#5d3f28';
+      g.globalAlpha = 0.42 + (i % 3) * 0.08;
+      g.lineWidth = 2.2 + (i % 5 === 0 ? 1.6 : 0) + t * 2.5;
+      g.stroke();
+
+      r.beginPath();
+      r.moveTo(pts[0][0], pts[0][1]);
+      for (let p = 1; p < pts.length; p++) r.lineTo(pts[p][0], pts[p][1]);
+      r.strokeStyle = i % 2 === 0 ? 'rgba(120,120,120,0.22)' : 'rgba(185,185,185,0.3)';
+      r.lineWidth = g.lineWidth;
+      r.stroke();
+    }
+    g.globalAlpha = 1;
+
+    // Knot with its own tight rings.
+    const kx = cx + R * 0.42;
+    const ky = cy - R * 0.31;
+    for (let i = 10; i >= 0; i--) {
+      const rr = R * 0.012 + i * R * 0.021;
+      g.beginPath();
+      g.ellipse(kx, ky, rr * 1.18, rr, 0.35, 0, Math.PI * 2);
+      g.strokeStyle = i === 0 ? '#2c1c10' : (i % 2 ? '#4a321f' : '#8a6a45');
+      g.globalAlpha = i === 0 ? 0.9 : 0.5;
+      g.lineWidth = 2 + (i % 3);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+
+    // Radial cracks with small branches.
+    for (let c = 0; c < 4; c++) {
+      let ang = 0.6 + c * 1.47 + rnd() * 0.4;
+      let x = cx + Math.cos(ang) * R * 0.12;
+      let y = cy + Math.sin(ang) * R * 0.12;
+      const crack = [[x, y]];
+      for (let s = 1; s <= 9; s++) {
+        ang += (rnd() - 0.5) * 0.5;
+        const step = R * (0.05 + rnd() * 0.06);
+        x += Math.cos(ang) * step;
+        y += Math.sin(ang) * step;
+        crack.push([x, y]);
+      }
+      g.beginPath();
+      g.moveTo(crack[0][0], crack[0][1]);
+      for (let p = 1; p < crack.length; p++) g.lineTo(crack[p][0], crack[p][1]);
+      g.strokeStyle = 'rgba(58,39,22,0.85)';
+      g.lineWidth = 2.5;
+      g.stroke();
+      g.strokeStyle = 'rgba(30,20,12,0.5)';
+      g.lineWidth = 0.9;
+      g.stroke();
+
+      for (let br = 0; br < 2; br++) {
+        const bp = crack[4 + br * 2];
+        let ba = ang + (br ? 0.8 : -0.8) + rnd() * 0.3;
+        let bx = bp[0];
+        let by = bp[1];
+        g.beginPath();
+        g.moveTo(bx, by);
+        for (let s = 0; s < 3; s++) {
+          ba += (rnd() - 0.5) * 0.5;
+          bx += Math.cos(ba) * R * 0.035;
+          by += Math.sin(ba) * R * 0.035;
+          g.lineTo(bx, by);
+        }
+        g.lineWidth = 1.2;
+        g.stroke();
+      }
+    }
+
+    // Pale sapwood grain at the outer 8%.
+    for (let i = 0; i < 260; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r0 = R * (0.925 + rnd() * 0.06);
+      const len = R * (0.02 + rnd() * 0.045);
+      g.strokeStyle = 'rgba(150,116,72,' + (0.08 + rnd() * 0.12).toFixed(3) + ')';
+      g.lineWidth = 0.8 + rnd();
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      g.lineTo(cx + Math.cos(a) * (r0 + len), cy + Math.sin(a) * (r0 + len));
+      g.stroke();
+    }
+
+    // Soft sheen from the key light (top-left), mirrored into the roughness map.
+    const hl = g.createRadialGradient(cx - R * 0.36, cy - R * 0.42, R * 0.04, cx - R * 0.36, cy - R * 0.42, R * 0.85);
+    hl.addColorStop(0, 'rgba(255,238,208,0.13)');
+    hl.addColorStop(1, 'rgba(255,238,208,0)');
+    g.fillStyle = hl;
+    g.fillRect(0, 0, S, S);
+    const rl = r.createRadialGradient(cx - R * 0.36, cy - R * 0.42, R * 0.04, cx - R * 0.36, cy - R * 0.42, R * 0.85);
+    rl.addColorStop(0, 'rgba(70,70,70,0.5)');
+    rl.addColorStop(1, 'rgba(70,70,70,0)');
+    r.fillStyle = rl;
+    r.fillRect(0, 0, S, S);
+
+    const map = canvasTex(color, true);
+    const roughnessMap = canvasTex(rough, false);
+    map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+    roughnessMap.wrapS = roughnessMap.wrapT = THREE.ClampToEdgeWrapping;
+    return { map: map, roughnessMap: roughnessMap };
+  }
+
+  function makeBeamTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 256;
+    const g = c.getContext('2d');
+    const lg = g.createLinearGradient(0, 0, 0, 256);
+    lg.addColorStop(0, 'rgba(255,246,232,0.9)');
+    lg.addColorStop(0.45, 'rgba(255,246,232,0.35)');
+    lg.addColorStop(1, 'rgba(255,246,232,0)');
+    g.fillStyle = lg;
+    g.fillRect(0, 0, 128, 256);
+    const hg = g.createLinearGradient(0, 0, 128, 0);
+    hg.addColorStop(0, 'rgba(0,0,0,0)');
+    hg.addColorStop(0.5, 'rgba(0,0,0,1)');
+    hg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = hg;
+    g.fillRect(0, 0, 128, 256);
+    return canvasTex(c, true);
+  }
+
+  function makeStumpGeometry(topR, botR, height) {
+    const geo = new THREE.CylinderGeometry(topR, botR, height, 64, 8, false);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      const y = pos.getY(i);
+      let z = pos.getZ(i);
+      const a = Math.atan2(z, x);
+      const rr = Math.sqrt(x * x + z * z);
+      if (rr > 1e-4) {
+        const f = 1 + 0.05 * Math.sin(a * 7 + 0.6) + 0.03 * Math.sin(a * 13 + 2.1) + 0.015 * Math.sin(a * 23 + 4.0);
+        x *= f;
+        z *= f;
+      }
+      // slight lean so the trunk is not perfectly upright
+      x += y * 0.02;
+      z += y * 0.012;
+      pos.setXYZ(i, x, y, z);
+    }
+    geo.computeVertexNormals();
+    geo.translate(0, -height / 2, 0); // cut face sits at y = 0
+    geo.computeBoundingBox();
+    return geo;
+  }
+
+  /* The group bounding box includes wide flat decals, so derive the four base
+     corners from the declared body dimensions instead. */
+  function measureBottleBase() {
+    if (!bottle) return;
+    const dims = bottle.userData.baseDims;
+    if (!dims) return;
+    const hw = dims.w / 2;
+    const hd = dims.d / 2;
+    const y = dims.bottom;
+    bottle.userData.baseWidth = dims.w;
+    bottle.userData.baseHeight = dims.h;
+    bottle.userData.baseDepth = dims.d;
+    bottle.userData.baseBottom = dims.bottom;
+    bottle.userData.baseCorners = [
+      new THREE.Vector3(-hw, y, -hd),
+      new THREE.Vector3( hw, y, -hd),
+      new THREE.Vector3( hw, y,  hd),
+      new THREE.Vector3(-hw, y,  hd)
+    ];
+  }
+
+  function buildStumpLanding() {
+    if (stumpGroup || !bottle || !scene) return;
+    if (!bottle.userData.baseWidth) measureBottleBase();
+    const BW = bottle.userData.baseWidth || 1;
+    const H = (bottle.userData.baseHeight || 1.5) * 0.34;
+    const topR = BW * 0.8;
+    const botR = BW * 1.05;
+
+    stumpGroup = new THREE.Group();
+    stumpGroup.name = 'stumpLanding';
+    stumpGroup.userData.stumpH = H;
+
+    const bark = makeBarkMaps();
+    const cut = makeCutMaps();
+    const barkMat = new THREE.MeshStandardMaterial({
+      map: bark.map,
+      bumpMap: bark.bumpMap,
+      bumpScale: 0.12,
+      roughnessMap: bark.roughnessMap,
+      roughness: 1.0,
+      metalness: 0.0,
+      envMapIntensity: 0.35
+    });
+    const cutMat = new THREE.MeshStandardMaterial({
+      map: cut.map,
+      roughnessMap: cut.roughnessMap,
+      roughness: 1.0,
+      metalness: 0.0,
+      envMapIntensity: 0.5,
+      polygonOffset: true,
+      polygonOffsetFactor: -1
+    });
+
+    const trunk = new THREE.Mesh(makeStumpGeometry(topR, botR, H), [barkMat, cutMat, barkMat]);
+    trunk.name = 'stumpTrunk';
+    trunk.castShadow = shadowsOn;
+    trunk.receiveShadow = shadowsOn;
+    stumpGroup.add(trunk);
+
+    // Bark lip around the cut.
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(topR, BW * 0.035, 12, 64), barkMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = -BW * 0.012;
+    rim.castShadow = shadowsOn;
+    rim.receiveShadow = shadowsOn;
+    stumpGroup.add(rim);
+
+    // Root flares, sunk into the trunk.
+    const rootGeo = new THREE.CylinderGeometry(BW * 0.05, BW * 0.14, BW * 0.6, 12, 1);
+    for (let i = 0; i < 5; i++) {
+      const piv = new THREE.Group();
+      piv.rotation.y = (i / 5) * Math.PI * 2 + 0.35;
+      const root = new THREE.Mesh(rootGeo, barkMat);
+      root.rotation.z = -Math.PI / 2 - 0.32;
+      root.position.set(botR * 0.92, -H * 0.62, 0);
+      root.castShadow = shadowsOn;
+      root.receiveShadow = shadowsOn;
+      piv.add(root);
+      stumpGroup.add(piv);
+    }
+
+    // Loose bark chips at the foot.
+    for (let i = 0; i < 4; i++) {
+      const chip = new THREE.Mesh(new THREE.DodecahedronGeometry(BW * (0.028 + Math.random() * 0.022), 0), barkMat);
+      const a = Math.random() * Math.PI * 2;
+      chip.position.set(Math.cos(a) * botR * 1.02, -H * (0.86 + Math.random() * 0.08), Math.sin(a) * botR * 0.78);
+      chip.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      chip.castShadow = shadowsOn;
+      stumpGroup.add(chip);
+    }
+
+    // Contact darkening on the ground under the stump.
+    const groundAO = new THREE.Mesh(
+      new THREE.PlaneGeometry(botR * 4.2, botR * 3.4),
+      new THREE.MeshBasicMaterial({
+        map: makeRadialTexture('rgba(30,20,10,0.35)', 'rgba(30,20,10,0.14)'),
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    groundAO.rotation.x = -Math.PI / 2;
+    groundAO.position.y = -H + 0.002;
+    groundAO.renderOrder = 1;
+    stumpGroup.add(groundAO);
+
+    // Ambience under the bottle on the cut.
+    const cutAO = new THREE.Mesh(
+      new THREE.PlaneGeometry(BW * 1.5, BW * 1.5),
+      new THREE.MeshBasicMaterial({
+        map: makeRadialTexture('rgba(30,20,10,0.40)', 'rgba(30,20,10,0.16)'),
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    cutAO.rotation.x = -Math.PI / 2;
+    cutAO.position.y = 0.003;
+    cutAO.renderOrder = 3;
+    stumpGroup.add(cutAO);
+
+    // Warm glass reflection in the wood.
+    const reflect = new THREE.Mesh(
+      new THREE.PlaneGeometry(BW * 0.9, BW * 0.5),
+      new THREE.MeshBasicMaterial({
+        map: makeRadialTexture('rgba(255,231,194,0.85)', 'rgba(255,214,160,0.28)'),
+        transparent: true,
+        opacity: 0.08,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    reflect.rotation.x = -Math.PI / 2;
+    reflect.position.y = 0.005;
+    reflect.renderOrder = 4;
+    stumpGroup.add(reflect);
+
+    stumpGroup.visible = false;
+    scene.add(stumpGroup);
+    stumpGroup.updateMatrixWorld(true);
+  }
+
+
+  /* ---------------- chocolate ---------------- */
+
+  function makeMicroNoise() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#808080';
+    g.fillRect(0, 0, 256, 256);
+    const rnd = makeRng(7781);
+    for (let i = 0; i < 2600; i++) {
+      const x = rnd() * 256;
+      const y = rnd() * 256;
+      const r = 0.5 + rnd() * 1.6;
+      g.fillStyle = rnd() > 0.5
+        ? 'rgba(150,150,150,' + (0.10 + rnd() * 0.16).toFixed(3) + ')'
+        : 'rgba(90,90,90,' + (0.10 + rnd() * 0.16).toFixed(3) + ')';
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    const t = canvasTex(c, false);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 2);
+    return t;
+  }
+
+  function makeChocolateBump() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#808080';
+    g.fillRect(0, 0, 256, 256);
+    const rnd = makeRng(991);
+    for (let i = 0; i < 2200; i++) {
+      const x = rnd() * 256, y = rnd() * 256;
+      g.fillStyle = rnd() > 0.5 ? 'rgba(150,150,150,0.12)' : 'rgba(95,95,95,0.12)';
+      g.fillRect(x, y, 1 + rnd() * 2, 1 + rnd() * 2);
+    }
+    function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+    // stamped rectangular frame (emboss) on the top face
+    g.strokeStyle = 'rgba(58,58,58,0.55)';
+    g.lineWidth = 10;
+    rr(34, 34, 188, 188, 18);
+    g.stroke();
+    g.strokeStyle = 'rgba(175,175,175,0.22)';
+    g.lineWidth = 4;
+    rr(42, 42, 172, 172, 14);
+    g.stroke();
+    const t = canvasTex(c, false);
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
+  }
+
+  function makeChocolateMaterials() {
+    const env = scene.environment || scene.userData.fallbackEnv || null;
+    const bump = makeChocolateBump();
+    const gloss = [0x38220f, 0x3a2313, 0x4a2c17].map((color) => new THREE.MeshPhysicalMaterial({
+      color: color,
+      roughness: 0.18,
+      metalness: 0.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      bumpMap: bump,
+      bumpScale: 0.0012,
+      envMap: env,
+      envMapIntensity: 1.8
+    }));
+    const matte = new THREE.MeshStandardMaterial({
+      color: 0x5a3a22,
+      roughness: 0.55,
+      metalness: 0.0,
+      envMap: env,
+      envMapIntensity: 0.55,
+      flatShading: true
+    });
+    return { gloss: gloss, matte: matte };
+  }
+
+  function makeSlabGeometry(size) {
+    const w = size;
+    const h = size * 0.62;
+    const r = size * 0.06;
+    const shape = roundedRectShape(w, h, r);
+    const depth = size * 0.38;
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: depth,
+      bevelEnabled: true,
+      bevelThickness: size * 0.05,
+      bevelSize: size * 0.05,
+      bevelSegments: 2,
+      curveSegments: 4,
+      steps: 1
+    });
+    geo.rotateX(-Math.PI / 2);
+    geo.computeBoundingBox();
+    geo.translate(0, -geo.boundingBox.min.y, 0);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  function makeBeanGeometry() {
+    const g = new THREE.SphereGeometry(1, 48, 32);
+    const p = g.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      v.x *= 0.62; v.z *= 0.5;            // ellipsoid, long axis Y
+      if (v.z < 0) v.z *= 0.55;            // flatter side
+      if (v.z < 0.05) {                    // longitudinal crease
+        const d = Math.abs(v.x);
+        const gr = Math.exp(-(d * d) / 0.018);
+        v.z += gr * 0.22 * (1 - Math.min(1, Math.abs(v.y) * 1.1));
+      }
+      v.x += Math.sin(v.y * 7.1 + v.z * 3.3) * 0.015;   // organic
+      v.z += Math.sin(v.y * 5.7 + v.x * 4.1) * 0.012;
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+
+  function makeBeanTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#4a2c17';
+    g.fillRect(0, 0, 256, 256);
+    const rnd = makeRng(5521);
+    for (let i = 0; i < 260; i++) {
+      const x = rnd() * 256, y = rnd() * 256;
+      const r = 6 + rnd() * 26;
+      const col = rnd() > 0.5 ? 'rgba(107,74,47,' : 'rgba(43,26,14,';
+      g.fillStyle = col + (0.08 + rnd() * 0.14).toFixed(3) + ')';
+      g.beginPath(); g.ellipse(x, y, r, r * (0.5 + rnd() * 0.6), rnd() * Math.PI, 0, Math.PI * 2); g.fill();
+    }
+    // lighter longitudinal strokes near crease
+    for (let i = 0; i < 80; i++) {
+      const x = 118 + (rnd() - 0.5) * 30;
+      const y = rnd() * 256;
+      const len = 18 + rnd() * 50;
+      g.strokeStyle = 'rgba(170,130,90,' + (0.04 + rnd() * 0.08).toFixed(3) + ')';
+      g.lineWidth = 1 + rnd() * 1.5;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 6, y + len); g.stroke();
+    }
+    const bump = document.createElement('canvas');
+    bump.width = bump.height = 256;
+    const bg = bump.getContext('2d');
+    const img = g.getImageData(0, 0, 256, 256);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const l = Math.round(d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114);
+      d[i] = d[i + 1] = d[i + 2] = l;
+    }
+    bg.putImageData(img, 0, 0);
+    return { map: canvasTex(c, true), bump: canvasTex(bump, false) };
+  }
+
+  function makeBeanMaterial(tex, tint) {
+    const env = scene.environment || scene.userData.fallbackEnv || null;
+    const m = new THREE.MeshPhysicalMaterial({
+      map: tex.map,
+      bumpMap: tex.bump,
+      bumpScale: 0.015,
+      roughness: 0.34,
+      metalness: 0.0,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.22,
+      envMap: env,
+      envMapIntensity: 1.6,
+      sheen: 0.15,
+      sheenColor: new THREE.Color(0x8a6a45)
+    });
+    m.color.multiplyScalar(tint);
+    return m;
+  }
+
+  function makeChocolate() {
+    if (chocGroup || !scene) return;
+    chocGroup = new THREE.Group();
+    chocGroup.name = 'chocolate';
+    chocPieces = [];
+    const mats = makeChocolateMaterials();
+    const beanTex = makeBeanTexture();
+    const beanGeo = makeBeanGeometry();
+    const rng = makeRng(4242);
+
+    function addSlab(opts) {
+      const geo = makeSlabGeometry(opts.size);
+      const mat = mats.gloss[opts.color % mats.gloss.length];
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(opts.x, opts.y, opts.z);
+      mesh.rotation.set(opts.rx || 0, opts.ry || 0, opts.rz || 0);
+      mesh.castShadow = shadowsOn;
+      mesh.receiveShadow = shadowsOn;
+      mesh.userData.kind = 'slab';
+      mesh.userData.baseY = opts.y;
+      mesh.userData.bobPhase = rng() * Math.PI * 2;
+      mesh.userData.bobAmp = opts.bob || 0;
+      mesh.userData.sway = opts.sway || 0;
+      mesh.userData.baseRot = mesh.rotation.clone();
+      chocGroup.add(mesh);
+      chocPieces.push(mesh);
+      return mesh;
+    }
+
+    function addBrokenCrumbs(around, count) {
+      // small matte shards near a broken edge
+      for (let i = 0; i < count; i++) {
+        const s = 0.012 + rng() * 0.018;
+        const geo = new THREE.BoxGeometry(s, s * 0.45, s * (0.6 + rng() * 0.5));
+        const m = mats.matte.clone();
+        m.roughness = 0.55;
+        const mesh = new THREE.Mesh(geo, m);
+        mesh.position.set(
+          around.x + (rng() - 0.5) * 0.18,
+          around.y + 0.004 + rng() * 0.01,
+          around.z + (rng() - 0.5) * 0.14
+        );
+        mesh.rotation.set(rng() * 0.6, rng() * Math.PI, rng() * 0.6);
+        mesh.castShadow = shadowsOn;
+        mesh.receiveShadow = shadowsOn;
+        mesh.userData.kind = 'crumbMesh';
+        chocGroup.add(mesh);
+      }
+    }
+
+    function addBean(opts) {
+      const mat = makeBeanMaterial(beanTex, 0.9 + rng() * 0.2);
+      const mesh = new THREE.Mesh(beanGeo, mat);
+      const s = opts.s || (0.10 + rng() * 0.06);
+      mesh.scale.setScalar(s);
+      mesh.position.set(opts.x, opts.y, opts.z);
+      mesh.rotation.set(opts.rx || 0, opts.ry || 0, opts.rz || 0);
+      mesh.castShadow = shadowsOn;
+      mesh.receiveShadow = shadowsOn;
+      mesh.userData.kind = 'bean';
+      mesh.userData.baseY = opts.y;
+      mesh.userData.bobPhase = rng() * Math.PI * 2;
+      mesh.userData.bobAmp = opts.bob || 0;
+      mesh.userData.tumble = opts.tumble ? new THREE.Vector3((rng()-0.5)*0.25,(rng()-0.5)*0.35,(rng()-0.5)*0.2) : null;
+      mesh.userData.baseRot = mesh.rotation.clone();
+      chocGroup.add(mesh);
+      chocPieces.push(mesh);
+      return mesh;
+    }
+
+    // 6 chocolate slabs (larger): 3 on the cut, 2 floating, 1 by roots.
+    const s1 = addSlab({ size: 0.18, color: 0, x: -0.34, y: 0.012, z: 0.18, rz: 0.08, ry: 0.5 });
+    const s2 = addSlab({ size: 0.16, color: 1, x: 0.30, y: 0.012, z: 0.24, rx: 0.08, ry: -0.25, rz: -0.26 }); // leans toward bottle
+    const s3 = addSlab({ size: 0.14, color: 2, x: -0.58, y: 0.01, z: -0.20, ry: 1.1 });
+    addBrokenCrumbs(s1.position, 7);
+    addBrokenCrumbs(s2.position, 6);
+
+    // 2 floating slabs (bob, no orbit)
+    addSlab({ size: 0.13, color: 2, x: -0.72, y: 0.42, z: 0.10, rx: 0.5, ry: 0.9, rz: 0.2, bob: 0.02, sway: 0.05 });
+    addSlab({ size: 0.12, color: 0, x: 0.74, y: 0.36, z: -0.06, rx: -0.4, ry: 1.6, rz: -0.15, bob: 0.018, sway: 0.04 });
+
+    // 1 by roots on the ground
+    addSlab({ size: 0.15, color: 1, x: 1.08, y: -0.47, z: 0.36, rx: 0.08, ry: 2.2, rz: 0.05 });
+
+    // Beans: 3 on cut, 5 floating (slow tumble), 2 by roots.
+    addBean({ s: 0.14, x: -0.10, y: 0.018, z: 0.42, rx: Math.PI * 0.5, ry: 0.3, rz: 0.15 }); // crease up
+    addBean({ s: 0.12, x: 0.58, y: 0.016, z: -0.06, rx: Math.PI * 0.5, ry: 1.2, rz: -0.1 });
+    addBean({ s: 0.11, x: -0.02, y: 0.016, z: -0.46, rx: Math.PI * 0.5, ry: 2.1, rz: 0.05 });
+
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.4;
+      const rad = 0.56 + rng() * 0.26;
+      addBean({
+        s: 0.10 + rng() * 0.05,
+        x: Math.cos(a) * rad,
+        y: 0.10 + rng() * 0.42,
+        z: Math.sin(a) * rad * 0.55,
+        rx: rng() * Math.PI, ry: rng() * Math.PI, rz: rng() * Math.PI,
+        bob: 0.02, tumble: true
+      });
+    }
+
+    addBean({ s: 0.13, x: -1.08, y: -0.47, z: 0.30, rx: Math.PI * 0.45, ry: 0.8, rz: 0.2 });
+    addBean({ s: 0.11, x: 1.18, y: -0.48, z: -0.28, rx: Math.PI * 0.5, ry: 2.4, rz: -0.15 });
+
+    // Cocoa dust on the cut (around pieces).
+    const dustN = 20;
+    const dg = new THREE.BufferGeometry();
+    const dp = new Float32Array(dustN * 3);
+    for (let i = 0; i < dustN; i++) {
+      const a = rng() * Math.PI * 2;
+      const rad = 0.1 + rng() * 0.62;
+      dp[i * 3] = Math.cos(a) * rad;
+      dp[i * 3 + 1] = 0.004 + rng() * 0.01;
+      dp[i * 3 + 2] = Math.sin(a) * rad * 0.8;
+    }
+    dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+    chocCrumbs = new THREE.Points(dg, new THREE.PointsMaterial({
+      color: 0x2b1a0e,
+      size: 0.006,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false
+    }));
+    chocCrumbs.name = 'cocoaDust';
+    chocGroup.add(chocCrumbs);
+
+    chocGroup.visible = false;
+    scene.add(chocGroup);
+    chocGroup.updateMatrixWorld(true);
+  }
+
+  /* ---------------- atmosphere + depth space ---------------- */
+
+  function makeLeafTexture(variant) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 512, 512);
+    const rnd = makeRng(variant === 2 ? 733 : 317);
+
+    function drawLeaf(cx, cy, len, wid, ang, alpha, col) {
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(ang);
+      g.beginPath();
+      g.moveTo(0, -len / 2);
+      g.bezierCurveTo(wid, -len * 0.2, wid, len * 0.2, 0, len / 2);
+      g.bezierCurveTo(-wid, len * 0.2, -wid, -len * 0.2, 0, -len / 2);
+      g.fillStyle = col.replace('A', alpha.toFixed(3));
+      g.fill();
+      // vein
+      g.strokeStyle = col.replace('A', (alpha * 0.7).toFixed(3));
+      g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(0, -len / 2 + 4); g.lineTo(0, len / 2 - 4); g.stroke();
+      for (let s = -3; s <= 3; s++) {
+        if (s === 0) continue;
+        const yy = s * len * 0.1;
+        const ww = wid * (1 - Math.abs(yy) / (len * 0.55)) * 0.75;
+        g.beginPath(); g.moveTo(0, yy); g.quadraticCurveTo(ww * 0.5, yy - 6, ww, yy - 10); g.stroke();
+        g.beginPath(); g.moveTo(0, yy); g.quadraticCurveTo(-ww * 0.5, yy - 6, -ww, yy - 10); g.stroke();
+      }
+      g.restore();
+    }
+
+    // branch
+    g.strokeStyle = 'rgba(70,50,30,0.18)';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(variant === 2 ? 60 : 440, 460);
+    g.bezierCurveTo(180, 340, 300, 260, variant === 2 ? 430 : 90, 70);
+    g.stroke();
+
+    const count = 9 + Math.floor(rnd() * 4);
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const bx = (variant === 2 ? 60 : 440) + ((variant === 2 ? 430 : 90) - (variant === 2 ? 60 : 440)) * t;
+      const by = 460 + (70 - 460) * t + Math.sin(t * 3) * 20;
+      const side = i % 2 === 0 ? 1 : -1;
+      const len = 46 + rnd() * 34;
+      const wid = 14 + rnd() * 10;
+      const ang = (variant === 2 ? -0.7 : 0.7) + side * (0.5 + rnd() * 0.5) + t * 0.3;
+      const alpha = 0.10 + rnd() * 0.10;
+      const col = rnd() > 0.3 ? 'rgba(96,74,42,A)' : 'rgba(140,110,60,A)';
+      drawLeaf(bx + side * 18, by + (rnd() - 0.5) * 18, len, wid, ang, alpha, col);
+    }
+    return canvasTex(c, true);
+  }
+
+  function buildOrderSpace() {
+    if (atmoGroup || !scene) return;
+    atmoGroup = new THREE.Group();
+    atmoGroup.name = 'orderAtmosphere';
+
+    // Warm floor with subtle gradient (sits under stump) + shadow catcher.
+    const floorC = document.createElement('canvas');
+    floorC.width = floorC.height = 256;
+    const fg = floorC.getContext('2d');
+    const grd = fg.createRadialGradient(128, 118, 10, 128, 128, 150);
+    grd.addColorStop(0, '#e8d8ba');
+    grd.addColorStop(0.55, '#eadfca');
+    grd.addColorStop(1, '#efe6d4');
+    fg.fillStyle = grd;
+    fg.fillRect(0, 0, 256, 256);
+    const floorTex = canvasTex(floorC, true);
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 20),
+      new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, opacity: 0.95, depthWrite: false })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, -1.40, -2);
+    floor.renderOrder = 0;
+    atmoGroup.add(floor);
+    atmoGroup.userData.floor = floor;
+
+    // shadowCatcher removed (debug)
+
+    // Foliage layers (background depth) - visible in order section.
+    const leafA = makeLeafTexture(1);
+    const leafB = makeLeafTexture(2);
+    const leafDefs = [
+      { tex: leafA, x: -2.8, y: 1.8, z: -3.5, sx: 4.2, sy: 3.2, rot: 0.05, phase: 0.0, par: 0.06 },
+      { tex: leafB, x:  2.9, y: 2.0, z: -5.5, sx: 5.2, sy: 3.8, rot: -0.08, phase: 1.1, par: 0.10 },
+      { tex: leafA, x:  3.2, y:-0.2, z: -7.5, sx: 6.0, sy: 4.2, rot: 0.10, phase: 2.0, par: 0.16 },
+      { tex: leafB, x: -3.0, y:-0.6, z: -6.5, sx: 5.4, sy: 4.0, rot: -0.04, phase: 0.7, par: 0.13 }
+    ];
+    const leaves = [];
+    leafDefs.forEach((d) => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(d.sx, d.sy),
+        new THREE.MeshBasicMaterial({ map: d.tex, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide, fog: true })
+      );
+      m.position.set(d.x, d.y, d.z);
+      m.rotation.z = d.rot;
+      m.userData.baseX = d.x; m.userData.baseY = d.y;
+      m.userData.baseRot = d.rot; m.userData.phase = d.phase; m.userData.par = d.par;
+      atmoGroup.add(m);
+      leaves.push(m);
+    });
+    atmoGroup.userData.leaves = leaves;
+
+    // Bokeh sprites
+    const bokeh = [];
+    const bokehN = 8;
+    const btex = makeRadialTexture('rgba(255,244,230,0.9)', 'rgba(255,244,230,0.0)');
+    for (let i = 0; i < bokehN; i++) {
+      const mat = new THREE.SpriteMaterial({ map: btex, color: 0xfff4e6, transparent: true, opacity: 0.05 + (i % 3) * 0.02, depthWrite: false, blending: THREE.AdditiveBlending });
+      const sp = new THREE.Sprite(mat);
+      const size = 0.8 + (i % 4) * 0.25;
+      sp.scale.set(size, size, 1);
+      const bx = -3.5 + (i * 0.95);
+      const by = -0.2 + (i % 3) * 0.8;
+      const bz = -4 - (i % 5) * 0.8;
+      sp.position.set(bx, by, bz);
+      sp.userData.baseX = bx; sp.userData.baseY = by; sp.userData.phase = i * 0.7; sp.userData.par = 0.04 + (i % 3) * 0.02;
+      atmoGroup.add(sp);
+      bokeh.push(sp);
+    }
+    atmoGroup.userData.bokeh = bokeh;
+
+    // Light beam (kept subtle)
+    const beam = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.6, 2.6),
+      new THREE.MeshBasicMaterial({
+        map: makeBeamTexture(),
+        transparent: true,
+        opacity: 0.05,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      })
+    );
+    beam.position.set(0.55, 1.15, -0.9);
+    beam.rotation.z = -0.44;
+    atmoGroup.add(beam);
+    atmoBeam = beam;
+
+    // Dust motes (a few, subtle)
+    const count = 24;
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(count * 3);
+    const meta = [];
+    const rng = makeRng(931);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = -0.35 + rng() * 1.8;
+      pos[i * 3 + 1] = 0.1 + rng() * 2.1;
+      pos[i * 3 + 2] = -1.2 + rng() * 1.6;
+      meta.push({ vx: 0.008 + rng() * 0.015, vy: 0.02 + rng() * 0.035 });
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    atmoDust = new THREE.Points(geo, new THREE.PointsMaterial({
+      map: makeRadialTexture('rgba(255,246,232,0.95)', 'rgba(255,246,232,0.35)'),
+      color: 0xfff4e6,
+      size: 0.01,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.25,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    }));
+    atmoDust.userData.meta = meta;
+    atmoGroup.add(atmoDust);
+
+    atmoGroup.visible = false;
+    scene.add(atmoGroup);
+  }
+  /* ---------------- per-frame ---------------- */
+
+  function applyPartShadows() {
+    if (!shadowsOn) return;
+    ['cap', 'collar', 'atomizer', 'liquid'].forEach((key) => {
+      const part = parts[key];
+      if (!part) return;
+      part.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    });
+    // Glass stays transparent: no hard slab shadow from the body.
+    if (parts.glass) parts.glass.castShadow = false;
+  }
+
+  function updateStumpLanding(dt, weight) {
+    if (!stumpGroup) return;
+    const target = smoothstep(0.10, 0.36, weight || 0);
+    stumpFade += (target - stumpFade) * Math.min(1, dt * 10);
+    if (parts.contactShadow) parts.contactShadow.material.opacity = 0.55 * (1 - stumpFade);
+    if (parts.floorReflection) parts.floorReflection.material.opacity = 0.12 * (1 - stumpFade);
+    if (stumpFade < 0.01) {
+      stumpFade = 0;
+      stumpGroup.visible = false;
+      return;
+    }
+    stumpGroup.visible = true;
+
+    let bottom = Infinity;
+    const corners = bottle.userData.baseCorners;
+    const v = new THREE.Vector3();
+    if (corners && corners.length) {
+      bottle.updateMatrixWorld(true);
+      for (let i = 0; i < corners.length; i++) {
+        v.copy(corners[i]).applyMatrix4(bottle.matrixWorld);
+        if (v.y < bottom) bottom = v.y;
+      }
+    } else {
+      bottom = bottle.position.y + (bottle.userData.baseBottom || -0.95) * bottle.scale.y;
+    }
+    const s = bottle.scale.x;
+    stumpGroup.position.set(bottle.position.x, bottom + 0.012, 0);
+    stumpGroup.rotation.y = 0;
+    stumpGroup.scale.set(s, Math.max(0.001, stumpFade) * s, s);
+  }
+
+
+  function updateChocolate(dt, weight) {
+    if (!chocGroup) return;
+    const target = smoothstep(0.12, 0.40, weight || 0);
+    chocFade += (target - chocFade) * Math.min(1, dt * 8);
+    if (chocFade < 0.01) {
+      chocFade = 0;
+      chocGroup.visible = false;
+      return;
+    }
+    chocGroup.visible = true;
+
+    const s = bottle.scale.x;
+    const cutY = stumpGroup ? stumpGroup.position.y : bottle.position.y + (bottle.userData.baseBottom || -0.95) * s + 0.012;
+    chocGroup.position.set(bottle.position.x, cutY, 0);
+    chocGroup.scale.setScalar(Math.max(0.001, s));
+
+    const t = performance.now() * 0.001;
+    const emerge = smoothstep(0.0, 0.65, chocFade);
+    for (let i = 0; i < chocPieces.length; i++) {
+      const piece = chocPieces[i];
+      const u = piece.userData;
+      if (u.baseScale !== undefined) piece.scale.setScalar(Math.max(0.001, u.baseScale * emerge));
+      if (u.kind === 'slab') {
+        if (u.bobAmp) {
+          piece.position.y = u.baseY + Math.sin(t * 0.7 + u.bobPhase) * u.bobAmp;
+          piece.rotation.z = u.baseRot.z + Math.sin(t * 0.5 + u.bobPhase) * (u.sway || 0.03);
+          piece.rotation.x = u.baseRot.x + Math.sin(t * 0.35 + u.bobPhase) * (u.sway || 0.02) * 0.4;
+        }
+      } else if (u.kind === 'bean') {
+        if (u.bobAmp) piece.position.y = u.baseY + Math.sin(t * 0.8 + u.bobPhase) * u.bobAmp;
+        if (u.tumble) {
+          piece.rotation.x += u.tumble.x * dt * 0.25;
+          piece.rotation.y += u.tumble.y * dt * 0.25;
+          piece.rotation.z += u.tumble.z * dt * 0.25;
+        }
+      }
+    }
+    if (chocCrumbs) chocCrumbs.material.opacity = 0.85 * emerge;
+  }
+
+  function updateAtmosphere(dt, weight) {
+    if (!atmoGroup) return;
+    const target = smoothstep(0.10, 0.38, weight || 0);
+    atmoFade += (target - atmoFade) * Math.min(1, dt * 8);
+    if (atmoFade < 0.01) {
+      atmoFade = 0;
+      atmoGroup.visible = false;
+      return;
+    }
+    atmoGroup.visible = true;
+    const t = performance.now() * 0.001;
+
+    // smooth mouse parallax
+    mouseNdc.x += (mouseNdc.tx - mouseNdc.x) * 0.05;
+    mouseNdc.y += (mouseNdc.ty - mouseNdc.y) * 0.05;
+    const scrollPar = (window.scrollY || 0) * 0.0004;
+
+    // keep group anchored near stump/bottle for dust/beam; foliage/bokeh use world offsets
+    const baseY = (stumpGroup ? stumpGroup.position.y : bottle.position.y - 0.95);
+    atmoGroup.position.set(0, baseY, 0);
+
+    // floor/shadow catcher follow bottle X subtly and sit at ground level
+    const stumpH = (stumpGroup && stumpGroup.userData && stumpGroup.userData.stumpH) ? stumpGroup.userData.stumpH : 0.52;
+    const floor = atmoGroup.userData.floor;
+    if (floor) { floor.position.x = bottle.position.x * 0.15; floor.position.y = -stumpH - 0.01; }
+    const shadowCatcher = atmoGroup.children.find((c) => c.isMesh && c.material && c.material.isShadowMaterial);
+    if (shadowCatcher) { shadowCatcher.position.x = bottle.position.x * 0.15; shadowCatcher.position.y = -stumpH - 0.005; }
+
+    const leaves = atmoGroup.userData.leaves || [];
+    for (let i = 0; i < leaves.length; i++) {
+      const leaf = leaves[i];
+      const u = leaf.userData;
+      leaf.position.x = u.baseX + mouseNdc.x * u.par + scrollPar * (0.2 + u.par);
+      leaf.position.y = u.baseY + mouseNdc.y * u.par * 0.4;
+      leaf.rotation.z = u.baseRot + Math.sin(t * 0.3 + u.phase) * 0.02;
+      leaf.material.opacity = 0.55 * atmoFade;
+    }
+
+    const bokeh = atmoGroup.userData.bokeh || [];
+    for (let i = 0; i < bokeh.length; i++) {
+      const sp = bokeh[i];
+      const u = sp.userData;
+      sp.position.x = u.baseX + mouseNdc.x * u.par + Math.sin(t * 0.12 + u.phase) * 0.04;
+      sp.position.y = u.baseY + mouseNdc.y * u.par * 0.3 + Math.cos(t * 0.10 + u.phase) * 0.03;
+      sp.material.opacity = (0.05 + (i % 3) * 0.015) * atmoFade;
+    }
+
+    if (atmoBeam) {
+      atmoBeam.material.opacity = 0.05 * atmoFade;
+      atmoBeam.position.x = 0.55 + bottle.position.x * 0.05;
+    }
+    if (atmoDust) {
+      atmoDust.material.opacity = 0.25 * atmoFade;
+      atmoDust.position.x = bottle.position.x * 0.1;
+      const attr = atmoDust.geometry.attributes.position;
+      const meta = atmoDust.userData.meta || [];
+      for (let i = 0; i < attr.count; i++) {
+        const m = meta[i]; if (!m) continue;
+        let x = attr.getX(i) - m.vx * dt;
+        let y = attr.getY(i) - m.vy * dt;
+        if (y < 0.05 || x < -0.55) {
+          x = 0.2 + Math.random() * 1.6;
+          y = 1.6 + Math.random() * 0.6;
+        }
+        attr.setXYZ(i, x, y, attr.getZ(i));
+      }
+      attr.needsUpdate = true;
+    }
+  }
+
   function getPhaseTargets() {
     const L = getLayoutBase();
     const mobile = L.mode === 'mobile';
@@ -2283,14 +3443,14 @@
     const xSpray = mobile ? 0 : worldXForScreenFrac(0.70);
     const xNotes = mobile ? 0 : worldXForScreenFrac(0.30);
     const xDetails = mobile ? 0 : worldXForScreenFrac(0.56, mobile?7.2:6.0, mobile?0.55:0.12); // details: gap between cards and art
-    const xOrder = mobile ? 0 : worldXForScreenFrac(0.515, mobile?7.0:5.8, mobile?0.50:0.05);  // order: gap between copy and form
+    const xOrder = mobile ? 0 : worldXForScreenFrac(0.80);  // order: stump+bottle to the right of copy/form
     return {
       hero:    { x:xHero,    y: mobile?0.85:0.0,   scale: mobile?0.62:1.0,  camZ: mobile?7.2:5.8, camY: mobile?0.55:L.camY, zone:{minX:0.56,maxX:0.92,minY:0.14,maxY:0.86} },
       anatomy: { x:xAnat,    y: mobile?0.75:-0.05, scale: mobile?0.56:0.80, camZ: mobile?7.6:6.0, camY: mobile?0.55:0.0,   zone:{minX:0.52,maxX:0.94,minY:0.10,maxY:0.90} },
       spray:   { x:xSpray,   y: mobile?0.85:0.0,   scale: mobile?0.60:0.95, camZ: mobile?7.2:5.9, camY: mobile?0.55:L.camY, zone:{minX:0.56,maxX:0.92,minY:0.14,maxY:0.86} },
       notes:   { x:xNotes,   y: mobile?0.85:-0.05, scale: mobile?0.56:0.82, camZ: mobile?7.4:6.0, camY: mobile?0.55:L.camY, zone:{minX:0.06,maxX:0.40,minY:0.14,maxY:0.86} },
       details: { x:xDetails, y: mobile?0.80:0.0,   scale: mobile?0.56:0.85, camZ: mobile?7.2:6.0, camY: mobile?0.55:L.camY, zone:{minX:0.46,maxX:0.66,minY:0.14,maxY:0.86} },
-      order:   { x:xOrder,   y: mobile?-0.55:0.0,  scale: mobile?0.60:0.92, camZ: mobile?7.0:5.9, camY: mobile?0.55:0.0,   zone:{minX:0.44,maxX:0.64,minY:0.12,maxY:0.86} },
+      order:   { x:xOrder,   y: mobile?-0.55:0.0,  scale: mobile?0.60:0.92, camZ: mobile?7.0:5.9, camY: mobile?0.55:0.0,   zone:{minX:0.55,maxX:0.96,minY:0.12,maxY:0.86} },
     };
   }
 
@@ -2402,11 +3562,21 @@
     camera.lookAt(mobile ? 0 : 0, 0, 0);
     camera.updateProjectionMatrix();
 
+    // QA hook: fixed camera for close-up checks (never set in normal use).
+    if (debugCam) {
+      camera.position.set(debugCam.pos[0], debugCam.pos[1], debugCam.pos[2]);
+      camera.fov = debugCam.fov || 30;
+      camera.lookAt(debugCam.target[0], debugCam.target[1], debugCam.target[2]);
+      camera.updateProjectionMatrix();
+    }
+
     // Disassembly visual (local only)
     applyExplode(explodeVisual);
 
     // XY-only clamp (does NOT touch scale/camZ/target) + sync cur so no fight
-    clampBottleXYOnly(zone);
+    // Skip under the fixed QA camera: screen-zone clamping would drag the bottle
+    // to a world position computed for that close-up camera.
+    if (!debugCam) clampBottleXYOnly(zone);
     cur.x = bottle.position.x;
     cur.y = bottle.position.y;
 
@@ -2550,6 +3720,9 @@
     scrollP = getScrollP();
     smoothP += (scrollP - smoothP) * 0.06;
 
+    const weights = getSectionPhaseInfo().weights || {};
+    orderVis = weights.order || 0;
+
     // auto rotation + inertia
     if (!prefersReduced()) {
       if (!dragging) {
@@ -2559,7 +3732,7 @@
         velX *= 0.90;
         if (Math.abs(velY) < 0.0002) velY = 0;
         if (Math.abs(velX) < 0.0002) velX = 0;
-        autoRot += 0.0015; // slow smooth autorotation (tuned)
+        if (orderVis <= 0.3) autoRot += 0.0015; // slow smooth autorotation (tuned)
       }
     } else {
       // reduced motion: no auto rotation, allow only small damping from drag
@@ -2570,14 +3743,23 @@
         velX *= 0.85;
       }
     }
+    if (orderVis > 0.3) { velY = 0; velX = 0; rotY = 0.38; rotX = 0.06; autoRot = 0; }
 
     // smooth explode progress (no snap)
     currentExplode += (targetExplode - currentExplode) * 0.055;
 
     updateSpray(dt, now);
     applyLayout();
+    if (orderVis > 0.3 && bottle) {
+      // Freeze bottle facing in the order section so the composition reads stable.
+      bottle.rotation.y += (0.38 - bottle.rotation.y) * 0.06;
+      bottle.rotation.x += (0.06 - bottle.rotation.x) * 0.06;
+    }
+    updateStumpLanding(dt, orderVis);
+    updateChocolate(dt, orderVis);
+    updateAtmosphere(dt, orderVis);
     updateLiquid(dt);
-    renderer.render(scene, camera);
+    try { renderer.render(scene, camera); } catch (e) { console.error('render', e); }
   }
 
   // Buttons
@@ -2587,7 +3769,177 @@
   // Expose for quick manual checks / capture tooling
   window.NOCTURNE = {
     triggerSpray,
+    debug() {
+      return {
+        shadows: shadowsOn,
+        stump: !!stumpGroup && stumpGroup.visible,
+        stumpChildren: stumpGroup ? stumpGroup.children.length : 0,
+        stumpFade,
+        stumpTopY: stumpGroup ? stumpGroup.position.y : null,
+        stumpScaleY: stumpGroup ? stumpGroup.scale.y : null,
+        choc: !!chocGroup && chocGroup.visible,
+        chocPieces: chocPieces.length,
+        chocFade,
+        atmo: !!atmoGroup && atmoGroup.visible,
+        atmoFade,
+        camera: camera ? { x: camera.position.x, y: camera.position.y, z: camera.position.z, fov: camera.fov } : null,
+        debugCam: !!debugCam,
+        weights: getSectionPhaseInfo().weights || {},
+        bottle: bottle ? { x: bottle.position.x, y: bottle.position.y, scale: bottle.scale.x, rotY: bottle.rotation.y, rotX: bottle.rotation.x } : null
+      };
+    },
     getScrollP: () => smoothP,
+    setDebugCam(pos, target, fov) {
+      debugCam = { pos: pos.slice(), target: target.slice(), fov: fov || 30 };
+      applyLayout();
+      return true;
+    },
+    clearDebugCam() {
+      debugCam = null;
+      applyLayout();
+    },
+    setBottleVisible(v) {
+      if (bottle) bottle.visible = !!v;
+      return true;
+    },
+    snapshot() {
+      const w = (getSectionPhaseInfo().weights) || {};
+      applyLayout();
+      if ((w.order || 0) > 0.3 && bottle) { bottle.rotation.y = 0.38; bottle.rotation.x = 0.06; }
+      for (let i = 0; i < 30; i++) {
+        updateStumpLanding(0.05, w.order || 0);
+        updateChocolate(0.05, w.order || 0);
+        updateAtmosphere(0.05, w.order || 0);
+      }
+      updateLiquid(0.016);
+      if ((w.order || 0) > 0.3 && bottle) { bottle.rotation.y = 0.38; bottle.rotation.x = 0.06; }
+      renderer.render(scene, camera);
+      return canvas.toDataURL('image/png');
+    },
+    inspectProps() {
+      function stat(canvas) {
+        if (!canvas) return null;
+        const c = document.createElement('canvas');
+        c.width = c.height = 64;
+        const g = c.getContext('2d');
+        g.drawImage(canvas, 0, 0, 64, 64);
+        const d = g.getImageData(0, 0, 64, 64).data;
+        let sr = 0, sg = 0, sb = 0, min = 255, max = 0, dark = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
+          sr += d[i]; sg += d[i + 1]; sb += d[i + 2];
+          if (l < min) min = l;
+          if (l > max) max = l;
+          if (l < 70) dark++;
+        }
+        const n = d.length / 4;
+        return {
+          mean: [Math.round(sr / n), Math.round(sg / n), Math.round(sb / n)],
+          min: Math.round(min), max: Math.round(max), darkPct: Math.round(1000 * dark / n) / 10
+        };
+      }
+      const trunk = stumpGroup && stumpGroup.children[0];
+      const mats = trunk && trunk.material;
+      const barkMat = Array.isArray(mats) ? mats[0] : mats;
+      const cutMat = Array.isArray(mats) ? mats[1] : null;
+      const firstChoc = chocPieces[0];
+      return {
+        bark: stat(barkMat && barkMat.map && barkMat.map.image),
+        barkBump: stat(barkMat && barkMat.bumpMap && barkMat.bumpMap.image),
+        cut: stat(cutMat && cutMat.map && cutMat.map.image),
+        cutRough: stat(cutMat && cutMat.roughnessMap && cutMat.roughnessMap.image),
+        chocBump: stat(firstChoc && firstChoc.material && firstChoc.material.bumpMap && firstChoc.material.bumpMap.image),
+        shadows: shadowsOn
+      };
+    },
+    inspectScene() {
+      if (!scene || !camera || !bottle) return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const proj = (v) => {
+        const p = v.clone().project(camera);
+        return {
+          x: (p.x * 0.5 + 0.5) * rect.width,
+          y: (-p.y * 0.5 + 0.5) * rect.height
+        };
+      };
+      const boxPts = (obj) => {
+        const bb = new THREE.Box3().setFromObject(obj);
+        const pts = [];
+        for (let i = 0; i < 8; i++) {
+          pts.push(proj(new THREE.Vector3(
+            (i & 1) ? bb.max.x : bb.min.x,
+            (i & 2) ? bb.max.y : bb.min.y,
+            (i & 4) ? bb.max.z : bb.min.z
+          )));
+        }
+        const xs = pts.map((p) => p.x);
+        const ys = pts.map((p) => p.y);
+        return {
+          world: { min: bb.min.toArray(), max: bb.max.toArray() },
+          screen: {
+            x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs),
+            y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys)
+          }
+        };
+      };
+      bottle.updateMatrixWorld(true);
+      const base = [];
+      (bottle.userData.baseCorners || []).forEach((c) => {
+        base.push(proj(c.clone().applyMatrix4(bottle.matrixWorld)));
+      });
+      const stumpMain = stumpGroup && stumpGroup.children[0];
+      const stump = stumpMain ? boxPts(stumpMain) : null;
+      const contact = stumpGroup ? proj(new THREE.Vector3(bottle.position.x, stumpGroup.position.y, 0)) : null;
+      const choc = [];
+      for (let i = 0; i < chocPieces.length; i++) {
+        const p = chocPieces[i];
+        choc.push({
+          screen: proj(p.getWorldPosition(new THREE.Vector3())),
+          local: [p.position.x, p.position.y, p.position.z],
+          scale: p.scale.x
+        });
+      }
+      return {
+        canvas: { w: rect.width, h: rect.height },
+        baseWidth: bottle.userData.baseWidth,
+        baseBottom: bottle.userData.baseBottom,
+        glassBox: (function () {
+          if (!parts.glass) return null;
+          const gb = new THREE.Box3().setFromObject(parts.glass);
+          return {
+            min: gb.min.toArray().map((n) => +n.toFixed(3)),
+            max: gb.max.toArray().map((n) => +n.toFixed(3)),
+            kids: parts.glass.children.map((c) => {
+              const b = new THREE.Box3().setFromObject(c);
+              return {
+                n: c.name || c.type,
+                min: b.min.toArray().map((x) => +x.toFixed(2)),
+                max: b.max.toArray().map((x) => +x.toFixed(2))
+              };
+            })
+          };
+        })(),
+        bottle: boxPts(bottle),
+        base: base,
+        stump: stump,
+        stumpWorldTop: stumpGroup ? stumpGroup.position.y : null,
+        bottleWorldBottom: (() => {
+          let m = Infinity;
+          (bottle.userData.baseCorners || []).forEach((c) => {
+            const y = c.clone().applyMatrix4(bottle.matrixWorld).y;
+            if (y < m) m = y;
+          });
+          return m;
+        })(),
+        contact: contact,
+        cutCenter: stumpGroup ? proj(new THREE.Vector3(stumpGroup.position.x, stumpGroup.position.y, 0)) : null,
+        choc: choc.slice(0, 6),
+        chocCount: choc.length,
+        chocVisible: !!chocGroup && chocGroup.visible,
+        stumpVisible: !!stumpGroup && stumpGroup.visible,
+        atmoVisible: !!atmoGroup && atmoGroup.visible
+      };
+    },
     setPose(pose = {}) {
       if (typeof pose.rotY === 'number') { rotY = pose.rotY; velY = 0; }
       if (typeof pose.rotX === 'number') { rotX = pose.rotX; velX = 0; }
@@ -2616,11 +3968,37 @@
     },
     snapshot() {
       if (!renderer) return null;
+      const w = (getSectionPhaseInfo().weights) || {};
       applyLayout();
-      renderer.render(scene, camera);
+      if ((w.order || 0) > 0.3 && bottle) { bottle.rotation.y = 0.38; bottle.rotation.x = 0.06; }
+      for (let i = 0; i < 30; i++) {
+        updateStumpLanding(0.05, w.order || 0);
+        updateChocolate(0.05, w.order || 0);
+        updateAtmosphere(0.05, w.order || 0);
+      }
+      updateLiquid(0.016);
+      if ((w.order || 0) > 0.3 && bottle) { bottle.rotation.y = 0.38; bottle.rotation.x = 0.06; }
+      try { renderer.render(scene, camera); } catch (e) { console.error('render', e); }
       return renderer.domElement.toDataURL('image/png');
     }
   };
+
+  function initOrderReveal() {
+    const el = document.getElementById('order');
+    if (!el) return;
+    const reveal = () => {
+      el.classList.add('order-revealed');
+      const copy = el.querySelector('.order__copy');
+      if (copy) copy.classList.add('revealed');
+    };
+    if (!('IntersectionObserver' in window)) { reveal(); return; }
+    const io = new IntersectionObserver((entries) => {
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) { reveal(); io.disconnect(); }
+      }
+    }, { threshold: 0.18 });
+    io.observe(el);
+  }
 
   // Init
   initHeroWordmark();
@@ -2628,6 +4006,7 @@
   initScrollHelix();
   initSectionNav();
   initHelixParallax();
+  initOrderReveal();
 })();
 
 
