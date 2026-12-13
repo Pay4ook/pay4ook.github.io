@@ -53,7 +53,7 @@
         el.style.setProperty('color', /H[1-5]/.test(el.tagName) ? '#241c12' : '#4a3b28', 'important');
       });
     }
-    var MAP = { 'PCMASTER': 'https://pay4ook.github.io/pcs/', 'NOCTURNE': 'https://pay4ook.github.io/fitness/', 'ЗЁРНА': 'https://pay4ook.github.io/zerna/', 'ZERNA': 'https://pay4ook.github.io/zerna/', 'STORE': 'https://t.me/Store12p_bot', 'HEALT': 'https://t.me/healt12p_bot' };
+    var MAP = { 'PCMASTER': 'https://pay4ook.github.io/pcs/', 'NOCTURNE': 'https://pay4ook.github.io/nocturne/', 'ЗЁРНА': 'https://pay4ook.github.io/zerna/', 'ZERNA': 'https://pay4ook.github.io/zerna/', 'STORE': 'https://t.me/Store12p_bot', 'HEALT': 'https://t.me/healt12p_bot' };
     var NAMES = { 'PCMASTER': 'PCMASTER', 'NOCTURNE': 'NOCTURNE', 'ЗЁРНА': 'Зёрна', 'ZERNA': 'Zerna', 'STORE': 'Store', 'HEALT': 'Healt' };
     function key(t) { t = (t || '').toUpperCase(); for (var k in MAP) { if (t.indexOf(k) !== -1) return k; } return null; }
     var works = document.getElementById('works') || document.querySelector('section[id*="work"],section[id*="project"],section[id*="demo"]');
