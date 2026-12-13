@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1236">
+  <link rel="stylesheet" href="style.css?v=1235">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -103,9 +103,10 @@
     <a class="section-nav__dot" href="#hero" aria-label="01 / АРОМАТ"><span aria-hidden="true"></span></a>
     <a class="section-nav__dot" href="#anatomy" aria-label="02 / АНАТОМИЯ"><span aria-hidden="true"></span></a>
     <a class="section-nav__dot" href="#spray" aria-label="03 / РАСПЫЛЕНИЕ"><span aria-hidden="true"></span></a>
-    <a class="section-nav__dot" href="#notes" aria-label="04 / НОТЫ"><span aria-hidden="true"></span></a>
-    <a class="section-nav__dot" href="#details" aria-label="05 / ХАРАКТЕР"><span aria-hidden="true"></span></a>
-    <a class="section-nav__dot" href="#order" aria-label="06 / ЗАКАЗ"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#helix" aria-label="04 / ФОРМУЛА"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#notes" aria-label="05 / НОТЫ"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#details" aria-label="06 / ХАРАКТЕР"><span aria-hidden="true"></span></a>
+    <a class="section-nav__dot" href="#order" aria-label="07 / ЗАКАЗ"><span aria-hidden="true"></span></a>
   </nav>
 
   <main id="main">
@@ -227,6 +228,30 @@
       </div>
     </section>
 
+    <section class="scroll-helix" id="helix" aria-label="Формула аромата">
+      <div class="scroll-helix__bg" aria-hidden="true">
+        <figure class="helix-shot helix-shot--01" data-parallax="0.035">
+          <img src="./assets/formula/shot-01.jpg" alt="" loading="lazy" decoding="async" width="900" height="1100">
+          <figcaption>капля</figcaption>
+        </figure>
+        <figure class="helix-shot helix-shot--02" data-parallax="0.06">
+          <img src="./assets/formula/shot-02.jpg" alt="" loading="lazy" decoding="async" width="900" height="1200">
+          <figcaption>стекло</figcaption>
+        </figure>
+        <figure class="helix-shot helix-shot--03" data-parallax="0.045">
+          <img src="./assets/formula/shot-03.jpg" alt="" loading="lazy" decoding="async" width="900" height="1000">
+          <figcaption>амбра</figcaption>
+        </figure>
+        <figure class="helix-shot helix-shot--04" data-parallax="0.075">
+          <img src="./assets/formula/shot-04.jpg" alt="" loading="lazy" decoding="async" width="1000" height="1200">
+          <figcaption>уд</figcaption>
+        </figure>
+      </div>
+      <canvas id="helixCanvas" aria-hidden="true"></canvas>
+      <p class="section-number scroll-helix__number">04 / ФОРМУЛА</p>
+      <p class="scroll-helix__label">формула аромата</p>
+    </section>
+
     <section class="section section--notes" id="notes" aria-labelledby="notes-title">
       <div class="section-wordmark section-wordmark--notes" aria-hidden="true">НОТЫ</div>
       <div class="section-wordmark section-wordmark--oud" aria-hidden="true">УД</div>
@@ -234,7 +259,7 @@
       <div class="section__inner notes">
         <div class="notes__spacer" aria-hidden="true"></div>
         <div class="notes__copy">
-          <p class="section-number">04 / НОТЫ</p>
+          <p class="section-number">05 / НОТЫ</p>
           <h2 class="section__title" id="notes-title">Аромат, который<br><span class="gold">раскрывается</span></h2>
           <p class="section__lead">Аромат проявляется постепенно: от пряного всплеска к тёплой древесной базе, которая остаётся на коже.</p>
           <div class="notes__groups">
@@ -292,7 +317,7 @@
       <div class="section-wordmark section-wordmark--details" aria-hidden="true">УД</div>
       <div class="section__inner details">
         <div class="details__copy">
-          <p class="section-number">05 / ХАРАКТЕР</p>
+          <p class="section-number">06 / ХАРАКТЕР</p>
           <h2 class="section__title" id="details-title">Сделан, чтобы<br><span class="gold">оставаться</span></h2>
           <p class="section__lead">Тяжёлое стекло, точная сборка и концентрация, которая звучит — а не кричит.</p>
           <dl class="details__grid">
@@ -313,7 +338,7 @@
       <div class="section-wordmark section-wordmark--order" aria-hidden="true">ЗАКАЗ</div>
       <div class="section__inner order">
         <div class="order__copy">
-          <p class="section-number">06 / Заказ</p>
+          <p class="section-number">07 / Заказ</p>
           <h2 class="section__title" id="order-title">Оставьте<br><span class="gold">свой флакон</span></h2>
           <p class="order__price"><span class="order__price-value">18 900</span> <span class="order__price-currency">₽</span></p>
           <p class="section__lead">50 мл, extrait de parfum. Доставка по России в тёмной упаковке. Старт после подтверждения заявки.</p>
@@ -384,6 +409,6 @@
   </div>
 
   <script src="../vendor/three.min.js" defer></script>
-  <script src="perfume.js?v=1236" defer></script>
+  <script src="perfume.js?v=1235" defer></script>
 </body>
 </html>
