@@ -69,7 +69,7 @@
 }
 </script>
 
-<link rel="stylesheet" href="/assets/site.css?v=contact-clouds1">
+<link rel="stylesheet" href="/assets/site.css?v=contact-smoke2">
 <script src="/vendor/three.min.js"></script>
 <script src="/js/hero-scene.js" defer></script>
 <script src="/js/site.js" defer></script>
@@ -521,6 +521,12 @@
   <section class="contact-section" id="contact" aria-labelledby="contact-title">
     <div class="wrap">
       <div class="contact">
+        <svg class="contact-smoke-defs" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden">
+          <filter id="contact-smoke-warp" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.009 0.026" numOctaves="2" seed="17" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </svg>
         <p class="eyebrow">Контакты</p>
         <h2 id="contact-title">Расскажите, что нужно сделать</h2>
 
