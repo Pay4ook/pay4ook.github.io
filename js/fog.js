@@ -1,5 +1,5 @@
 (function () {
-  var V = 'fog9';
+  var V = 'fog10';
   if (window.__fxFog === V) return;
   window.__fxFog = V;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,10 +51,10 @@
       'header,.site-header{position:relative;z-index:50;}',
       'section{background:transparent!important;}',
       '.contact{isolation:isolate;}',
-      '.contact::before{content:"";position:absolute;inset:-18%;z-index:0;pointer-events:none;background:radial-gradient(ellipse 13% 34% at 12% 56%,rgba(239,244,255,.62) 0%,rgba(210,220,239,.44) 30%,rgba(180,192,216,.20) 57%,transparent 78%),radial-gradient(ellipse 17% 39% at 24% 40%,rgba(247,249,255,.68) 0%,rgba(211,222,244,.42) 32%,rgba(172,187,215,.18) 58%,transparent 79%),radial-gradient(ellipse 12% 31% at 38% 58%,rgba(238,243,255,.58) 0%,rgba(196,210,235,.35) 38%,transparent 78%),radial-gradient(ellipse 19% 42% at 66% 47%,rgba(240,245,255,.62) 0%,rgba(199,213,239,.38) 35%,rgba(164,184,219,.18) 60%,transparent 80%),radial-gradient(ellipse 13% 33% at 82% 62%,rgba(245,247,255,.58) 0%,rgba(205,216,239,.36) 36%,transparent 78%),radial-gradient(ellipse 23% 19% at 49% 82%,rgba(229,235,248,.40) 0%,rgba(194,207,231,.22) 44%,transparent 78%);filter:blur(8px);opacity:1;mix-blend-mode:screen;animation:fgContact 20s ease-in-out infinite alternate;}',
+      '.contact{isolation:isolate;}.contact-fog{position:absolute;inset:-12%;z-index:0;pointer-events:none;opacity:1;background:radial-gradient(ellipse 18% 42% at 8% 55%,rgba(255,255,255,.72) 0%,rgba(220,231,250,.58) 28%,rgba(190,207,237,.28) 55%,transparent 76%),radial-gradient(ellipse 22% 46% at 25% 42%,rgba(255,255,255,.76) 0%,rgba(218,230,250,.55) 30%,rgba(177,197,231,.25) 58%,transparent 78%),radial-gradient(ellipse 17% 39% at 44% 61%,rgba(250,252,255,.68) 0%,rgba(211,224,248,.46) 35%,transparent 77%),radial-gradient(ellipse 24% 48% at 68% 43%,rgba(255,255,255,.74) 0%,rgba(218,231,252,.54) 31%,rgba(175,197,234,.24) 59%,transparent 80%),radial-gradient(ellipse 18% 40% at 88% 62%,rgba(255,255,255,.7) 0%,rgba(216,229,250,.48) 34%,transparent 78%),radial-gradient(ellipse 30% 22% at 52% 82%,rgba(242,247,255,.54) 0%,rgba(203,218,245,.3) 45%,transparent 80%);filter:blur(5px);mix-blend-mode:screen;animation:fgContact 34s ease-in-out infinite alternate;}.contact>*:not(.contact-fog){position:relative;z-index:1;}',
       '.contact::after{z-index:0;}',
       '@keyframes fgContact{from{transform:translate3d(-5%,2%,0) scale(.96);opacity:.78;}to{transform:translate3d(5%,-3%,0) scale(1.10);opacity:1;}}',
-      '#fx-fog.lite .contact::before{filter:blur(7px);animation-duration:26s;}',
+      '#fx-fog.lite .contact-fog{filter:blur(5px);animation-duration:42s;}',
     ].join('');
     document.head.appendChild(style);
 
@@ -75,6 +75,17 @@
       '<div class="fg-glow g2" data-depth=".7"></div>' +
       '<div class="fg-rays"></div><div class="fg-grain"></div><div class="fg-vig"></div>';
     document.body.insertBefore(fog, document.body.firstChild);
+
+    var contact = document.querySelector('.contact');
+    if (contact) {
+      var contactFog = contact.querySelector('.contact-fog');
+      if (!contactFog) {
+        contactFog = document.createElement('div');
+        contactFog.className = 'contact-fog';
+        contactFog.setAttribute('aria-hidden', 'true');
+        contact.insertBefore(contactFog, contact.firstChild);
+      }
+    }
 
     var layers = Array.prototype.slice.call(fog.querySelectorAll('[data-depth]'));
     var lightLayers = Array.prototype.slice.call(fog.querySelectorAll('.s4,.h2,.r2'));
