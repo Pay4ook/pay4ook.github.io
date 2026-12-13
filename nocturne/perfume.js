@@ -293,13 +293,9 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xefe6d4, 9, 16);
     camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 60);
     camera.position.set(0, 0.15, 7.6);
     camera.lookAt(0, 0, 0);
-
-    setupEnvironment();
-    addLights();
     buildBottle();
     measureBottleBase();
     applyPartShadows();
@@ -356,60 +352,9 @@
     return tex;
   }
 
-  function setupEnvironment() {
-    try {
-      if (THREE.PMREMGenerator && THREE.RoomEnvironment) {
-        const pmrem = new THREE.PMREMGenerator(renderer);
-        envRT = pmrem.fromScene(new THREE.RoomEnvironment(renderer), 0.04).texture;
-        scene.environment = envRT;
-        pmrem.dispose();
-      } else {
-        scene.environment = null;
-        scene.userData.fallbackEnv = makeGradientEnv();
-      }
-    } catch (e) {
-      scene.environment = null;
-      scene.userData.fallbackEnv = makeGradientEnv();
-    }
-  }
 
-  function addLights() {
-    const amb = new THREE.AmbientLight(0xffffff, 0.35); // soft ambient
-    scene.add(amb);
 
-    // Sky/ground bounce keeps the stump and chocolate from going flat black.
-    scene.add(new THREE.HemisphereLight(0xf7ead6, 0x6b4a2f, 0.25));
 
-    const key = new THREE.DirectionalLight(0xfff4e6, 1.4); // warm key
-    key.position.set(4.5, 5.5, 5.5);
-    if (shadowsOn) {
-      key.castShadow = true;
-      const map = lowEndDevice() ? 1024 : 2048;
-      key.shadow.mapSize.set(map, map);
-      key.shadow.camera.left = -2.2;
-      key.shadow.camera.right = 2.2;
-      key.shadow.camera.top = 2.2;
-      key.shadow.camera.bottom = -2.2;
-      key.shadow.camera.near = 0.5;
-      key.shadow.camera.far = 24;
-      key.shadow.bias = -0.0005;
-      key.shadow.radius = 4;
-    }
-    scene.add(key);
-
-    const rim = new THREE.DirectionalLight(0xc8d4ff, 0.3); // cool rim
-    rim.position.set(-4, 3.5, -4.5);
-    scene.add(rim);
-
-    // Specular kick for chocolate/bean gloss (no shadows).
-    const glossKick = new THREE.DirectionalLight(0xfff0dd, 0.6);
-    glossKick.position.set(2, 3, 4);
-    scene.add(glossKick);
-
-    sprayLight = new THREE.PointLight(0xffe9c4, 0, 7); // manual spray only; no permanent glow
-    sprayLight.position.set(0.25, 2.2, 0.6);
-    scene.add(sprayLight);
-  }
 
   /* -------------------- BOTTLE BUILD -------------------- */
   function roundedRectShape(w, h, r) {
@@ -2995,10 +2940,10 @@
         velX *= 0.90;
         if (Math.abs(velY) < 0.0002) velY = 0;
         if (Math.abs(velX) < 0.0002) velX = 0;
-        if (orderVis <= 0.3) autoRot += 0.0015; // slow smooth autorotation (tuned)
+        if (!window.NOCTURNE?.envActive && orderVis <= 0.3) autoRot += 0.0015;
+        else if (window.NOCTURNE?.envActive) autoRot += 0.0015;
       }
     } else {
-      // reduced motion: no auto rotation, allow only small damping from drag
       if (!dragging) {
         rotY += velY;
         rotX = clamp(rotX + velX, -0.45, 0.45);
@@ -3013,23 +2958,9 @@
 
     updateSpray(dt, now);
     applyLayout();
-    if (window.NOCTURNE && window.NOCTURNE.envTick) window.NOCTURNE.envTick(dt);
-    if (orderVis > 0.3 && bottle) {
-      // Freeze bottle facing in the order section so the composition reads stable.
-      bottle.rotation.y += (0.38 - bottle.rotation.y) * 0.06;
-      bottle.rotation.x += (0.06 - bottle.rotation.x) * 0.06;
-    }
     updateLiquid(dt);
-    // Guard: never let scene/order fades kill bottle glass/liquid visibility.
-    if (orderVis > 0.05) {
-      const skip = { spray:1, sprayMist:1, sprayHaze:1, caustic:1, bubbles:1 };
-      Object.keys(parts).forEach((k) => {
-        if (skip[k]) return;
-        const o = parts[k];
-        if (o && o.material && o.userData.baseOpacity !== undefined) o.material.opacity = o.userData.baseOpacity;
-      });
-    }
-    try { renderer.render(scene, camera); } catch (e) { console.error('render', e); }
+    if (window.NOCTURNE && window.NOCTURNE.envTick) window.NOCTURNE.envTick(dt);
+    renderer.render(scene, camera);
   }
 
   // Buttons
