@@ -249,7 +249,7 @@
   function initSectionNav() {
     const nav = document.getElementById('sectionNav');
     if (!nav) return;
-    const sections = ['hero','anatomy','spray','helix','notes','details','order']
+    const sections = ['hero','anatomy','spray','notes','details','order']
       .map(id => document.getElementById(id)).filter(Boolean);
     const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
     if (!sections.length || !links.length) return;
@@ -276,37 +276,6 @@
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
-  }
-
-  function initHelixParallax() {
-    const section = document.getElementById('helix');
-    if (!section) return;
-    const shots = Array.from(section.querySelectorAll('.helix-shot[data-parallax]'));
-    if (!shots.length) return;
-    const reduce = prefersReduced();
-
-    let raf = 0;
-    function apply() {
-      raf = 0;
-      const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      if (rect.bottom < -80 || rect.top > vh + 80) return;
-      const progress = (vh * 0.5 - (rect.top + rect.height * 0.5)) / (vh * 0.5 + rect.height * 0.5);
-      shots.forEach((shot) => {
-        const speed = parseFloat(shot.dataset.parallax || '0.05') || 0.05;
-        const y = reduce ? 0 : clamp(progress * speed * 220, -26, 26);
-        const x = reduce ? 0 : clamp(progress * speed * 42, -6, 6);
-        shot.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
-      });
-    }
-    function requestApply() {
-      if (raf) return;
-      raf = requestAnimationFrame(apply);
-    }
-
-    window.addEventListener('scroll', requestApply, { passive: true });
-    window.addEventListener('resize', requestApply, { passive: true });
-    requestApply();
   }
 
   /* -------------------- SCENE SETUP -------------------- */
@@ -1688,162 +1657,6 @@
     buildPoints();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>buildPoints()).catch(()=>{});
     if (reduce) renderStaticOnce(); else requestAnimationFrame(render);
-  }
-
-  /* -------------------- Molecule scroll helix -------------------- */
-  function initScrollHelix() {
-    const canvas = document.getElementById('helixCanvas');
-    if (!canvas || !canvas.getContext) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const section = document.getElementById('helix');
-    if (!section) return;
-
-    const reduce = prefersReduced();
-    const POINT_COLOR = '#a67c52';
-    const GLOW_COLOR = 'rgba(166,124,82,.10)';
-    let width=0,height=0,dpr=1;
-    let mouse={x:-9999,y:-9999};
-    let idleSpin=0;
-
-    function resize(){
-      const rect=section.getBoundingClientRect();
-      width=Math.max(1, rect.width || window.innerWidth || 320);
-      height=Math.max(1, rect.height || (window.innerHeight||1)*.6 || 480);
-      dpr=Math.min(window.devicePixelRatio || 1, reduce ?1.5:2);
-      canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-    }
-
-    const scatterState = new Map(); // key -> damped outward offset + velocity; returns home when influence leaves
-    let activeInfluences = [];      // cursor + perfume `scroll-driven` influences for this frame
-    let frameDt = .016;
-    let lastRender = 0;
-    const PERFUME_REACTION_RADIUS = 150; // px threshold around perfume center
-    const PERFUME_MAX_PUSH = 28;         // outward impulse; closer perfume scatters harder
-    const SPRING_STIFFNESS = 70;         // spring back when influence disappears
-    const SPRING_DAMPING = 8;
-
-    function scatteredPoint(rawX,rawY,key){
-      key = key || 'point';
-      let state = scatterState.get(key);
-      if(!state){ state = { ox:0,oy:0,vx:0,vy:0 }; scatterState.set(key,state); }
-
-      let targetOx=0, targetOy=0;
-      activeInfluences.forEach(influence => {
-        const homeDx=rawX-influence.x, homeDy=rawY-influence.y;
-        const dist=Math.hypot(homeDx,homeDy)||1;
-        if(dist < influence.radius){
-          // outward unit vector; `push` scales with proximity: closer perfume scatters harder
-          const push=(1-dist/influence.radius) * influence.push;
-          targetOx += homeDx/dist * push;
-          targetOy += homeDy/dist * push;
-        }
-      });
-
-      const dt=clamp(frameDt,.001,.05);
-      state.vx += ((targetOx-state.ox)*SPRING_STIFFNESS - state.vx*SPRING_DAMPING) * dt;
-      state.vy += ((targetOy-state.oy)*SPRING_STIFFNESS - state.vy*SPRING_DAMPING) * dt;
-      state.ox += state.vx * dt;
-      state.oy += state.vy * dt;
-      return { x:rawX + state.ox, y:rawY + state.oy };
-    }
-
-    function drawRawPoint(x,y,size,glow){
-      ctx.save(); ctx.globalCompositeOperation='lighter';
-      if(glow){
-        ctx.beginPath();ctx.arc(x,y,size*3,0,Math.PI*2);ctx.fillStyle=GLOW_COLOR;ctx.fill();
-      }
-      // one accent color, 3-5px point threads; no white blowout.
-      const pointSize=clamp(size,3,5);
-      ctx.beginPath();ctx.arc(x,y,pointSize,0,Math.PI*2);ctx.fillStyle=POINT_COLOR;ctx.fill();ctx.restore();
-    }
-
-    function drawPoint(rawX,rawY,size,glow,key){
-      const scattered=scatteredPoint(rawX,rawY,key);
-      drawRawPoint(scattered.x,scattered.y,size,glow);
-    }
-
-    function render(){
-      if(!width || !height) resize();
-      ctx.clearRect(0,0,width,height);
-      const rect=section.getBoundingClientRect(); const vh=window.innerHeight||1;
-      const progress=clamp((vh - rect.top) / (rect.height + vh || 1),0,1);
-      const canvasRect=canvas.getBoundingClientRect();
-      const renderTime=performance.now();
-      frameDt=lastRender ? clamp((renderTime-lastRender)/1000,.001,.05):.016;
-      lastRender=renderTime;
-
-      activeInfluences=[];
-      if(mouse.x > -9000 && mouse.y > -9000){
-        activeInfluences.push({ x:mouse.x, y:mouse.y, radius:90, push:18, source:'cursor' });
-      }
-      // Perfume proximity: perfume center relative to this canvas; scroll moves it past points.
-      let perfumeRect=null;
-      try { perfumeRect=getBottleScreenRect(); } catch (e) {}
-      if(perfumeRect && isFinite(perfumeRect.cx) && isFinite(perfumeRect.cy)){
-        activeInfluences.push({
-          x: perfumeRect.cx - canvasRect.left,
-          y: perfumeRect.cy - canvasRect.top,
-          radius: PERFUME_REACTION_RADIUS,
-          push: PERFUME_MAX_PUSH,
-          source:'perfume'
-        });
-      }
-
-      if(!reduce) idleSpin += .00045; // slower idle spin; rotation remains scroll-driven
-      const phase=progress * Math.PI * 1.5 + idleSpin; // slower scroll-driven rotation
-
-      // ~150 rendered points: 40% strand1 + 40% strand2 + 20% crossbars.
-      const pointCount=reduce ? 75 : 150;
-      const strandN=Math.round(pointCount * .4); // two point threads
-      const rungN=Math.round(pointCount * .2);   // crossbars
-      const top=height*.12; const bottom=height*.88; const span=bottom-top;
-      const startX=width*.74; const endX=width*.18; // begin at perfume; curve left toward next text
-      const curveLeft=startX-endX;
-      const amp=Math.min(width*.055, 64); // local helix radius; axis curve supplies the leftward bend
-      const turns=4; // two helical turns across the shorter 60vh section
-
-      function axisX(t){ return startX - curveLeft * smoothstep(0,1,t); }
-      function axisY(t){ return top + span * t; }
-
-      function strandPoint(t,side){
-        const angle=t * Math.PI * turns + phase;
-        const sign=side===0 ? 1 : -1;
-        const x=axisX(t) + sign * Math.sin(angle) * amp;
-        const y=axisY(t);
-        const depth=Math.cos(angle); const size=3 + (depth + 1); // clamped to 3-5px in drawPoint
-        return {x,y,size};
-      }
-
-      // two point DNA strands + crossbars, curved left; cursor scatter + warm additive glow.
-      for(let i=0;i<strandN;i++){
-        const t=i/(strandN-1||1);
-        const a=strandPoint(t,0); drawPoint(a.x,a.y,a.size,true,'strand0:'+i);
-      }
-      for(let i=0;i<strandN;i++){
-        const t=i/(strandN-1||1);
-        const b=strandPoint(t,1); drawPoint(b.x,b.y,b.size,true,'strand1:'+i);
-      }
-      for(let i=0;i<rungN;i++){
-        const t=i/(rungN-1||1); const angle=t * Math.PI * turns + phase;
-        const x1=axisX(t) + Math.sin(angle)*amp; const x2=axisX(t) - Math.sin(angle)*amp; const y=axisY(t);
-        const x1s=scatteredPoint(x1,y,'rung'+i+':a'); const x2s=scatteredPoint(x2,y,'rung'+i+':b'); const y1s=x1s.y; const y2s=x2s.y;
-        ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=GLOW_COLOR; ctx.lineWidth=.5;
-        ctx.beginPath(); ctx.moveTo(x1s.x,y1s); ctx.lineTo(x2s.x,y2s); ctx.stroke(); ctx.restore();
-        drawPoint((x1+x2)/2,y,4,true,'rung'+i+':mid');
-      }
-      if(!reduce) requestAnimationFrame(render);
-    }
-
-    function renderStaticOnce(){ render(); }
-
-    window.addEventListener('pointermove',(e)=>{ const r=canvas.getBoundingClientRect(); mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top; if(reduce) renderStaticOnce(); });
-    window.addEventListener('pointerleave',()=>{mouse.x=-9999;mouse.y=-9999;if(reduce)renderStaticOnce();});
-    window.addEventListener('resize',()=>{resize();if(reduce)renderStaticOnce();});
-    window.addEventListener('scroll',()=>{if(reduce)renderStaticOnce();},{passive:true});
-    resize();
-    if(reduce) renderStaticOnce(); else requestAnimationFrame(render);
   }
 
   /* -------------------- DRAG / ROTATION -------------------- */
@@ -3272,6 +3085,17 @@
 
   function updateStumpLanding(dt, weight) {
     if (!stumpGroup) return;
+    var orderEl = document.getElementById('order');
+    var r = orderEl ? orderEl.getBoundingClientRect() : null;
+    var gate = !!r && r.top < window.innerHeight * 0.7 && r.bottom > window.innerHeight * 0.25;
+    if (!gate) {
+      stumpFade = 0;
+      stumpGroup.visible = false;
+      if (chocGroup) chocGroup.visible = false;
+      if (parts.contactShadow) parts.contactShadow.material.opacity = 0.55;
+      if (parts.floorReflection) parts.floorReflection.material.opacity = 0.12;
+      return;
+    }
     const target = smoothstep(0.10, 0.36, weight || 0);
     stumpFade += (target - stumpFade) * Math.min(1, dt * 10);
     if (parts.contactShadow) parts.contactShadow.material.opacity = 0.55 * (1 - stumpFade);
@@ -3304,6 +3128,14 @@
 
   function updateChocolate(dt, weight) {
     if (!chocGroup) return;
+    var orderEl = document.getElementById('order');
+    var r = orderEl ? orderEl.getBoundingClientRect() : null;
+    var gate = !!r && r.top < window.innerHeight * 0.7 && r.bottom > window.innerHeight * 0.25;
+    if (!gate) {
+      chocFade = 0;
+      chocGroup.visible = false;
+      return;
+    }
     const target = smoothstep(0.12, 0.40, weight || 0);
     chocFade += (target - chocFade) * Math.min(1, dt * 8);
     if (chocFade < 0.01) {
@@ -3344,6 +3176,10 @@
 
   function updateAtmosphere(dt, weight) {
     if (!atmoGroup) return;
+    var orderEl = document.getElementById('order');
+    var r = orderEl ? orderEl.getBoundingClientRect() : null;
+    var gate = !!r && r.top < window.innerHeight * 0.7 && r.bottom > window.innerHeight * 0.25;
+    if (!gate) { atmoFade = 0; atmoGroup.visible = false; return; }
     const target = smoothstep(0.10, 0.38, weight || 0);
     atmoFade += (target - atmoFade) * Math.min(1, dt * 8);
     if (atmoFade < 0.01) {
@@ -3994,10 +3830,137 @@
 
   // Init
   initHeroWordmark();
+
+  function initFixedFoliage() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mobile = window.matchMedia('(max-width: 680px)').matches;
+
+    function makeLeafTexture(mirror, seed) {
+      const rnd = (function(){ let x = seed||12345; return function(){ x = (x*1664525+1013904223)%4294967296; return x/4294967296; }; })();
+      const c = document.createElement('canvas');
+      c.width = 600; c.height = 600;
+      const g = c.getContext('2d');
+      if (mirror) { g.translate(600, 0); g.scale(-1, 1); }
+      g.clearRect(0,0,600,600);
+      // stem
+      for (let i=0;i<4;i++){
+        g.beginPath();
+        g.moveTo(80, 520);
+        g.bezierCurveTo(140, 430, 260, 300, 420, 120);
+        g.lineWidth = 3 - i*0.5;
+        g.strokeStyle = `rgba(95,72,45,${0.16 - i*0.02})`;
+        g.lineCap = 'round';
+        g.stroke();
+      }
+      const leaves = 7 + Math.floor(rnd()*4);
+      for (let i=0;i<leaves;i++){
+        const t = (i+1)/(leaves+1);
+        const x = (1-t)*(1-t)*(1-t)*80 + 3*(1-t)*(1-t)*t*140 + 3*(1-t)*t*t*260 + t*t*t*420;
+        const y = (1-t)*(1-t)*(1-t)*520 + 3*(1-t)*(1-t)*t*430 + 3*(1-t)*t*t*300 + t*t*t*120;
+        const dx = 3*(1-t)*(1-t)*(140-80) + 6*(1-t)*t*(260-140) + 3*t*t*(420-260);
+        const dy = 3*(1-t)*(1-t)*(430-520) + 6*(1-t)*t*(300-430) + 3*t*t*(120-300);
+        const ang = Math.atan2(dy, dx);
+        const side = (i % 2 === 0) ? 1 : -1;
+        const leafAng = ang + side * (55 + rnd()*15) * Math.PI/180;
+        const len = 60 + rnd()*30;
+        const wid = 24 + rnd()*10;
+        const tipX = x + Math.cos(leafAng)*len;
+        const tipY = y + Math.sin(leafAng)*len;
+        const nx = Math.cos(leafAng + Math.PI/2) * wid;
+        const ny = Math.sin(leafAng + Math.PI/2) * wid;
+        const alpha = (0.10 + rnd()*0.08).toFixed(3);
+        g.fillStyle = `rgba(120,95,60,${alpha})`;
+        g.beginPath();
+        g.moveTo(x,y);
+        g.quadraticCurveTo(x + (tipX-x)*0.45 + nx, y + (tipY-y)*0.45 + ny, tipX, tipY);
+        g.quadraticCurveTo(x + (tipX-x)*0.45 - nx, y + (tipY-y)*0.45 - ny, x, y);
+        g.fill();
+        g.strokeStyle = 'rgba(90,70,45,0.12)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(x + Math.cos(leafAng)*4, y + Math.sin(leafAng)*4);
+        g.lineTo(tipX - Math.cos(leafAng)*4, tipY - Math.sin(leafAng)*4);
+        g.stroke();
+      }
+      return c.toDataURL('image/png');
+    }
+
+    const texA = makeLeafTexture(false, 101);
+    const texB = makeLeafTexture(true, 202);
+    const texC = makeLeafTexture(false, 303);
+    const texD = makeLeafTexture(true, 404);
+
+    const layer = document.createElement('div');
+    layer.id = 'fx-foliage';
+    layer.style.position = 'fixed';
+    layer.style.inset = '0';
+    layer.style.zIndex = '0';
+    layer.style.pointerEvents = 'none';
+    layer.style.overflow = 'hidden';
+    document.body.appendChild(layer);
+
+    const defsDesktop = [
+      {x:'4vw',  y:'12vh', w:420, rot:-18, op:0.55, tex:texA, k:0.6},
+      {x:'88vw', y:'28vh', w:360, rot:22,  op:0.45, tex:texB, k:1.0},
+      {x:'8vw',  y:'78vh', w:320, rot:-30, op:0.40, tex:texC, k:1.4},
+      {x:'90vw', y:'70vh', w:460, rot:28,  op:0.50, tex:texD, k:0.8},
+      {x:'45vw', y:'6vh',  w:260, rot:10,  op:0.35, tex:texB, k:0.6},
+      {x:'20vw', y:'45vh', w:300, rot:-12, op:0.38, tex:texD, k:1.2},
+      {x:'70vw', y:'88vh', w:340, rot:34,  op:0.42, tex:texA, k:1.0}
+    ];
+    const defsMobile = [
+      {x:'2vw',  y:'10vh', w:240, rot:-16, op:0.30, tex:texA, k:0.8},
+      {x:'78vw', y:'40vh', w:220, rot:20,  op:0.30, tex:texB, k:1.0},
+      {x:'6vw',  y:'78vh', w:260, rot:-24, op:0.30, tex:texC, k:1.2}
+    ];
+    const defs = mobile ? defsMobile : defsDesktop;
+
+    const items = [];
+    defs.forEach((d) => {
+      const el = document.createElement('div');
+      el.style.position = 'absolute';
+      el.style.left = d.x;
+      el.style.top = d.y;
+      el.style.width = d.w + 'px';
+      el.style.height = Math.round(d.w * 0.9) + 'px';
+      el.style.background = `url("${d.tex}") no-repeat center/contain`;
+      el.style.opacity = String(d.op);
+      el.style.transform = `rotate(${d.rot}deg)`;
+      el.style.willChange = 'transform';
+      el.dataset.rot = String(d.rot);
+      el.dataset.k = String(d.k);
+      layer.appendChild(el);
+      items.push(el);
+    });
+
+    // Raise content above fixed foliage layer (only these two properties).
+    document.querySelectorAll('.section .wrap, .section .copy').forEach((el) => {
+      el.style.position = 'relative';
+      el.style.zIndex = '1';
+    });
+
+    if (reduce || !items.length) return;
+    let raf = 0;
+    function onScroll() {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY || 0;
+        items.forEach((el) => {
+          const k = parseFloat(el.dataset.k || '1');
+          const rot = parseFloat(el.dataset.rot || '0');
+          const dy = -y * 0.03 * k;
+          el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) rotate(${rot}deg)`;
+        });
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  initFixedFoliage();
   init();
-  initScrollHelix();
   initSectionNav();
-  initHelixParallax();
   initOrderReveal();
 })();
 
