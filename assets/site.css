@@ -842,32 +842,34 @@ h3 {
 .contact::before { content: none; }
 .contact-smoke {
   position: absolute;
-  z-index: 0;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
   overflow: visible;
   pointer-events: none;
-  opacity: .56;
+  opacity: .82;
   mix-blend-mode: screen;
+  transform-origin: 50% 50%;
+  animation: contactSmokeDrift 54s ease-in-out infinite alternate;
 }
-.contact-smoke .smoke-field { filter: url(#contact-smoke-filter); }
-.contact-smoke .smoke-field--fine {
-  filter: url(#contact-smoke-fine);
-  opacity: .48;
+.contact-smoke .smoke-ribbons {
+  filter: url(#contact-smoke-filter);
 }
-.contact > * { position: relative; z-index: 1; }
+.contact > .contact-smoke {
+  position: absolute;
+  z-index: 0;
+}
+.contact > *:not(.contact-smoke) {
+  position: relative;
+  z-index: 1;
+}
+@keyframes contactSmokeDrift {
+  0% { transform: translate3d(-1.2%, 1.5%, 0) scale(1.01); }
+  50% { transform: translate3d(1%, -1%, 0) scale(1.035); }
+  100% { transform: translate3d(1.8%, -2%, 0) scale(1.015); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .contact-smoke animate { display: none; }
-}
-.contact > * { position: relative; z-index: 1; }
-@keyframes contactClouds {
-  0% { transform: translate3d(-3%, 2%, 0) rotate(-10deg) scale(1.08); }
-  50% { transform: translate3d(1%, -1%, 0) rotate(-5deg) scale(1.16); }
-  100% { transform: translate3d(4%, -3%, 0) rotate(-12deg) scale(1.10); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .contact::before { animation: none; }
+  .contact-smoke { animation: none; }
 }
 .contact::after {
   content: "";
