@@ -4,21 +4,21 @@
   isolation:isolate;
   color:#f2ead8;
   background:
-    radial-gradient(120% 90% at 50% 38%, rgba(30,72,55,.96) 0%, rgba(14,36,28,.98) 58%, #0a1a14 100%);
+    radial-gradient(120% 90% at 50% 38%, #0f2a20 0%, #0b2018 52%, #081712 100%);
 }
 .menu3d{height:520vh}
 .drinks3d{height:340vh}
 .menu3d-pin,.drinks3d-pin{
   position:sticky;top:0;height:100vh;overflow:hidden;
 }
-.menu3d canvas,#drinks3d-canvas{
+.menu3d canvas,.drinks3d canvas{
   position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;
 }
 .menu3d-ui,.drinks3d-ui{
   position:absolute;inset:0;z-index:2;pointer-events:none;
 }
 .menu3d-kicker,.drinks3d-kicker{
-  position:absolute;left:8vw;top:12vh;
+  position:absolute;left:6vw;top:12vh;
   margin:0;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;
   color:#d9b36a;
 }
@@ -27,9 +27,9 @@
   background:#d9b36a;opacity:.8;
 }
 .menu3d-slide{
-  position:absolute;left:8vw;top:50%;
+  position:absolute;left:6vw;top:50%;
   transform:translateY(-50%) translateX(-18px);
-  opacity:0;max-width:min(36vw,430px);
+  opacity:0;max-width:420px;
   transition:opacity .4s ease,transform .4s cubic-bezier(.2,.8,.3,1);
 }
 .menu3d-slide.is-active{opacity:1;transform:translateY(-50%) translateX(0)}
@@ -53,7 +53,7 @@
 .drinks3d-track{
   position:absolute;bottom:18vh;left:0;
   display:flex;gap:12vw;will-change:transform;
-  padding-left:8vw;
+  padding-left:6vw;
 }
 .drinks3d-slide{
   width:34vw;flex:none;
@@ -97,9 +97,12 @@
 @media(max-width:767px){
   .menu3d{height:420vh}
   .drinks3d{height:300vh}
-  .menu3d-kicker,.drinks3d-kicker{left:24px;top:11vh;font-size:10px}
+  .menu3d canvas,.drinks3d canvas{
+    top:38vh;bottom:auto;width:100%;height:55vh;
+  }
+  .menu3d-kicker,.drinks3d-kicker{left:24px;top:8vh;font-size:10px}
   .menu3d-slide{
-    left:24px;right:24px;top:auto;bottom:12vh;max-width:none;
+    left:24px;right:24px;top:13vh;bottom:auto;max-width:none;
     transform:translateY(14px);
   }
   .menu3d-slide.is-active{transform:translateY(0)}
@@ -107,12 +110,16 @@
   .menu3d-slide p{font-size:13px;line-height:1.55;margin-bottom:12px}
   .menu3d-price{padding:6px 13px;font-size:17px}
   .drinks3d-track{
-    bottom:11vh;left:0;padding-left:24px;gap:8vw;
+    top:25vh;bottom:auto;left:0;padding-left:24px;gap:8vw;
   }
   .drinks3d-slide{width:60vw}
   .drinks3d-slide h3{font-size:30px}
   .drinks3d-slide p{font-size:12px;line-height:1.5}
   .drinks3d-slide > span{padding:6px 12px;font-size:16px}
-  .menu3d-dots,.drinks3d-dots{right:16px;top:30%;gap:11px}
+  .menu3d-dots,.drinks3d-dots{
+    left:24px;right:auto;top:35vh;transform:none;
+    flex-direction:row;gap:11px;
+  }
+  .drinks3d-dots{left:24px;top:35vh}
   .menu3d-dots button,.drinks3d-dots button{width:8px;height:8px}
 }

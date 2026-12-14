@@ -396,7 +396,7 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
   html{scroll-behavior:auto}
 }
 </style>
-<link rel="stylesheet" href="style.css?v=menu1">
+<link rel="stylesheet" href="style.css?v=menu2">
 </head>
 <body>
 
@@ -414,6 +414,7 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
       <a href="#coffee" data-nav-link>Кофе</a>
       <a href="#pizza" data-nav-link>Пицца</a>
       <a href="#menu3d" data-nav-link>Меню</a>
+      <a href="#drinks3d" data-nav-link>Напитки</a>
       <a href="#places" data-nav-link>Точки</a>
       <a href="#delivery" data-nav-link>Доставка</a>
     </nav>
@@ -432,6 +433,7 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
         <a href="#coffee" data-nav-link>Кофе</a>
         <a href="#pizza" data-nav-link>Пицца</a>
         <a href="#menu3d" data-nav-link>Меню</a>
+        <a href="#drinks3d" data-nav-link>Напитки</a>
         <a href="#places" data-nav-link>Точки</a>
         <a href="#delivery" data-nav-link>Доставка</a>
       </nav>
@@ -532,6 +534,44 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Наличные и карта</span>
   </div>
 </div>
+
+<!-- 3D POPULAR DISHES -->
+<section id="menu3d" class="menu3d">
+  <div class="menu3d-pin">
+    <canvas id="menu3d-canvas"></canvas>
+    <div class="menu3d-ui">
+      <p class="menu3d-kicker">01 / ПОПУЛЯРНОЕ</p>
+      <div class="menu3d-slide" data-i="0"><h2>Борщ</h2><p>Густой, на томлёной свёкле, со сметаной и зеленью. Подаём с пампушкой и салом.</p><span class="menu3d-price">320 ₽</span></div>
+      <div class="menu3d-slide" data-i="1"><h2>Пюре с котлетой</h2><p>Картофельное пюре на сливочном масле, домашняя котлета из мраморной говядины.</p><span class="menu3d-price">480 ₽</span></div>
+      <div class="menu3d-slide" data-i="2"><h2>Красная рыба</h2><p>Слабосолёная сёмга с лимоном, каперсами и рукколой. Тает во рту.</p><span class="menu3d-price">690 ₽</span></div>
+      <div class="menu3d-slide" data-i="3"><h2>Чизкейк</h2><p>Нью-Йорк: нежный сливочный сыр, песочная основа, ягодный кули.</p><span class="menu3d-price">360 ₽</span></div>
+      <div class="menu3d-dots" aria-label="Переключить блюдо">
+        <button type="button" data-i="0" aria-label="Борщ"></button>
+        <button type="button" data-i="1" aria-label="Пюре с котлетой"></button>
+        <button type="button" data-i="2" aria-label="Красная рыба"></button>
+        <button type="button" data-i="3" aria-label="Чизкейк"></button>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="drinks3d" class="drinks3d">
+  <div class="drinks3d-pin">
+    <canvas id="drinks3d-canvas"></canvas>
+    <div class="drinks3d-ui">
+      <p class="drinks3d-kicker">02 / НАПИТКИ</p>
+      <div class="drinks3d-track">
+        <div class="drinks3d-slide" data-i="0"><h3>Кофе</h3><p>Обжарка средней темноты, бархатная крема. Варим на зерне дня.</p><span>180 ₽</span></div>
+        <div class="drinks3d-slide" data-i="1"><h3>Кола</h3><p>Ледяная, с долькой лайма и тростниковым сахаром.</p><span>150 ₽</span></div>
+        <div class="drinks3d-slide" data-i="2"><h3>Пиво</h3><p>Светлый лагер изlocalной пивоварни, плотная пенная шапка.</p><span>290 ₽</span></div>
+      </div>
+      <div class="drinks3d-dots" aria-label="Переключить напиток">
+        <button type="button" data-i="0" aria-label="Кофе"></button>
+        <button type="button" data-i="1" aria-label="Кола"></button>
+        <button type="button" data-i="2" aria-label="Пиво"></button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- PLACES -->
 <section class="sec bg-cream2" id="places">
@@ -788,44 +828,6 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
   </div>
 </section>
 
-<!-- 3D POPULAR DISHES -->
-<section id="menu3d" class="menu3d">
-  <div class="menu3d-pin">
-    <canvas id="menu3d-canvas"></canvas>
-    <div class="menu3d-ui">
-      <p class="menu3d-kicker">01 / ПОПУЛЯРНОЕ</p>
-      <div class="menu3d-slide" data-i="0"><h2>Борщ</h2><p>Густой, на томлёной свёкле, со сметаной и зеленью. Подаём с пампушкой и салом.</p><span class="menu3d-price">320 ₽</span></div>
-      <div class="menu3d-slide" data-i="1"><h2>Пюре с котлетой</h2><p>Картофельное пюре на сливочном масле, домашняя котлета из мраморной говядины.</p><span class="menu3d-price">480 ₽</span></div>
-      <div class="menu3d-slide" data-i="2"><h2>Красная рыба</h2><p>Слабосолёная сёмга с лимоном, каперсами и рукколой. Тает во рту.</p><span class="menu3d-price">690 ₽</span></div>
-      <div class="menu3d-slide" data-i="3"><h2>Чизкейк</h2><p>Нью-Йорк: нежный сливочный сыр, песочная основа, ягодный кули.</p><span class="menu3d-price">360 ₽</span></div>
-      <div class="menu3d-dots" aria-label="Переключить блюдо">
-        <button type="button" data-i="0" aria-label="Борщ"></button>
-        <button type="button" data-i="1" aria-label="Пюре с котлетой"></button>
-        <button type="button" data-i="2" aria-label="Красная рыба"></button>
-        <button type="button" data-i="3" aria-label="Чизкейк"></button>
-      </div>
-    </div>
-  </div>
-</section>
-<section id="drinks3d" class="drinks3d">
-  <div class="drinks3d-pin">
-    <canvas id="drinks3d-canvas"></canvas>
-    <div class="drinks3d-ui">
-      <p class="drinks3d-kicker">02 / НАПИТКИ</p>
-      <div class="drinks3d-track">
-        <div class="drinks3d-slide" data-i="0"><h3>Кофе</h3><p>Обжарка средней темноты, бархатная крема. Варим на зерне дня.</p><span>180 ₽</span></div>
-        <div class="drinks3d-slide" data-i="1"><h3>Кола</h3><p>Ледяная, с долькой лайма и тростниковым сахаром.</p><span>150 ₽</span></div>
-        <div class="drinks3d-slide" data-i="2"><h3>Пиво</h3><p>Светлый лагер изlocalной пивоварни, плотная пенная шапка.</p><span>290 ₽</span></div>
-      </div>
-      <div class="drinks3d-dots" aria-label="Переключить напиток">
-        <button type="button" data-i="0" aria-label="Кофе"></button>
-        <button type="button" data-i="1" aria-label="Кола"></button>
-        <button type="button" data-i="2" aria-label="Пиво"></button>
-      </div>
-    </div>
-  </div>
-</section>
-
 </main>
 
 <!-- FOOTER -->
@@ -1049,6 +1051,6 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
 })();
 </script>
 <script src="../vendor/three.min.js"></script>
-<script src="menu3d.js?v=menu1" defer></script>
+<script src="menu3d.js?v=menu2" defer></script>
 </body>
 </html>
