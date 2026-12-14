@@ -1,5 +1,5 @@
 (function () {
-  var V = 'zerna-menu-B';
+  var V = 'zerna-menu-C';
   if (window.__zernaMenu === V) return;
   window.__zernaMenu = V;
 
@@ -15,6 +15,7 @@
     var drinkCanvas = document.getElementById('drinks3d-canvas');
     var dishSlides = Array.prototype.slice.call(dishSec.querySelectorAll('.menu3d-slide'));
     var drinkSlides = Array.prototype.slice.call(drinkSec.querySelectorAll('.drinks3d-slide'));
+    var track = drinkSec.querySelector('.drinks3d-track');
     var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var lite = window.innerWidth < 768;
     var DPR = lite ? 1.5 : Math.min(window.devicePixelRatio || 1, 2);
@@ -89,6 +90,24 @@
         for (var s = 0; s < 260; s++) { g.fillStyle = 'rgba(120,40,16,.08)'; g.fillRect(rnd() * w, rnd() * h, rr(1, 4), rr(1, 4)); }
       });
     }
+    function labelCanvas() {
+      return cv(512, 256, function (g, w, h) {
+        g.fillStyle = '#c9a06a'; g.fillRect(0, 0, w, h);
+        for (var i = 0; i < 1400; i++) { g.fillStyle = rnd() < .5 ? 'rgba(90,60,30,.07)' : 'rgba(255,240,210,.08)'; g.fillRect(rnd() * w, rnd() * h, rr(1, 3), rr(1, 3)); }
+        g.fillStyle = '#2d3329'; g.textAlign = 'center';
+        g.font = '600 84px Georgia,serif'; g.fillText('ЗЁРНА', w / 2, 124);
+        g.font = '500 30px Arial,sans-serif'; g.fillText('КОФЕ С СОБОЙ', w / 2, 174);
+        g.strokeStyle = 'rgba(45,51,41,.45)'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(w * .22, 196); g.lineTo(w * .78, 196); g.stroke();
+      });
+    }
+    function glowCanvas() {
+      return cv(64, 64, function (g, w) {
+        var gr = g.createRadialGradient(32, 32, 1, 32, 32, 31);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(245,245,235,.72)'); gr.addColorStop(1, 'rgba(230,235,225,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, w, w);
+      });
+    }
 
     function makeEnv(renderer) {
       function face(c1, c2, sx, sy) {
@@ -134,7 +153,7 @@
       var grid = new THREE.GridHelper(9, 18, 0x4d8068, 0x224536);
       grid.position.y = -0.62;
       grid.material.transparent = true;
-      grid.material.opacity = 0.32;
+      grid.material.opacity = 0.28;
       scene.add(grid);
       return { renderer: renderer, scene: scene, camera: camera, grid: grid, visible: false };
     }
@@ -142,7 +161,7 @@
     var dish = makeScene(dishCanvas, [0, 1.6, 4.2], [0, 0.4, 0]);
     var drink = makeScene(drinkCanvas, [0, 1.4, 3.8], [0, 0.4, 0]);
 
-    // --- dish scene: porcelain plate + four realistic dishes ---
+    // --- dish lights and plate ---
     dish.scene.add(new THREE.HemisphereLight(0xdfe8dc, 0x1a241c, 0.55));
     var keyLight = new THREE.DirectionalLight(0xfff0d8, 1.6);
     keyLight.position.set(3.4, 5.2, 3.6);
@@ -160,6 +179,8 @@
     var leafTex = tex(leafCanvas('#2f5b30', '#79a557'), true);
     var arugulaTex = tex(leafCanvas('#31562b', '#8fbb62'), true);
     var salmonTex = tex(salmonCanvas(), true);
+    var labelTex = tex(labelCanvas(), true);
+    var steamTex = tex(glowCanvas(), true);
 
     var porcelain = new THREE.MeshPhysicalMaterial({ color: 0xf7f4ee, roughness: 0.18, clearcoat: 0.9, clearcoatRoughness: 0.12, envMapIntensity: 1.25 });
     var goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a24f, metalness: 1, roughness: 0.25, envMapIntensity: 1.4 });
@@ -195,6 +216,26 @@
         g.add(m);
       }
       return g;
+    }
+
+    function makeSteam(n, radius) {
+      var p = new Float32Array(n * 3), seeds = [], bases = [];
+      for (var i = 0; i < n; i++) { bases.push([rr(-radius, radius), rr(-radius, radius)]); seeds.push(rnd()); }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+      var pts = new THREE.Points(g, new THREE.PointsMaterial({ map: steamTex, color: 0xffffff, size: .18, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending }));
+      pts.userData.type = 'steam';
+      return { points: pts, seeds: seeds, bases: bases };
+    }
+    function tickSteam(s, t) {
+      var a = s.points.geometry.attributes.position;
+      for (var i = 0; i < a.count; i++) {
+        var ph = (t * .16 + s.seeds[i]) % 1;
+        a.array[i * 3] = s.bases[i][0] + Math.sin(t * .7 + s.seeds[i] * 6.28) * .05;
+        a.array[i * 3 + 1] = .12 + ph * .72;
+        a.array[i * 3 + 2] = s.bases[i][1] + Math.cos(t * .5 + s.seeds[i] * 6.28) * .04;
+      }
+      a.needsUpdate = true;
     }
 
     function makeBorscht() {
@@ -310,11 +351,120 @@
       return { pivot: pivot, model: model, angle: a, baseY: .17 };
     });
 
+    // --- drinks: cola, beer, coffee ---
+    drink.scene.add(new THREE.HemisphereLight(0xdfe8dc, 0x101a14, 0.5));
+    var dKey = new THREE.DirectionalLight(0xfff0d8, 1.5);
+    dKey.position.set(3, 4.8, 3.4);
+    dKey.castShadow = !lite;
+    dKey.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
+    dKey.shadow.camera.left = -5; dKey.shadow.camera.right = 5;
+    dKey.shadow.camera.top = 4; dKey.shadow.camera.bottom = -4;
+    dKey.shadow.bias = -0.0004;
+    drink.scene.add(dKey);
+    var dRim = new THREE.DirectionalLight(0x9fd0c0, .45);
+    dRim.position.set(-3, 2.4, -3.5);
+    drink.scene.add(dRim);
+    var stand = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, .06, 64), new THREE.MeshStandardMaterial({ color: 0x0c1712, roughness: .72, metalness: .05 }));
+    stand.position.y = -.08; stand.receiveShadow = true; drink.scene.add(stand);
+    var drinksRoot = new THREE.Group();
+    drink.scene.add(drinksRoot);
+
+    function makeBubbles(n, radius, height, color) {
+      var im = new THREE.InstancedMesh(new THREE.SphereGeometry(.012, 8, 6), new THREE.MeshPhysicalMaterial({ color: color || 0xffffff, roughness: .08, transparent: true, opacity: .55, envMapIntensity: 1.4 }), n);
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      var data = [];
+      for (var i = 0; i < n; i++) data.push({ a: rnd() * 6.28, r: rr(0, radius), ph: rnd(), sp: rr(.11, .24) });
+      drinksRoot.userData.bubbleDummy = drinksRoot.userData.bubbleDummy || new THREE.Object3D();
+      return { mesh: im, data: data, height: height, radius: radius };
+    }
+    function tickBubbles(b, t) {
+      var d = drinksRoot.userData.bubbleDummy;
+      for (var i = 0; i < b.data.length; i++) {
+        var q = b.data[i], ph = (t * q.sp + q.ph) % 1;
+        var fade = ph > .88 ? Math.max(.02, (1 - ph) / .12) : 1;
+        d.position.set(Math.cos(q.a) * q.r, .08 + ph * b.height, Math.sin(q.a) * q.r);
+        d.scale.setScalar(fade);
+        d.updateMatrix();
+        b.mesh.setMatrixAt(i, d.matrix);
+      }
+      b.mesh.instanceMatrix.needsUpdate = true;
+    }
+    var bubbles = [];
+
+    function makeCola() {
+      var g = new THREE.Group();
+      var glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .05, metalness: 0, transmission: .92, ior: 1.5, transparent: true, opacity: 1, envMapIntensity: 1.7, side: THREE.DoubleSide });
+      glassMat.thickness = .3;
+      var prof = [[0,0],[.32,0],[.34,.02],[.33,.05],[.30,.08],[.28,.95],[.30,1.0],[.33,1.02],[.32,1.05],[.29,1.05],[.27,1.0],[.25,.08],[0,.06]].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+      var glass = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), glassMat);
+      glass.castShadow = true; g.add(glass);
+      var liquid = new THREE.Mesh(new THREE.CylinderGeometry(.265, .25, .72, 40), new THREE.MeshPhysicalMaterial({ color: 0x2a1206, roughness: .1, clearcoat: 1, envMapIntensity: 1.2, transparent: true, opacity: .94 }));
+      liquid.position.y = .43; g.add(liquid);
+      var b = makeBubbles(lite ? 20 : 40, .22, .68, 0xd8c7a0);
+      g.add(b.mesh); bubbles.push(b);
+      var dropMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .02, transparent: true, opacity: .38, clearcoat: 1 });
+      for (var i = 0; i < (lite ? 8 : 15); i++) {
+        var a = rnd() * 6.28, y = rr(.16, .92);
+        var d = new THREE.Mesh(new THREE.SphereGeometry(.01, 8, 6), dropMat);
+        d.scale.set(1, rr(1.2, 2.4), 1);
+        d.position.set(Math.cos(a) * .305, y, Math.sin(a) * .305);
+        g.add(d);
+      }
+      var lime = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .02, 24, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0x8fbf62, roughness: .5, side: THREE.DoubleSide }));
+      lime.rotation.x = Math.PI / 2; lime.position.set(.31, .98, .04); g.add(lime);
+      return { group: g, focusX: -2.2 };
+    }
+
+    function makeBeer() {
+      var g = new THREE.Group();
+      var glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .06, transmission: .85, ior: 1.5, transparent: true, opacity: 1, envMapIntensity: 1.5, side: THREE.DoubleSide });
+      glassMat.thickness = .28;
+      var prof = [[0,0],[.32,0],[.34,.02],[.32,.05],[.31,.88],[.34,.94],[.33,1.0],[0,1.0]].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+      var mug = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), glassMat);
+      mug.castShadow = true; g.add(mug);
+      var handle = new THREE.Mesh(new THREE.TorusGeometry(.24, .045, 10, 28, Math.PI * 1.35), glassMat);
+      handle.position.set(.43, .55, 0); handle.rotation.z = -.35; handle.castShadow = true; g.add(handle);
+      var liquid = new THREE.Mesh(new THREE.CylinderGeometry(.29, .28, .68, 40), new THREE.MeshPhysicalMaterial({ color: 0xd98a1f, roughness: .12, transmission: .85, transparent: true, opacity: .96, envMapIntensity: 1.2 }));
+      liquid.position.y = .4; g.add(liquid);
+      var foamMat = new THREE.MeshStandardMaterial({ color: 0xf7f2e2, roughness: .9, bumpMap: bumpNoise, bumpScale: .03 });
+      var cap = new THREE.Mesh(new THREE.CylinderGeometry(.305, .305, .08, 40), foamMat);
+      cap.position.y = .92; g.add(cap);
+      var foamCount = lite ? 10 : 18;
+      for (var i = 0; i < foamCount; i++) {
+        var a = rnd() * 6.28, r = rr(0, .28);
+        var f = new THREE.Mesh(new THREE.SphereGeometry(rr(.055, .1), 12, 10), foamMat);
+        f.position.set(Math.cos(a) * r, .96 + rr(-.02, .09), Math.sin(a) * r);
+        f.castShadow = true; g.add(f);
+      }
+      var b = makeBubbles(lite ? 14 : 26, .24, .62, 0xffe7a8);
+      g.add(b.mesh); bubbles.push(b);
+      return { group: g, focusX: 0 };
+    }
+
+    function makeCoffee() {
+      var g = new THREE.Group();
+      var cup = new THREE.Mesh(new THREE.CylinderGeometry(.42, .36, .9, 48), new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: .82, bumpMap: bumpNoise, bumpScale: .012 }));
+      cup.position.y = .45; cup.castShadow = true; g.add(cup);
+      var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(.44, .40, .3, 48), new THREE.MeshStandardMaterial({ map: labelTex, color: 0xffffff, roughness: .78, bumpMap: bumpNoise, bumpScale: .015 }));
+      sleeve.position.y = .46; g.add(sleeve);
+      var lid = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, .06, 48), new THREE.MeshPhysicalMaterial({ color: 0x1a1a1a, roughness: .18, clearcoat: 1, clearcoatRoughness: .1 }));
+      lid.position.y = .93; lid.castShadow = true; g.add(lid);
+      var s = makeSteam(lite ? 14 : 30, .16);
+      s.points.position.y = .9; g.add(s.points);
+      return { group: g, focusX: 2.2, steam: s };
+    }
+
+    var coffeeObj = makeCoffee(), colaObj = makeCola(), beerObj = makeBeer();
+    [colaObj, beerObj, coffeeObj].forEach(function (o, i) { o.group.position.x = [-2.2, 0, 2.2][i]; drinksRoot.add(o.group); });
+    var drinkObjs = [coffeeObj, colaObj, beerObj];
+    var steamList = [coffeeObj.steam];
+    var trackW = track ? track.scrollWidth : 0;
+
     function activate(slides, i) {
       for (var k = 0; k < slides.length; k++) slides[k].classList.toggle('is-active', k === i);
     }
 
-    var state = { dish: 0, drink: 0, dishStep: 0, drinkStep: 0, dishYaw: 0, dishScales: [0, 0, 0, 0] };
+    var state = { dish: 0, drink: 0, dishStep: 0, drinkStep: 0, dishYaw: 0, dishScales: [0, 0, 0, 0], drinkX: 0 };
     function setDishState(p) {
       var n = dishes.length;
       var raw = p * n;
@@ -336,18 +486,43 @@
       }
       activate(dishSlides, step);
     }
+    function setDrinkState(p) {
+      var idx = Math.min(drinkObjs.length - 1, Math.round(p * (drinkObjs.length - 1)));
+      state.drinkStep = idx;
+      activate(drinkSlides, idx);
+      var targetX = -drinkObjs[idx].focusX;
+      state.drinkX += (targetX - state.drinkX) * .25;
+      drinksRoot.position.x = state.drinkX;
+      for (var i = 0; i < drinkObjs.length; i++) {
+        var target = i === idx ? 1.05 : .9;
+        var s = drinkObjs[i].group.scale.x + (target - drinkObjs[i].group.scale.x) * .25;
+        drinkObjs[i].group.scale.setScalar(s);
+      }
+      if (track) {
+        var max = Math.max(0, trackW - window.innerWidth * .8);
+        track.style.transform = 'translate3d(' + (-p * max).toFixed(1) + 'px,0,0)';
+      }
+    }
     function update() {
       state.dish = progress(dishSec);
       state.drink = progress(drinkSec);
       setDishState(state.dish);
-      state.drinkStep = Math.min(drinkSlides.length - 1, Math.round(state.drink * (drinkSlides.length - 1)));
-      activate(drinkSlides, state.drinkStep);
+      setDrinkState(state.drink);
     }
 
     var raf = 0, running = false, docHidden = !!document.hidden;
     function frame() {
       if (!running) return;
+      var t = performance.now() * .001;
       update();
+      if (!reduce) {
+        steamList.forEach(function (s) { tickSteam(s, t); });
+        bubbles.forEach(function (b) { tickBubbles(b, t); });
+        drinkObjs.forEach(function (o, i) {
+          o.group.rotation.y = (state.drink * 2 - i) * .4 + Math.sin(t * .22 + i) * .12;
+          o.group.rotation.z = i === state.drinkStep ? -.06 : 0;
+        });
+      }
       if (dish.visible) dish.renderer.render(dish.scene, dish.camera);
       if (drink.visible) drink.renderer.render(drink.scene, drink.camera);
       raf = requestAnimationFrame(frame);
@@ -379,6 +554,7 @@
         s.camera.updateProjectionMatrix();
         s.renderer.shadowMap.enabled = !lite;
       });
+      trackW = track ? track.scrollWidth : 0;
       update();
     }, { passive: true });
 
@@ -408,9 +584,16 @@
         return {
           plateYaw: +plateGroup.rotation.y.toFixed(3),
           scales: state.dishScales.slice(),
-          visible: dishes.map(function (d) { return d.model.visible; }),
-          envPMREM: !!dish.scene.environment && dish.scene.environment.isRenderTargetTexture,
-          shadows: dish.renderer.shadowMap.enabled
+          visibleDishes: dishes.map(function (d) { return d.model.visible; }),
+          shadowDish: dish.renderer.shadowMap.enabled,
+          shadowDrink: drink.renderer.shadowMap.enabled,
+          drinkRootX: +drinksRoot.position.x.toFixed(3),
+          drinkScales: drinkObjs.map(function (o) { return +o.group.scale.x.toFixed(3); }),
+          drinkPositions: drinkObjs.map(function (o) { return +o.group.position.x.toFixed(1); }),
+          bubbleCounts: bubbles.map(function (b) { return b.data.length; }),
+          steamCount: coffeeObj.steam.seeds.length,
+          foamMeshes: beerObj.group.children.filter(function (o) { return o.isMesh && o.geometry.type === 'SphereGeometry' && o.material.color && o.material.color.getHexString() === 'f7f2e2'; }).length,
+          trackTransform: track ? track.style.transform : ''
         };
       },
       gotoDish: function (p) { window.scrollTo({ top: topFor(dishSec, p), behavior: reduce ? 'auto' : 'instant' }); update(); },
@@ -418,7 +601,7 @@
     };
     update();
     sync();
-    console.info('[zerna3d] ' + V + ' dpr=' + DPR + ' reduced=' + reduce + ' dishes=' + dishes.length);
+    console.info('[zerna3d] ' + V + ' dpr=' + DPR + ' reduced=' + reduce + ' dishes=' + dishes.length + ' drinks=' + drinkObjs.length);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
