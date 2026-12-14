@@ -525,18 +525,19 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
 </section>
 <section id="drinks3d" class="drinks3d">
   <div class="drinks3d-pin">
+    <div class="d3-word" id="d3-word">MANGO</div>
     <canvas id="drinks3d-canvas"></canvas>
     <div class="drinks3d-ui">
-      <p class="drinks3d-kicker">02 / НАПИТКИ</p>
+      <p class="drinks3d-kicker"><span class="menu3d-step">02 /</span> МОЛОЧНЫЕ КОКТЕЙЛИ</p>
       <div class="drinks3d-track">
-        <div class="drinks3d-slide" data-i="0"><h3>Кофе</h3><p>Обжарка средней темноты, бархатная крема. Варим на зерне дня.</p><span>180 ₽</span></div>
-        <div class="drinks3d-slide" data-i="1"><h3>Кола</h3><p>Ледяная, с долькой лайма и тростниковым сахаром.</p><span>150 ₽</span></div>
-        <div class="drinks3d-slide" data-i="2"><h3>Пиво</h3><p>Светлый лагер изlocalной пивоварни, плотная пенная шапка.</p><span>290 ₽</span></div>
+        <div class="drinks3d-slide" data-i="0"><h3>Манго Глоу</h3><p>Манговый шейк, сливочная спираль, соус манго и кубики свежего плода.</p><span>290 ₽</span></div>
+        <div class="drinks3d-slide" data-i="1"><h3>Фисташка Шёлк</h3><p>Фисташковый крем, воздушные сливки, дроблёная фисташка и соус.</p><span>310 ₽</span></div>
+        <div class="drinks3d-slide" data-i="2"><h3>Клубника Краш</h3><p>Клубничный милкшейк, сливки, ягодный соус, печенье и свежая ягода.</p><span>320 ₽</span></div>
       </div>
       <div class="drinks3d-dots" aria-label="Переключить напиток">
-        <button type="button" data-i="0" aria-label="Кофе"></button>
-        <button type="button" data-i="1" aria-label="Кола"></button>
-        <button type="button" data-i="2" aria-label="Пиво"></button>
+        <button type="button" data-i="0" aria-label="Манго Глоу"></button>
+        <button type="button" data-i="1" aria-label="Фисташка Шёлк"></button>
+        <button type="button" data-i="2" aria-label="Клубника Краш"></button>
       </div>
     </div>
   </div>
@@ -1029,7 +1030,8 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
 })();
 </script>
 <script src="../vendor/three.min.js"></script>
-<script src="menu3d.js?v=fix8" defer></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="menu3d.js?v=fix10" defer></script>
 </body>
 </html>
 

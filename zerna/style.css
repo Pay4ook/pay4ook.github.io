@@ -99,3 +99,7 @@ footer{background:#0b0908 !important;color:var(--mut2) !important;border-top:1px
 .menu-photo-card .dish-photo{width:100%;height:160px;object-fit:cover;border-radius:4px;border:1px solid var(--line);display:block;filter:saturate(.92) brightness(.92)}
 .menu-photo-card figcaption{margin-top:8px;font:600 10px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 @media(max-width:900px){.menu-photo-grid{grid-template-columns:repeat(2,1fr)}.menu-photo-card .dish-photo{height:140px}}
+
+/* milkshake drinks */
+.d3-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 22vw/1 var(--serif,'Playfair Display',serif);color:rgba(255,255,255,.13);letter-spacing:-.02em;z-index:0;pointer-events:none;white-space:nowrap;user-select:none}
+.drinks3d-pin{position:relative;overflow:hidden}
