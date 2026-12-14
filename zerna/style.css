@@ -92,3 +92,35 @@ footer{background:#0b0908 !important;color:var(--mut2) !important;border-top:1px
 .atmo-photo img{width:100%;height:100%;min-height:420px;object-fit:cover;filter:saturate(.82) brightness(.8)}
 .atmo-copy .lead{color:var(--mut) !important}
 @media(max-width:900px){.atmo-grid{grid-template-columns:1fr}.atmo-photo{min-height:300px}}
+
+/* Real photo cards */
+.m3-photo{position:absolute;right:7vw;top:50%;width:min(44vw,580px);aspect-ratio:4/3;transform:translateY(-50%) perspective(1000px) rotateY(var(--tilt,-9deg));border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 46px 90px rgba(0,0,0,.6),0 0 0 6px rgba(201,162,79,.06);opacity:0;transition:opacity .45s, transform .2s linear;z-index:3}
+.m3-slide.is-active .m3-photo{opacity:1}
+.m3-photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.07);display:block}
+.m3-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(200deg,rgba(201,162,79,.10),transparent 45%);pointer-events:none}
+.m3-photo::before{content:"";position:absolute;left:10px;top:10px;width:26px;height:26px;border-left:1px solid var(--gold);border-top:1px solid var(--gold);z-index:2}
+.m3-slide{max-width:420px}
+@media(max-width:900px){
+  .m3-photo{position:relative;right:auto;top:auto;transform:none !important;width:100%;margin:18px 0 0;opacity:1;aspect-ratio:4/3}
+  .m3-slide{max-width:none;left:5vw;right:5vw;top:auto;bottom:8vh;transform:none !important}
+  .m3-slide.is-active{transform:none !important}
+}
+/* drink photos */
+.d3-photo{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.55);filter:saturate(1.05);display:block;margin-bottom:16px;transition:transform .4s ease}
+.drinks3d-slide{transition:opacity .4s ease,transform .4s ease}
+.drinks3d-slide.is-active .d3-photo{transform:scale(1.04)}
+/* hero burger photo */
+.hero-visual--photo{position:relative;align-self:stretch;min-height:min(72vh,760px);transform:translateY(80px);display:flex;align-items:center;justify-content:center}
+.hero-burger-photo{width:min(38vw,560px);aspect-ratio:1/1;border-radius:50% 50% 46% 54%/52% 48% 52% 48%;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 90px rgba(0,0,0,.55), 0 0 0 8px rgba(201,162,79,.06);animation:heroFloat 6s ease-in-out infinite;position:relative;z-index:2}
+.hero-burger-photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.03);display:block}
+@keyframes heroFloat{0%,100%{transform:translateY(-8px)}50%{transform:translateY(8px)}}
+@media(max-width:900px){.hero-visual--photo{min-height:52vh;transform:none}.hero-burger-photo{width:min(78vw,420px)}}
+/* menu grid dish photos */
+.dish-photo{width:120px;height:120px;object-fit:cover;border-radius:4px;border:1px solid var(--line);display:block}
+
+/* menu photo grid */
+.menu-photo-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin:28px 0 34px}
+.menu-photo-card{margin:0}
+.menu-photo-card .dish-photo{width:100%;height:160px;object-fit:cover;border-radius:4px;border:1px solid var(--line);display:block;filter:saturate(.92) brightness(.92)}
+.menu-photo-card figcaption{margin-top:8px;font:600 10px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+@media(max-width:900px){.menu-photo-grid{grid-template-columns:repeat(2,1fr)}.menu-photo-card .dish-photo{height:140px}}

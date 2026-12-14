@@ -397,7 +397,7 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
   html{scroll-behavior:auto}
 }
 </style>
-<link rel="stylesheet" href="style.css?v=fix3">
+<link rel="stylesheet" href="style.css?v=fix4">
 </head>
 <body>
 
@@ -459,8 +459,10 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
         <a class="btn-ghost" href="#menu3d">Меню</a>
       </div>
     </div>
-    <div class="hero-visual hero-visual--3d" aria-hidden="true">
-      <canvas id="hero3d" class="hero3d-canvas"></canvas>
+    <div class="hero-visual hero-visual--photo" aria-hidden="true">
+      <div class="hero-burger-photo">
+        <img src="assets/food/burger.jpg" alt="Фирменный бургер">
+      </div>
       <div class="hero-note">
         <span>Фирменный бургер</span>
         <strong>Сочный.<br>Собран здесь.</strong>
@@ -508,11 +510,11 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
     <canvas id="menu3d-canvas"></canvas>
     <div class="menu3d-ui">
       <p class="menu3d-kicker"><span class="menu3d-step">01/05</span> ПОПУЛЯРНОЕ</p>
-      <div class="menu3d-slide" data-i="0"><h2>Борщ</h2><p>Густой, на томлёной свёкле, со сметаной и зеленью. Подаём с пампушкой и салом.</p><span class="menu3d-price">320 ₽</span></div>
-      <div class="menu3d-slide" data-i="1"><h2>Пюре с котлетой</h2><p>Картофельное пюре на сливочном масле, домашняя котлета из мраморной говядины.</p><span class="menu3d-price">480 ₽</span></div>
-      <div class="menu3d-slide" data-i="2"><h2>Красная рыба</h2><p>Слабосолёная сёмга с лимоном, каперсами и рукколой. Тает во рту.</p><span class="menu3d-price">690 ₽</span></div>
-      <div class="menu3d-slide" data-i="3"><h2>Чизкейк</h2><p>Нью-Йорк: нежный сливочный сыр, песочная основа, ягодный кули.</p><span class="menu3d-price">360 ₽</span></div>
-      <div class="menu3d-slide" data-i="4"><h2>Бургер фирменный</h2><p>Сочная котлета, расплавленный сыр, хрустящий салат и фирменный соус на булочке с кунжутом.</p><span class="menu3d-price">520 ₽</span></div>
+      <div class="menu3d-slide" data-i="0"><div class="m3-photo"><img src="assets/food/borscht.jpg" alt="Борщ"></div><h2>Борщ</h2><p>Густой, на томлёной свёкле, со сметаной и зеленью. Подаём с пампушкой и салом.</p><span class="menu3d-price">320 ₽</span></div>
+      <div class="menu3d-slide" data-i="1"><div class="m3-photo"><img src="assets/food/mash.jpg" alt="Пюре с котлетой"></div><h2>Пюре с котлетой</h2><p>Картофельное пюре на сливочном масле, домашняя котлета из мраморной говядины.</p><span class="menu3d-price">480 ₽</span></div>
+      <div class="menu3d-slide" data-i="2"><div class="m3-photo"><img src="assets/food/salmon.jpg" alt="Красная рыба"></div><h2>Красная рыба</h2><p>Слабосолёная сёмга с лимоном, каперсами и рукколой. Тает во рту.</p><span class="menu3d-price">690 ₽</span></div>
+      <div class="menu3d-slide" data-i="3"><div class="m3-photo"><img src="assets/food/cheesecake.jpg" alt="Чизкейк"></div><h2>Чизкейк</h2><p>Нью-Йорк: нежный сливочный сыр, песочная основа, ягодный кули.</p><span class="menu3d-price">360 ₽</span></div>
+      <div class="menu3d-slide" data-i="4"><div class="m3-photo"><img src="assets/food/burger.jpg" alt="Бургер фирменный"></div><h2>Бургер фирменный</h2><p>Сочная котлета, расплавленный сыр, хрустящий салат и фирменный соус на булочке с кунжутом.</p><span class="menu3d-price">520 ₽</span></div>
       <div class="menu3d-dots" aria-label="Переключить блюдо">
         <button type="button" data-i="0" aria-label="Борщ"></button>
         <button type="button" data-i="1" aria-label="Пюре с котлетой"></button>
@@ -529,9 +531,9 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
     <div class="drinks3d-ui">
       <p class="drinks3d-kicker">02 / НАПИТКИ</p>
       <div class="drinks3d-track">
-        <div class="drinks3d-slide" data-i="0"><h3>Кофе</h3><p>Обжарка средней темноты, бархатная крема. Варим на зерне дня.</p><span>180 ₽</span></div>
-        <div class="drinks3d-slide" data-i="1"><h3>Кола</h3><p>Ледяная, с долькой лайма и тростниковым сахаром.</p><span>150 ₽</span></div>
-        <div class="drinks3d-slide" data-i="2"><h3>Пиво</h3><p>Светлый лагер изlocalной пивоварни, плотная пенная шапка.</p><span>290 ₽</span></div>
+        <div class="drinks3d-slide" data-i="0"><img class="d3-photo" src="assets/food/coffee.jpg" alt="Кофе"><h3>Кофе</h3><p>Обжарка средней темноты, бархатная крема. Варим на зерне дня.</p><span>180 ₽</span></div>
+        <div class="drinks3d-slide" data-i="1"><img class="d3-photo" src="assets/food/cola.jpg" alt="Кола"><h3>Кола</h3><p>Ледяная, с долькой лайма и тростниковым сахаром.</p><span>150 ₽</span></div>
+        <div class="drinks3d-slide" data-i="2"><img class="d3-photo" src="assets/food/beer.jpg" alt="Пиво"><h3>Пиво</h3><p>Светлый лагер изlocalной пивоварни, плотная пенная шапка.</p><span>290 ₽</span></div>
       </div>
       <div class="drinks3d-dots" aria-label="Переключить напиток">
         <button type="button" data-i="0" aria-label="Кофе"></button>
@@ -601,6 +603,15 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
       <p>Позиции и цены собраны для демо-страницы. Актуальный состав и наличие уточняйте в кофейне или по телефону.</p>
     </div>
 
+    
+    <div class="menu-photo-grid reveal" aria-label="Фото блюд">
+      <figure class="menu-photo-card"><img class="dish-photo" src="assets/food/burger.jpg" alt="Бургер"><figcaption>Бургер</figcaption></figure>
+      <figure class="menu-photo-card"><img class="dish-photo" src="assets/food/borscht.jpg" alt="Борщ"><figcaption>Борщ</figcaption></figure>
+      <figure class="menu-photo-card"><img class="dish-photo" src="assets/food/salmon.jpg" alt="Красная рыба"><figcaption>Красная рыба</figcaption></figure>
+      <figure class="menu-photo-card"><img class="dish-photo" src="assets/food/cheesecake.jpg" alt="Чизкейк"><figcaption>Чизкейк</figcaption></figure>
+      <figure class="menu-photo-card"><img class="dish-photo" src="assets/food/coffee.jpg" alt="Кофе"><figcaption>Кофе</figcaption></figure>
+      <figure class="menu-photo-card"><img class="dish-photo" src="assets/food/cola.jpg" alt="Кола"><figcaption>Кола</figcaption></figure>
+    </div>
     <div class="menu-cards">
       <article class="menu-card reveal">
         <div class="menu-card__head">
@@ -1020,9 +1031,10 @@ footer{background:var(--ink);color:var(--cream);padding:clamp(50px,7vw,80px) 0 3
 })();
 </script>
 <script src="../vendor/three.min.js"></script>
-<script src="menu3d.js?v=fix3" defer></script>
+<script src="menu3d.js?v=fix4" defer></script>
 </body>
 </html>
+
 
 
 

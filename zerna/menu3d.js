@@ -1,5 +1,5 @@
 (function () {
-  var V = 'zerna-menu-G4';
+  var V = 'zerna-menu-H5';
   if (window.__zernaMenu === V) return;
   window.__zernaMenu = V;
 
@@ -377,304 +377,12 @@
     }
     seedBeans();
 
-    function createBorscht() {
-      var group = new THREE.Group();
-      var bowlProfile = [
-        new THREE.Vector2(0, 0), new THREE.Vector2(0.5, 0), new THREE.Vector2(0.55, 0.02),
-        new THREE.Vector2(0.52, 0.05), new THREE.Vector2(0.2, 0.06), new THREE.Vector2(0.18, 0.08),
-        new THREE.Vector2(0.22, 0.09), new THREE.Vector2(0.58, 0.09), new THREE.Vector2(0.62, 0.12),
-        new THREE.Vector2(0.58, 0.15), new THREE.Vector2(0.7, 0.15), new THREE.Vector2(0.72, 0.18),
-        new THREE.Vector2(0.68, 0.2), new THREE.Vector2(0.55, 0.17), new THREE.Vector2(0.15, 0.1)
-      ];
-      var bowlGeo = new THREE.LatheGeometry(bowlProfile, 48);
-      bowlGeo.computeVertexNormals();
-      var bowlMat = new THREE.MeshPhysicalMaterial({
-        color: 0x2a1f1a, roughness: .4, clearcoat: .3, clearcoatRoughness: .4, side: THREE.DoubleSide
-      });
-      var bowl = new THREE.Mesh(bowlGeo, bowlMat);
-      bowl.castShadow = true; bowl.receiveShadow = true; group.add(bowl);
-
-      var soupGeo = new THREE.CircleGeometry(.52, 48);
-      var soupMat = new THREE.MeshPhysicalMaterial({
-        color: 0x6b1510, roughness: .15, clearcoat: .8, clearcoatRoughness: .1, envMapIntensity: 1.2
-      });
-      var soup = new THREE.Mesh(soupGeo, soupMat);
-      soup.rotation.x = -Math.PI / 2; soup.position.y = .14; group.add(soup);
-      // oil swirls
-      for (var os=0; os<3; os++) {
-        var oil = new THREE.Mesh(new THREE.CircleGeometry(rr(.05,.09), 24), new THREE.MeshBasicMaterial({ color:0x8a2a1a, transparent:true, opacity:.28, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false }));
-        oil.rotation.x = -Math.PI/2; oil.position.set(rr(-.25,.25), .146 + os*.001, rr(-.25,.25)); group.add(oil);
-      }
-
-      var veggieColors = [0x8b1a1a, 0xd4a574, 0xe8763c, 0x6b4423];
-      for (var i = 0; i < 12; i++) {
-        var size = rr(.03, .07);
-        var veggieGeo = rnd() > .5 ? new THREE.BoxGeometry(size, size * .6, size * .8) : new THREE.SphereGeometry(size, 8, 6);
-        var veggieMat = new THREE.MeshStandardMaterial({ color: veggieColors[Math.floor(rnd() * veggieColors.length)], roughness: .6 });
-        var veggie = new THREE.Mesh(veggieGeo, veggieMat);
-        var angle = rnd() * Math.PI * 2, radius = rnd() * .4;
-        veggie.position.set(Math.cos(angle) * radius, .15 + rnd() * .02, Math.sin(angle) * radius);
-        veggie.rotation.set(rnd(), rnd(), rnd());
-        group.add(veggie);
-      }
-
-      var sourCreamMat = new THREE.MeshPhysicalMaterial({ color: 0xf4efe4, roughness: .5, clearcoat: .4 });
-      for (var c = 0; c < 3; c++) {
-        var dropGeo = new THREE.SphereGeometry(.065, 14, 10);
-        dropGeo.scale(1, .28, 1.35);
-        var drop = new THREE.Mesh(dropGeo, sourCreamMat);
-        var a = (c / 3) * Math.PI * 2 + .5;
-        drop.position.set(Math.cos(a) * .2, .16, Math.sin(a) * .2);
-        drop.rotation.y = a; group.add(drop);
-        var tail = new THREE.Mesh(new THREE.SphereGeometry(.03,10,8), sourCreamMat);
-        tail.scale.set(1.8,.2,1); tail.position.set(Math.cos(a)*.24,.159,Math.sin(a)*.24); tail.rotation.y=a; group.add(tail);
-      }
-
-      var herbMat = new THREE.MeshStandardMaterial({ color: 0x4a7c2e, roughness: .8 });
-      var dillMat = new THREE.MeshStandardMaterial({ map: leafTex, color: 0xa9c87a, transparent: true, alphaTest: .25, side: THREE.DoubleSide, roughness: .9 });
-      for (var h = 0; h < 8; h++) {
-        var ha = rnd() * Math.PI * 2, hr = .1 + rnd() * .25;
-        var hx = Math.cos(ha) * hr, hz = Math.sin(ha) * hr;
-        var herbGeo = new THREE.CylinderGeometry(.004, .004, .08, 4);
-        var herb = new THREE.Mesh(herbGeo, herbMat);
-        herb.position.set(hx, .17, hz);
-        herb.rotation.set(Math.PI / 2 + (rnd() - .5) * .3, rnd() * Math.PI, (rnd() - .5) * .8);
-        group.add(herb);
-        var frond = new THREE.Mesh(new THREE.PlaneGeometry(.045, .055), dillMat);
-        frond.position.set(hx, .174, hz);
-        frond.rotation.set(-Math.PI / 2 + (rnd() - .5) * .2, rnd() * Math.PI, 0);
-        group.add(frond);
-      }
-
-      var steam = makeSteamPoints(lite ? 12 : 30, .2, .2, .04, .15, .7, .2);
-      group.add(steam);
-      group.userData = {
-        model: 'createBorscht', soupColor: '6b1510', veggies: 12, cream: 3, herbs: 8,
-        herbFronds: 8, steam: steam.geometry.attributes.position.count
-      };
-      return group;
-    }
-
-    function createMashedPotatoes() {
-      var group = new THREE.Group();
-      var pureeGeo = new THREE.SphereGeometry(.45, 32, 24), pos = pureeGeo.attributes.position;
-      for (var i = 0; i < pos.count; i++) {
-        var x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-        var noise = Math.sin(x * 8) * Math.cos(z * 8) * .03;
-        var d = Math.sqrt(x * x + z * z);
-        var dent = y > 0 && d < .17 ? -.075 * (1 - d / .17) : 0;
-        pos.setXYZ(i, x + noise, (y + dent) * .5, z + noise);
-      }
-      pureeGeo.computeVertexNormals();
-      var pureeMat = new THREE.MeshPhysicalMaterial({
-        color: 0xf0e2c0, roughness: .55, clearcoat: .25, clearcoatRoughness: .35,
-        bumpMap: bumpNoise, bumpScale: .035
-      });
-      var puree = new THREE.Mesh(pureeGeo, pureeMat);
-      puree.position.set(-.2, .1, 0); puree.castShadow = true; group.add(puree);
-
-      var butter = new THREE.Mesh(new THREE.CircleGeometry(.12, 24), new THREE.MeshPhysicalMaterial({
-        color: 0xf6d67a, roughness: .3, clearcoat: .6, emissive: 0xf6d67a,
-        emissiveIntensity: .1, side: THREE.DoubleSide
-      }));
-      butter.rotation.x = -Math.PI / 2; butter.position.set(-.2, .18, 0); group.add(butter);
-      // butter drip
-      var drip = new THREE.Mesh(new THREE.SphereGeometry(.035,10,8), new THREE.MeshPhysicalMaterial({ color:0xf6d67a, roughness:.25, clearcoat:.7, emissive:0xf6d67a, emissiveIntensity:.12 }));
-      drip.scale.set(1.8,.3,1); drip.position.set(-.08,.175,.03); group.add(drip);
-      // gravy ring
-      var gravy = new THREE.Mesh(new THREE.TorusGeometry(.52,.055,10,48), new THREE.MeshPhysicalMaterial({ color:0x6b3a1c, roughness:.35, clearcoat:.5, transparent:true, opacity:.85 }));
-      gravy.rotation.x = -Math.PI/2; gravy.position.set(-.2,.06,0); group.add(gravy);
-
-      var cutletGeo = new THREE.CylinderGeometry(.32, .34, .14, 32), cutletPos = cutletGeo.attributes.position;
-      for (var j = 0; j < cutletPos.count; j++) {
-        var cx = cutletPos.getX(j), cz = cutletPos.getZ(j);
-        var cn = Math.sin(cx * 10) * Math.cos(cz * 10) * .02;
-        var d2 = Math.sqrt(cx * cx + cz * cz);
-        if (d2 > .3) cn *= 1.5;
-        cutletPos.setX(j, cx + cn); cutletPos.setZ(j, cz + cn);
-      }
-      cutletGeo.computeVertexNormals();
-      var crustBump = tex(noiseCanvas(128, '#606060', '#a0a0a0'));
-      crustBump.wrapS = crustBump.wrapT = THREE.RepeatWrapping;
-      var cutletMat = new THREE.MeshPhysicalMaterial({
-        color: 0x6b3a1c, roughness: .5, clearcoat: .3, bumpMap: crustBump, bumpScale: .01
-      });
-      var cutlet = new THREE.Mesh(cutletGeo, cutletMat);
-      cutlet.position.set(.25, .08, .1); cutlet.rotation.y = .3; cutlet.castShadow = true; group.add(cutlet);
-
-      var herbMat = new THREE.MeshStandardMaterial({
-        map: leafTex, color: 0x9fc06a, transparent: true, alphaTest: .25,
-        side: THREE.DoubleSide, roughness: .8
-      });
-      for (var h = 0; h < 6; h++) {
-        var leaf = new THREE.Mesh(new THREE.PlaneGeometry(.04, .06), herbMat);
-        leaf.position.set(.2 + (rnd() - .5) * .15, .16, .1 + (rnd() - .5) * .15);
-        leaf.rotation.set(-Math.PI / 2 + (rnd() - .5) * .3, rnd() * Math.PI, 0);
-        group.add(leaf);
-      }
-      group.userData = { model: 'createMashedPotatoes', leaves: 6, butter: 1, crustBump: true };
-      return group;
-    }
-
-    function createSalmon() {
-      var group = new THREE.Group();
-      var fishTex = tex(salmonCanvas(), true);
-      fishTex.wrapS = fishTex.wrapT = THREE.RepeatWrapping;
-      var fishMat = new THREE.MeshPhysicalMaterial({
-        map: fishTex, roughness: .2, clearcoat: .7, clearcoatRoughness: .15,
-        envMapIntensity: 1.4, side: THREE.DoubleSide
-      });
-      var fishSide = new THREE.MeshStandardMaterial({ color: 0xc75e32, roughness: .35 });
-      for (var i = 0; i < 3; i++) {
-        var sliceGeo = new THREE.BoxGeometry(.5, .06, .18), slicePos = sliceGeo.attributes.position;
-        for (var j = 0; j < slicePos.count; j++) {
-          var sx = slicePos.getX(j), sz = slicePos.getZ(j), dist = Math.sqrt(sx * sx + sz * sz);
-          if (dist > .25) { var f = .25 / dist; slicePos.setX(j, sx * f); slicePos.setZ(j, sz * f); }
-        }
-        sliceGeo.computeVertexNormals();
-        var slice = new THREE.Mesh(sliceGeo, [fishMat, fishMat, fishSide, fishSide, fishMat, fishMat]);
-        var angle = (i - 1) * .25;
-        slice.position.set(Math.sin(angle) * .15, .1, Math.cos(angle) * .1 - .1);
-        slice.rotation.y = angle; slice.rotation.z = (rnd() - .5) * .1; slice.castShadow = true;
-        group.add(slice);
-      }
-      var lemon = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .02, 24, 1, false, 0, Math.PI), new THREE.MeshPhysicalMaterial({
-        color: 0xf2e07a, roughness: .3, transparent: true, opacity: .9,
-        clearcoat: .5, side: THREE.DoubleSide
-      }));
-      lemon.position.set(.3, .12, .2); lemon.rotation.y = .5; group.add(lemon);
-      var arugulaMat = new THREE.MeshStandardMaterial({
-        map: leafTex, color: 0xa7c875, roughness: .8, transparent: true,
-        alphaTest: .25, side: THREE.DoubleSide
-      });
-      for (var a = 0; a < 5; a++) {
-        var leaf = new THREE.Mesh(new THREE.PlaneGeometry(.08, .1), arugulaMat);
-        leaf.position.set((rnd() - .5) * .4, .11, (rnd() - .5) * .3);
-        leaf.rotation.set(-Math.PI / 2 + (rnd() - .5) * .4, rnd() * Math.PI, 0);
-        group.add(leaf);
-      }
-      group.userData = { model: 'createSalmon', slices: 3, lemon: 1, arugula: 5 };
-      return group;
-    }
-
-    function createCheesecake() {
-      var group = new THREE.Group();
-      var arc = 1.22;
-      var shape = new THREE.Shape();
-      shape.moveTo(0, 0); shape.lineTo(.5, 0); shape.absarc(0, 0, .5, 0, arc, false); shape.closePath();
-      var crust = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {
-        depth: .04, bevelEnabled: false, curveSegments: 24
-      }), new THREE.MeshStandardMaterial({ color: 0xb98a52, roughness: .85, bumpMap: bumpNoise, bumpScale: .012 }));
-      crust.rotation.x = -Math.PI / 2; crust.position.y = .08; crust.castShadow = true; group.add(crust);
-      var filling = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {
-        depth: .14, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 3, curveSegments: 24
-      }), new THREE.MeshPhysicalMaterial({ color: 0xf6efdd, roughness: .45, clearcoat: .3, clearcoatRoughness: .4 }));
-      filling.rotation.x = -Math.PI / 2; filling.position.y = .12; filling.castShadow = true; group.add(filling);
-      var coulisMat = new THREE.MeshPhysicalMaterial({ color: 0x8e1f3a, roughness: .15, clearcoat: 1, clearcoatRoughness: .05 });
-      for (var i = 0; i < 3; i++) {
-        var dropGeo = new THREE.SphereGeometry(.04, 12, 8); dropGeo.scale(1, .3, 1.3);
-        var drop = new THREE.Mesh(dropGeo, coulisMat);
-        drop.position.set(.15 + (rnd() - .5) * .1, .27, -.1 + i * .08);
-        drop.rotation.y = rnd() * Math.PI; group.add(drop);
-      }
-      var blueberryMat = new THREE.MeshPhysicalMaterial({ color: 0x2a2440, roughness: .55, clearcoat: .4 });
-      for (var b = 0; b < 4; b++) {
-        var berry = new THREE.Mesh(new THREE.SphereGeometry(.03, 12, 8), blueberryMat);
-        berry.position.set(.2 + (rnd() - .5) * .15, .28, -.15 + (rnd() - .5) * .2);
-        group.add(berry);
-      }
-      var wafer = new THREE.Mesh(new THREE.PlaneGeometry(.16, .08), new THREE.MeshStandardMaterial({
-        color: 0xe8c9a0, roughness: .7, side: THREE.DoubleSide
-      }));
-      wafer.position.set(.1, .29, .05); wafer.rotation.set(-.3, .2, .1); group.add(wafer);
-      group.rotation.y = -arc / 2 - Math.PI / 2;
-      group.userData = { model: 'createCheesecake', crustDepth: .04, fillingDepth: .14, coulis: 3, berries: 4, wafer: 1 };
-      return group;
-    }
-
-
-    function createBurger() {
-      var group = new THREE.Group();
-      var bunMat = new THREE.MeshPhysicalMaterial({ color: 0xc98a3e, roughness: .55, clearcoat: .15, bumpMap: bumpNoise, bumpScale: .02 });
-      // bottom bun
-      var bottom = new THREE.Mesh(new THREE.CylinderGeometry(.48, .5, .12, 40), bunMat);
-      bottom.position.y = .06; bottom.castShadow = true; bottom.receiveShadow = true; group.add(bottom);
-      // top bun
-      var topGeo = new THREE.SphereGeometry(.5, 40, 24, 0, Math.PI*2, 0, Math.PI/2);
-      var top = new THREE.Mesh(topGeo, bunMat);
-      top.scale.y = 0.62; top.position.y = .56; top.castShadow = true; group.add(top);
-      // sesame
-      var sesameMat = new THREE.MeshStandardMaterial({ color: 0xf0e2c0, roughness: .6 });
-      for (var i=0;i<20;i++){
-        var se = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), sesameMat);
-        var a = rnd()*Math.PI*2, r = rr(.12,.36);
-        se.position.set(Math.cos(a)*r, .56 + Math.cos(r*2)*.16, Math.sin(a)*r);
-        se.scale.set(1,.5,1.8); se.rotation.y = a;
-        group.add(se);
-      }
-      // patty
-      var pattyGeo = new THREE.CylinderGeometry(.46, .48, .14, 40);
-      var pattyPos = pattyGeo.attributes.position;
-      for (var j=0;j<pattyPos.count;j++){
-        var px=pattyPos.getX(j), pz=pattyPos.getZ(j), pn=Math.sin(px*12)*Math.cos(pz*12)*.02;
-        pattyPos.setX(j, px+pn); pattyPos.setZ(j, pz+pn);
-      }
-      pattyGeo.computeVertexNormals();
-      var pattyMat = new THREE.MeshPhysicalMaterial({ color: 0x5a3018, roughness: .72, clearcoat: .15, bumpMap: tex(noiseCanvas(128,'#3a1e10','#7a4a2a')), bumpScale: .03 });
-      var patty = new THREE.Mesh(pattyGeo, pattyMat);
-      patty.position.y = .24; patty.castShadow = true; group.add(patty);
-      // cheese
-      var cheeseGeo = new THREE.PlaneGeometry(.92, .92, 8, 8);
-      var chPos = cheeseGeo.attributes.position;
-      for (var c=0;c<chPos.count;c++){
-        var cx=chPos.getX(c), cz=chPos.getY(c); // PlaneGeometry uses x,y
-        var edge = Math.max(Math.abs(cx), Math.abs(cz));
-        if(edge > .34) chPos.setZ(c, -(.02 + (edge-.34)*.18));
-      }
-      cheeseGeo.computeVertexNormals();
-      var cheese = new THREE.Mesh(cheeseGeo, new THREE.MeshPhysicalMaterial({ color: 0xe8a020, roughness: .28, clearcoat: .65, side: THREE.DoubleSide }));
-      cheese.rotation.x = -Math.PI/2; cheese.position.y = .33; cheese.rotation.z = .2; group.add(cheese);
-      // lettuce
-      var lettuceGeo = new THREE.PlaneGeometry(.95, .95, 14, 14);
-      var lPos = lettuceGeo.attributes.position;
-      for (var l=0;l<lPos.count;l++){
-        var lx=lPos.getX(l), ly=lPos.getY(l);
-        lPos.setZ(l, Math.sin(lx*10)*.03 + Math.cos(ly*10)*.03);
-      }
-      lettuceGeo.computeVertexNormals();
-      var lettuce = new THREE.Mesh(lettuceGeo, new THREE.MeshStandardMaterial({ color: 0x6f9c34, roughness: .85, side: THREE.DoubleSide }));
-      lettuce.rotation.x = -Math.PI/2; lettuce.position.y = .38; group.add(lettuce);
-      // tomato
-      var tomato = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, .05, 32), new THREE.MeshPhysicalMaterial({ color: 0xb0342a, roughness: .45, clearcoat: .35 }));
-      tomato.position.y = .45; group.add(tomato);
-      var tomatoInner = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .051, 24), new THREE.MeshStandardMaterial({ color: 0xd45a4a, roughness: .6 }));
-      tomatoInner.position.y = .45; group.add(tomatoInner);
-      // sauce drip
-      var sauceMat = new THREE.MeshPhysicalMaterial({ color: 0xe8d8a0, roughness: .35, clearcoat: .5 });
-      for (var sIdx=0;sIdx<5;sIdx++){
-        var drip = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 8), sauceMat);
-        var da = rnd()*Math.PI*2;
-        drip.scale.set(1, rr(1.5,3), 1);
-        drip.position.set(Math.cos(da)*.48, .18 - rr(0,.05), Math.sin(da)*.48);
-        group.add(drip);
-      }
-      // steam
-      var steam = makeSteamPoints(lite ? 10 : 20, .16, .62, .035, .12, 1.1, .62);
-      group.add(steam);
-      group.userData = { model:'createBurger', steam: steam.geometry.attributes.position.count };
-      return group;
-    }
-    var dishMakers = [createBorscht, createMashedPotatoes, createSalmon, createCheesecake, createBurger];
-    var dishes = dishMakers.map(function (make, i) {
+    // Procedural food removed: real photos are used in HTML slides.
+    // Keep atmosphere-only 3D scene (table, beans, dust, shadows).
+    var dishMakers = [0,1,2,3,4]; // 5 steps (borscht,mash,salmon,cheesecake,burger)
+    var dishes = dishMakers.map(function (_, i) {
       var a = i * (Math.PI * 2 / dishMakers.length);
-      var pivot = new THREE.Group();
-      pivot.position.set(Math.sin(a) * .62, 0, Math.cos(a) * .62);
-      pivot.rotation.y = a;
-      var model = make();
-      model.scale.setScalar(.9);
-      pivot.add(model);
-      plateGroup.add(pivot);
-      return { pivot: pivot, model: model, angle: a, baseY: .17 };
+      return { pivot: null, model: { visible:false, scale:{setScalar:function(){}}, position:{y:0} }, angle: a, baseY: .17 };
     });
 
     // --- drinks: cola, beer, coffee ---
@@ -767,238 +475,12 @@
       }));
       m.rotation.x = -Math.PI/2; m.position.y = y; scene.add(m); return m;
     }
-    var animatedBubbles = [];
-    var bubbleDummy = new THREE.Object3D();
-    function makeBubbleColumn(n, radius, maxY, resetY, color) {
-      var geo = new THREE.SphereGeometry(.012, 8, 6);
-      var mat = new THREE.MeshPhysicalMaterial({
-        color: color || 0xffffff, roughness: 0.05, metalness: 0,
-        transparent: true, opacity: .55, envMapIntensity: 1.0, depthWrite: false
-      });
-      var im = new THREE.InstancedMesh(geo, mat, n);
-      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      var items = [];
-      for (var i = 0; i < n; i++) {
-        var a = rnd() * Math.PI * 2, r = rnd() * radius;
-        var q = { x: Math.cos(a) * r, y: rr(resetY, maxY), z: Math.sin(a) * r, ph: rnd(), sp: rr(.11, .24), s: rr(.7, 1.35) };
-        items.push(q);
-        bubbleDummy.position.set(q.x, q.y, q.z);
-        bubbleDummy.scale.setScalar(q.s);
-        bubbleDummy.updateMatrix();
-        im.setMatrixAt(i, bubbleDummy.matrix);
-      }
-      im.userData.isBubbles = true;
-      im.userData.items = items;
-      im.userData.maxY = maxY;
-      im.userData.resetY = resetY;
-      animatedBubbles.push(im);
-      return im;
-    }
-    function tickBubbleColumns(t) {
-      for (var k = 0; k < animatedBubbles.length; k++) {
-        var im = animatedBubbles[k], items = im.userData.items;
-        var maxY = im.userData.maxY, resetY = im.userData.resetY;
-        for (var i = 0; i < items.length; i++) {
-          var q = items[i];
-          q.y += .002;
-          if (q.y > maxY) q.y = resetY;
-          bubbleDummy.position.set(
-            q.x + Math.sin(t * q.sp + q.ph) * .004,
-            q.y,
-            q.z + Math.cos(t * q.sp * .8 + q.ph) * .004
-          );
-          bubbleDummy.scale.setScalar(q.s);
-          bubbleDummy.updateMatrix();
-          im.setMatrixAt(i, bubbleDummy.matrix);
-        }
-        im.instanceMatrix.needsUpdate = true;
-      }
-    }
-
-    function cardboardCanvas() {
-      return cv(256, 256, function (g, w, h) {
-        g.fillStyle = '#e8e2d4'; g.fillRect(0, 0, w, h);
-        for (var i = 0; i < 500; i++) {
-          g.fillStyle = rnd() > .5 ? 'rgba(200,195,180,.3)' : 'rgba(230,225,210,.3)';
-          g.fillRect(rnd() * w, rnd() * h, 3, 3);
-        }
-        for (var f = 0; f < 60; f++) {
-          g.strokeStyle = rnd() > .5 ? 'rgba(150,145,130,.06)' : 'rgba(255,255,245,.08)';
-          g.lineWidth = rr(.5, 1.5);
-          var x = rnd() * w;
-          g.beginPath(); g.moveTo(x, 0); g.lineTo(x + rr(-6, 6), h); g.stroke();
-        }
-      });
-    }
-    function sleeveCanvas() {
-      return cv(256, 128, function (g, w, h) {
-        g.fillStyle = '#c9a06a'; g.fillRect(0, 0, w, h);
-        for (var i = 0; i < 300; i++) {
-          g.fillStyle = rnd() > .5 ? 'rgba(180,140,90,.4)' : 'rgba(200,160,100,.4)';
-          g.fillRect(rnd() * w, rnd() * h, 4, 2);
-        }
-        g.fillStyle = 'rgba(45,51,41,.78)'; g.textAlign = 'center';
-        g.font = '600 34px Georgia,serif'; g.fillText('ЗЁРНА', w / 2, 60);
-        g.font = '500 13px Arial,sans-serif'; g.fillText('КОФЕ С СОБОЙ', w / 2, 84);
-        g.strokeStyle = 'rgba(45,51,41,.45)'; g.lineWidth = 2;
-        g.beginPath(); g.moveTo(w * .24, 98); g.lineTo(w * .76, 98); g.stroke();
-      });
-    }
-
-    function createCola() {
-      var group = new THREE.Group();
-      var glassProfile = [
-        new THREE.Vector2(0, 0), new THREE.Vector2(.3, 0), new THREE.Vector2(.32, .02),
-        new THREE.Vector2(.3, .04), new THREE.Vector2(.28, .6), new THREE.Vector2(.3, .62),
-        new THREE.Vector2(.3, .65), new THREE.Vector2(.28, .67), new THREE.Vector2(.26, .7)
-      ];
-      var glassGeo = new THREE.LatheGeometry(glassProfile, 48);
-      glassGeo.computeVertexNormals();
-      var glass = new THREE.Mesh(glassGeo, glassMat(0.16));
-      glass.castShadow = true; glass.renderOrder = 10; group.add(glass);
-
-      // liquid inside (opaque) + meniscus
-      var liquid = new THREE.Mesh(new THREE.CylinderGeometry(.255, .275, .54, 40), new THREE.MeshPhysicalMaterial({
-        color: 0x24100a, roughness: .08, clearcoat: 1, clearcoatRoughness: .15, metalness: 0
-      }));
-      liquid.position.y = .31; group.add(liquid);
-      var meniscus = new THREE.Mesh(new THREE.CircleGeometry(.255, 40), new THREE.MeshPhysicalMaterial({
-        color: 0x3a1c10, roughness: .12, clearcoat: 1, side: THREE.DoubleSide
-      }));
-      meniscus.rotation.x = -Math.PI/2; meniscus.position.y = .58; group.add(meniscus);
-
-      // ice cubes inside
-      var iceMat = glassMat(0.35);
-      for (var ic=0; ic<3; ic++) {
-        var ice = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, .12), iceMat);
-        ice.position.set(rr(-.08,.08), rr(.35,.52), rr(-.08,.08));
-        ice.rotation.set(rr(0,1), rr(0,1), rr(0,1));
-        ice.renderOrder = 11; group.add(ice);
-      }
-
-      group.add(makeBubbleColumn(lite ? 16 : 40, .2, .56, .12, 0xffffff));
-
-      // lime slice on rim
-      var lime = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .02, 24, 1, false, 0, Math.PI), new THREE.MeshPhysicalMaterial({
-        color: 0x6f9c34, roughness: .4, clearcoat: .5, side: THREE.DoubleSide
-      }));
-      lime.position.set(.28, .62, 0); lime.rotation.z = Math.PI / 2; lime.rotation.y = .3; group.add(lime);
-      var limeRind = new THREE.Mesh(new THREE.TorusGeometry(.12, .012, 8, 24, Math.PI), new THREE.MeshStandardMaterial({ color: 0xf4f0d8, roughness: .6 }));
-      limeRind.position.set(.28,.62,0); limeRind.rotation.y = .3; limeRind.rotation.z = Math.PI/2; group.add(limeRind);
-
-      // condensation drops
-      var dropMat = new THREE.MeshPhysicalMaterial({
-        color: 0xffffff, roughness: 0.05, transparent: true, opacity: .35, clearcoat: 1, depthWrite: false
-      });
-      for (var d = 0; d < (lite ? 7 : 15); d++) {
-        var drop = new THREE.Mesh(new THREE.SphereGeometry(.008, 8, 6), dropMat);
-        var a = rnd() * Math.PI * 2, y = rr(.12, .58);
-        drop.position.set(Math.cos(a) * .295, y, Math.sin(a) * .295);
-        drop.scale.y = rr(1.2,2.0);
-        group.add(drop);
-      }
-
-      // highlight ring + stripe
-      group.add(glassHighlightRing(.285, .68, .45));
-      group.add(glassStripe(.45, .18, .34, .24));
-      addContactReflection(drink.scene, -0.048, 1.2, .8, .08);
-
-      group.userData = { model: 'createCola', drops: lite ? 7 : 15, ice: 3 };
-      return { group: group, focusX: -2.2 };
-    }
-
-    function createBeer() {
-      var group = new THREE.Group();
-      var mugProfile = [
-        new THREE.Vector2(0, 0), new THREE.Vector2(.32, 0), new THREE.Vector2(.34, .02),
-        new THREE.Vector2(.32, .04), new THREE.Vector2(.3, .7), new THREE.Vector2(.32, .72),
-        new THREE.Vector2(.32, .75), new THREE.Vector2(.3, .77)
-      ];
-      var mugGeo = new THREE.LatheGeometry(mugProfile, 48);
-      mugGeo.computeVertexNormals();
-      var mug = new THREE.Mesh(mugGeo, glassMat(0.14));
-      mug.castShadow = true; mug.renderOrder = 10; group.add(mug);
-
-      var handle = new THREE.Mesh(new THREE.TorusGeometry(.15, .032, 10, 24, Math.PI), glassMat(0.18));
-      handle.position.set(.34, .4, 0); handle.rotation.y = Math.PI / 2; handle.renderOrder = 10; group.add(handle);
-
-      var beer = new THREE.Mesh(new THREE.CylinderGeometry(.275, .295, .6, 40), new THREE.MeshPhysicalMaterial({
-        color: 0xc97a15, roughness: .12, clearcoat: .7, clearcoatRoughness: .2, metalness: 0
-      }));
-      beer.position.y = .35; group.add(beer);
-      var beerTop = new THREE.Mesh(new THREE.CircleGeometry(.275, 40), new THREE.MeshPhysicalMaterial({ color: 0xd99228, roughness: .2, clearcoat: .8, side: THREE.DoubleSide }));
-      beerTop.rotation.x = -Math.PI/2; beerTop.position.y = .65; group.add(beerTop);
-
-      var foamMat = new THREE.MeshStandardMaterial({ color: 0xf6f0e0, roughness: .95, bumpMap: bumpNoise, bumpScale: .015 });
-      var foamTop = new THREE.Mesh(new THREE.CylinderGeometry(.3, .315, .06, 40), foamMat);
-      foamTop.position.y = .70; group.add(foamTop);
-      for (var i = 0; i < (lite ? 8 : 14); i++) {
-        var fb = new THREE.Mesh(new THREE.SphereGeometry(rr(.04, .08), 10, 8), foamMat);
-        var a = rnd() * Math.PI * 2, r = rnd() * .28;
-        fb.position.set(Math.cos(a) * r, .73 + rnd() * .05, Math.sin(a) * r);
-        fb.castShadow = true; group.add(fb);
-      }
-
-      group.add(makeBubbleColumn(lite ? 12 : 30, .23, .62, .1, 0xfff3cf));
-      group.add(glassHighlightRing(.305, .76, .45));
-      group.add(glassStripe(.5, .2, .38, .25));
-      addContactReflection(drink.scene, -0.048, 1.2, .8, .08);
-
-      group.userData = { model: 'createBeer', foam: lite ? 8 : 14, handle: 1 };
-      return { group: group, focusX: 0 };
-    }
-
-    function createCoffee() {
-      var group = new THREE.Group();
-      var cupProfile = [
-        new THREE.Vector2(0, 0), new THREE.Vector2(.36, 0), new THREE.Vector2(.38, .02),
-        new THREE.Vector2(.36, .04), new THREE.Vector2(.34, .85), new THREE.Vector2(.36, .87),
-        new THREE.Vector2(.36, .9), new THREE.Vector2(.34, .92)
-      ];
-      var cupGeo = new THREE.LatheGeometry(cupProfile, 48);
-      cupGeo.computeVertexNormals();
-      var cardboardTex = tex(cardboardCanvas(), true);
-      cardboardTex.wrapS = cardboardTex.wrapT = THREE.RepeatWrapping;
-      var cupMat = new THREE.MeshStandardMaterial({
-        map: cardboardTex, roughness: .72, bumpMap: tex(cardboardCanvas()), bumpScale: .01, side: THREE.DoubleSide
-      });
-      var cup = new THREE.Mesh(cupGeo, cupMat);
-      cup.castShadow = true; group.add(cup);
-
-      var sleeveTex = tex(sleeveCanvas(), true);
-      sleeveTex.wrapS = sleeveTex.wrapT = THREE.RepeatWrapping;
-      var sleeveMat = new THREE.MeshStandardMaterial({
-        map: sleeveTex, roughness: .85, bumpMap: tex(cardboardCanvas()), bumpScale: .015, side: THREE.DoubleSide
-      });
-      var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(.35, .37, .25, 48, 1, true), sleeveMat);
-      sleeve.position.y = .45; group.add(sleeve);
-
-      var lidMat = new THREE.MeshPhysicalMaterial({ color: 0x1a1a1a, roughness: .28, clearcoat: .8, clearcoatRoughness: .2 });
-      var lid = new THREE.Mesh(new THREE.CylinderGeometry(.37, .37, .04, 48), lidMat);
-      lid.position.y = .92; lid.castShadow = true; group.add(lid);
-      var lidRim = new THREE.Mesh(new THREE.TorusGeometry(.367, .018, 10, 48), lidMat);
-      lidRim.rotation.x = Math.PI / 2; lidRim.position.y = .94; group.add(lidRim);
-      // sip hole
-      var sip = new THREE.Mesh(new THREE.TorusGeometry(.05, .012, 8, 20), new THREE.MeshStandardMaterial({ color: 0x0f0f0f, roughness: .4 }));
-      sip.rotation.x = Math.PI/2; sip.position.set(0,.945,.22); group.add(sip);
-
-      var steam = makeSteamPoints(lite ? 12 : 25, .15, .95, .03, .12, 1.3, .95);
-      group.add(steam);
-
-      // two coffee beans nearby
-      for (var i=0;i<2;i++){
-        var b = new THREE.Mesh(beanGeo, beanMats[i%beanMats.length]);
-        b.scale.setScalar(.055); b.position.set(.55 + i*.12, .03, .1 - i*.12); b.rotation.set(.2,i*.8,.4); group.add(b);
-      }
-      addContactReflection(drink.scene, -0.048, 1.2, .8, .08);
-
-      group.userData = { model: 'createCoffee', sleeve: 1, lidRim: 1, steam: steam.geometry.attributes.position.count };
-      return { group: group, focusX: 2.2, steam: steam };
-    }
-
-    var coffeeObj = createCoffee(), colaObj = createCola(), beerObj = createBeer();
-    [colaObj, beerObj, coffeeObj].forEach(function (o, i) { o.group.position.x = [-2.2, 0, 2.2][i]; drinksRoot.add(o.group); });
-    var drinkObjs = [coffeeObj, colaObj, beerObj];
+    // Procedural drinks removed: real photos used in HTML slides.
+    var drinkObjs = [
+      { group: { position:{x:-2.2}, scale:{x:1,setScalar:function(){}} }, focusX: -2.2 },
+      { group: { position:{x:0},    scale:{x:1,setScalar:function(){}} }, focusX: 0 },
+      { group: { position:{x:2.2},  scale:{x:1,setScalar:function(){}} }, focusX: 2.2 }
+    ];
     var trackW = track ? track.scrollWidth : 0;
 
     function activate(slides, i, dots) {
@@ -1021,16 +503,18 @@
       plateGroup.rotation.y = state.dishYaw;
       for (var i = 0; i < n; i++) {
         var k;
-        if (i === step) k = easeOutBack(clamp(local / .55, 0, 1));
-        else if (i === step - 1) k = 1 - easeInOut(clamp(local / .22, 0, 1));
+        if (i === step) k = 1;
+        else if (i === step - 1) k = 1 - clamp(local / .22, 0, 1);
         else k = 0;
-        k = clamp(k, 0, 1.08);
         state.dishScales[i] = +k.toFixed(3);
-        dishes[i].model.visible = k > .02;
-        dishes[i].model.scale.setScalar(.9 * Math.max(.001, k));
-        dishes[i].model.position.y = dishes[i].baseY + k * .02;
       }
       activate(dishSlides, step, dishDots);
+      // photo tilt follows scroll
+      var active = dishSlides[step];
+      if (active) {
+        var photo = active.querySelector('.m3-photo');
+        if (photo) photo.style.setProperty('--tilt', ((local - 0.5) * 16).toFixed(2) + 'deg');
+      }
     }
     function setDrinkState(p) {
       var idx = Math.min(drinkObjs.length - 1, Math.round(p * (drinkObjs.length - 1)));
@@ -1057,84 +541,21 @@
     }
 
 
-    // --- HERO 3D burger ---
-    var heroCanvas = document.getElementById('hero3d');
-    var hero = null, heroBurger = null, heroSteam = [], heroCrumbs = null, heroCrumbData = [];
-    if (heroCanvas) {
-      hero = makeScene(heroCanvas, [0, 0.85, 3.2], [0, 0.35, 0], { alpha: true, fov: 32, dpr: Math.min(window.devicePixelRatio||1, 2) });
-      hero.scene.add(new THREE.HemisphereLight(0xfff1dc, 0x2a1a10, 0.65));
-      var hKey = new THREE.DirectionalLight(0xffe2b8, 1.6);
-      hKey.position.set(2.5, 4.5, 3.5); hKey.castShadow = true;
-      hKey.shadow.mapSize.set(1024,1024);
-      hKey.shadow.camera.left=-2; hKey.shadow.camera.right=2; hKey.shadow.camera.top=2; hKey.shadow.camera.bottom=-2;
-      hero.scene.add(hKey);
-      var hRim = new THREE.DirectionalLight(0xffb36a, 0.7); hRim.position.set(-3,2,-2); hero.scene.add(hRim);
-      var hFill = new THREE.PointLight(0xffd8a0, 0.6, 10); hFill.position.set(-1.5,1.5,2); hero.scene.add(hFill);
-      heroBurger = createBurger();
-      heroBurger.position.y = -0.05;
-      heroBurger.scale.setScalar(1.05);
-      hero.scene.add(heroBurger);
-      addContactReflection(hero.scene, -0.06, 1.6, 1.1, 0.10);
-      var hShadow = new THREE.Mesh(new THREE.PlaneGeometry(3,3), new THREE.ShadowMaterial({ opacity: .28 }));
-      hShadow.rotation.x = -Math.PI/2; hShadow.position.y = -0.06; hShadow.receiveShadow = true; hero.scene.add(hShadow);
-
-      // hero steam
-      var hs = makeSteamPoints(lite?10:18, .14, .72, .03, .12, 1.25, .72);
-      hs.position.y = 0; hero.scene.add(hs); heroSteam.push(hs);
-
-      // crumbs falling
-      var crumbN = lite ? 10 : 22;
-      var cGeo = new THREE.SphereGeometry(.012, 6, 5);
-      var cMat = new THREE.MeshStandardMaterial({ color: 0xd8b06a, roughness: .9 });
-      heroCrumbs = new THREE.InstancedMesh(cGeo, cMat, crumbN);
-      heroCrumbs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      for (var ci=0; ci<crumbN; ci++) {
-        heroCrumbData.push({ x: rr(-.35,.35), y: rr(.1,.9), z: rr(-.2,.2), vy: rr(.002,.006), ph: rnd()*6.28, r: rr(.2,.45) });
-      }
-      hero.scene.add(heroCrumbs);
-      hero.visible = true;
-    }
-    function tickHeroCrumbs(t) {
-      if (!heroCrumbs) return;
-      for (var i=0;i<heroCrumbData.length;i++){
-        var d = heroCrumbData[i];
-        d.y -= d.vy;
-        if (d.y < 0.05) { d.y = rr(.55,.95); d.x = Math.cos(d.ph + t*0.2)*d.r*0.3; d.z = Math.sin(d.ph + t*0.2)*d.r*0.3; }
-        bubbleDummy.position.set(d.x + Math.sin(t+d.ph)*0.03, d.y, d.z);
-        bubbleDummy.scale.setScalar(1);
-        bubbleDummy.rotation.set(t+d.ph, t*.5, 0);
-        bubbleDummy.updateMatrix();
-        heroCrumbs.setMatrixAt(i, bubbleDummy.matrix);
-      }
-      heroCrumbs.instanceMatrix.needsUpdate = true;
-    }
     var raf = 0, running = false, docHidden = !!document.hidden;
     function frame() {
       if (!running) return;
       var t = performance.now() * .001;
       update();
       if (!reduce) {
-        tickSteamPoints();
-        tickBubbleColumns(t);
         tickBeans(dishBeans, t); tickBeans(drinkBeans, t); tickBlurs(blurBeans, t);
-        drinkObjs.forEach(function (o, i) {
-          o.group.rotation.y = (state.drink * 2 - i) * .4 + Math.sin(t * .22 + i) * .12;
-          o.group.rotation.z = i === state.drinkStep ? -.06 : 0;
-        });
-        if (heroBurger) {
-          heroBurger.rotation.y += 0.006;
-          heroBurger.position.y = -0.05 + Math.sin(t * 0.9) * 0.015;
-        }
-        tickHeroCrumbs(t);
       }
       if (dish.visible) dish.renderer.render(dish.scene, dish.camera);
       if (drink.visible) drink.renderer.render(drink.scene, drink.camera);
-      if (hero && hero.visible) hero.renderer.render(hero.scene, hero.camera);
+
       raf = requestAnimationFrame(frame);
     }
     function sync() {
-      var heroVis = !!(hero && hero.visible);
-      var should = (dish.visible || drink.visible || heroVis) && !docHidden;
+      var should = (dish.visible || drink.visible) && !docHidden;
       if (should && !running) { running = true; frame(); }
       else if (!should && running) { running = false; cancelAnimationFrame(raf); }
     }
@@ -1147,7 +568,7 @@
         sync();
       }, { rootMargin: '120px 0px', threshold: 0 });
       io.observe(dishSec); io.observe(drinkSec);
-      if (heroCanvas) { var heroObs = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if(hero) hero.visible = e.isIntersecting; }); sync(); }, { rootMargin: '120px 0px', threshold: 0 }); heroObs.observe(heroCanvas); }
+
     } else { dish.visible = true; drink.visible = true; }
     document.addEventListener('visibilitychange', function () { docHidden = !!document.hidden; sync(); });
     window.addEventListener('scroll', update, { passive: true });
@@ -1166,7 +587,7 @@
     window.addEventListener('resize', function () {
       lite = window.innerWidth < 768;
       DPR = lite ? 1.5 : Math.min(window.devicePixelRatio || 1, 2);
-      [dish, drink].concat(hero ? [hero] : []).forEach(function (s) {
+      [dish, drink].forEach(function (s) {
         var sz = canvasSize(s.canvas);
         s.renderer.setPixelRatio(DPR);
         s.renderer.setSize(sz.w, sz.h, false);
@@ -1220,9 +641,9 @@
           drinkRootX: +drinksRoot.position.x.toFixed(3),
           drinkScales: drinkObjs.map(function (o) { return +o.group.scale.x.toFixed(3); }),
           drinkPositions: drinkObjs.map(function (o) { return +o.group.position.x.toFixed(1); }),
-          bubbleCounts: animatedBubbles.map(function (b) { return b.count; }),
-          steamCounts: animatedSteam.map(function (s) { return s.geometry.attributes.position.count; }),
-          foamMeshes: beerObj.group.children.filter(function (o) { return o.isMesh && o.geometry.type === 'SphereGeometry' && o.material.color && o.material.color.getHexString() === 'f7f2e2'; }).length,
+          bubbleCounts: [],
+          steamCounts: [],
+          foamMeshes: 0,
           dishBeans: dishBeans.length,
           drinkBeans: drinkBeans.length,
           blurBeans: blurBeans.length,
