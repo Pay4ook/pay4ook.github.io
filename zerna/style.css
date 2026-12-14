@@ -175,3 +175,18 @@ main > section:nth-of-type(even):not(.menu3d):not(.drinks3d):not(.hero){backgrou
 .header{background:rgba(11,9,8,.82)!important;backdrop-filter:blur(14px);border-bottom:1px solid var(--line2)}
 .nav-link,.brand-name{color:var(--ink)!important}
 .brand-sub{color:var(--mut)!important}
+
+/* Hero 3D burger canvas */
+.hero-visual--3d{position:relative;min-height:min(72vh,760px);transform:translateY(80px)}
+.hero3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:2px}
+.hero-visual--3d::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 40%, rgba(255,190,120,.06), transparent 70%);pointer-events:none}
+@media(max-width:900px){.hero-visual--3d{min-height:56vh;transform:none}}
+/* Step number */
+.menu3d-step{font-family:var(--serif);font-style:italic;font-size:18px;letter-spacing:.02em;color:rgba(240,232,216,.62);margin-right:14px;text-transform:none}
+/* Warm layered background (Step 5) */
+body{background:radial-gradient(90% 70% at 50% 0%, #1c150d 0%, #0e0a07 60%), #0b0908}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 90% at 50% 30%, rgba(0,0,0,0) 35%, rgba(0,0,0,.55) 100%)}
+main,header,footer{position:relative;z-index:1}
+.menu3d,.drinks3d{background:radial-gradient(90% 70% at 50% 0%, #1c150d 0%, #0e0a07 62%), #0b0908 !important}
+.menu3d-price,.drinks3d-slide > span{font-family:'Playfair Display',Georgia,serif !important;font-style:italic}
