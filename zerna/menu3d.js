@@ -1,5 +1,5 @@
 (function () {
-  var V = 'zerna-menu-C';
+  var V = 'zerna-menu-D';
   if (window.__zernaMenu === V) return;
   window.__zernaMenu = V;
 
@@ -15,6 +15,8 @@
     var drinkCanvas = document.getElementById('drinks3d-canvas');
     var dishSlides = Array.prototype.slice.call(dishSec.querySelectorAll('.menu3d-slide'));
     var drinkSlides = Array.prototype.slice.call(drinkSec.querySelectorAll('.drinks3d-slide'));
+    var dishDots = Array.prototype.slice.call(dishSec.querySelectorAll('.menu3d-dots button'));
+    var drinkDots = Array.prototype.slice.call(drinkSec.querySelectorAll('.drinks3d-dots button'));
     var track = drinkSec.querySelector('.drinks3d-track');
     var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var lite = window.innerWidth < 768;
@@ -142,7 +144,7 @@
       if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
-      renderer.shadowMap.enabled = !lite;
+      renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       var scene = new THREE.Scene();
       scene.background = new THREE.Color(0x0e241c);
@@ -165,7 +167,7 @@
     dish.scene.add(new THREE.HemisphereLight(0xdfe8dc, 0x1a241c, 0.55));
     var keyLight = new THREE.DirectionalLight(0xfff0d8, 1.6);
     keyLight.position.set(3.4, 5.2, 3.6);
-    keyLight.castShadow = !lite;
+    keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
     keyLight.shadow.camera.left = -4; keyLight.shadow.camera.right = 4;
     keyLight.shadow.camera.top = 4; keyLight.shadow.camera.bottom = -4;
@@ -196,6 +198,9 @@
     var plateGroup = new THREE.Group();
     plateGroup.add(plate); plateGroup.add(goldRing);
     dish.scene.add(plateGroup);
+    var dishContact = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.ShadowMaterial({ opacity: .25 }));
+    dishContact.rotation.x = -Math.PI / 2; dishContact.position.y = -.035; dishContact.receiveShadow = true;
+    dish.scene.add(dishContact);
 
     function addNoise(geo, amp, flatten) {
       var p = geo.attributes.position, v = new THREE.Vector3();
@@ -218,6 +223,8 @@
       return g;
     }
 
+    var steamList = [];
+
     function makeSteam(n, radius) {
       var p = new Float32Array(n * 3), seeds = [], bases = [];
       for (var i = 0; i < n; i++) { bases.push([rr(-radius, radius), rr(-radius, radius)]); seeds.push(rnd()); }
@@ -238,6 +245,91 @@
       a.needsUpdate = true;
     }
 
+    // --- coffee beans: real grooved geometry behind blurred sprites ---
+    var beanGeo = null, beanMat = null, beanGrooveMat = null, beanBlurTex = null;
+    var dishBeans = [], drinkBeans = [], blurBeans = [];
+    function buildBeanGeo() {
+      var g = new THREE.SphereGeometry(1, 20, 14), p = g.attributes.position, v = new THREE.Vector3();
+      for (var i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        var x = v.x * .105, y = v.y * .068, z = v.z * .078;
+        var groove = Math.exp(-Math.pow(z / .018, 2)) * Math.max(0, y) * .25;
+        p.setXYZ(i, x, y - groove, z);
+      }
+      g.computeVertexNormals();
+      return g;
+    }
+    function beanBlurCanvas() {
+      return cv(128, 128, function (g, w, h) {
+        g.clearRect(0, 0, w, h);
+        var gr = g.createRadialGradient(w / 2, h / 2, 3, w / 2, h / 2, 56);
+        gr.addColorStop(0, 'rgba(32,20,12,.92)');
+        gr.addColorStop(.5, 'rgba(26,16,10,.5)');
+        gr.addColorStop(1, 'rgba(18,11,7,0)');
+        g.fillStyle = gr;
+        g.beginPath(); g.ellipse(w / 2, h / 2, 52, 34, 0, 0, 6.2832); g.fill();
+      });
+    }
+    function makeBean(scene, o) {
+      var grp = new THREE.Group();
+      var m = new THREE.Mesh(beanGeo, beanMat);
+      m.castShadow = !lite; m.receiveShadow = true;
+      grp.add(m);
+      var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-.08, .044, 0), new THREE.Vector3(-.03, .066, 0),
+        new THREE.Vector3(.03, .066, 0), new THREE.Vector3(.08, .044, 0)
+      ]);
+      var groove = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, .0035, 6, false), beanGrooveMat);
+      grp.add(groove);
+      grp.position.set(o.x, o.y, o.z);
+      grp.rotation.set(rr(-.5, .5), rnd() * 6.2832, rr(-.35, .35));
+      grp.userData = { baseX: o.x, baseY: o.y, ph: rnd() * 6.2832, sp: rr(.14, .34), amp: rr(.025, .09) };
+      scene.add(grp);
+      return grp;
+    }
+    function makeBlurBean(scene, o) {
+      var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: beanBlurTex, color: 0x1f140c, transparent: true, opacity: o.opacity, depthWrite: false }));
+      s.position.set(o.x, o.y, o.z);
+      s.scale.set(o.size * 1.55, o.size, 1);
+      s.userData = { baseX: o.x, baseY: o.y, ph: rnd() * 6.2832, sp: rr(.1, .24), amp: rr(.03, .1) };
+      scene.add(s);
+      return s;
+    }
+    function seedBeans() {
+      if (!beanGeo) {
+        beanGeo = buildBeanGeo();
+        beanMat = new THREE.MeshPhysicalMaterial({ color: 0x2a1a11, roughness: .24, clearcoat: .7, clearcoatRoughness: .2, envMapIntensity: 1.15 });
+        beanGrooveMat = new THREE.MeshStandardMaterial({ color: 0x0d0805, roughness: .65 });
+        beanBlurTex = tex(beanBlurCanvas(), true);
+      }
+      var i, n = lite ? 6 : 14;
+      for (i = 0; i < n; i++) dishBeans.push(makeBean(dish.scene, { x: rr(-3.2, 3.2), y: rr(.12, 1.85), z: rr(-2.8, -1.2) }));
+      n = lite ? 3 : 6;
+      for (i = 0; i < n; i++) drinkBeans.push(makeBean(drink.scene, { x: rr(-2.8, 2.8), y: rr(.08, 1.5), z: rr(-2.4, -1.0) }));
+      n = lite ? 3 : 7;
+      for (i = 0; i < n; i++) blurBeans.push(makeBlurBean(dish.scene, { x: rr(-3.4, 3.4), y: rr(.2, 2.0), z: rr(-3.3, -2.3), size: rr(.38, .85), opacity: rr(.1, .22) }));
+      n = lite ? 2 : 4;
+      for (i = 0; i < n; i++) blurBeans.push(makeBlurBean(drink.scene, { x: rr(-3, 3), y: rr(.15, 1.6), z: rr(-2.9, -2.0), size: rr(.32, .7), opacity: rr(.09, .2) }));
+    }
+    function tickBeans(list, t) {
+      list.forEach(function (b) {
+        var u = b.userData;
+        b.position.x = u.baseX + Math.sin(t * u.sp + u.ph) * u.amp;
+        b.position.y = u.baseY + Math.cos(t * u.sp * .73 + u.ph) * u.amp * .6;
+        b.rotation.y += .003;
+        b.rotation.z = Math.sin(t * .21 + u.ph) * .22;
+      });
+    }
+    function tickBlurs(list, t) {
+      list.forEach(function (s) {
+        var u = s.userData;
+        s.position.x = u.baseX + Math.sin(t * u.sp * .6 + u.ph) * u.amp * 1.6;
+        s.position.y = u.baseY + Math.cos(t * u.sp * .4 + u.ph) * u.amp;
+        s.material.rotation = Math.sin(t * .12 + u.ph) * .3;
+      });
+    }
+    seedBeans();
+
     function makeBorscht() {
       var g = new THREE.Group();
       var bowlMat = new THREE.MeshPhysicalMaterial({ color: 0x241812, roughness: .3, clearcoat: .5, envMapIntensity: 1.1 });
@@ -253,6 +345,10 @@
       }
       var dillMat = new THREE.MeshStandardMaterial({ map: leafTex, transparent: true, alphaTest: .25, side: THREE.DoubleSide, roughness: .9, color: 0xa8c878 });
       var dill = leafSprig(12, dillMat, 1.1); dill.position.y = .135; g.add(dill);
+      var bs = makeSteam(lite ? 12 : 30, .2);
+      bs.points.position.y = .12;
+      g.add(bs.points);
+      steamList.push(bs);
       return g;
     }
 
@@ -355,7 +451,7 @@
     drink.scene.add(new THREE.HemisphereLight(0xdfe8dc, 0x101a14, 0.5));
     var dKey = new THREE.DirectionalLight(0xfff0d8, 1.5);
     dKey.position.set(3, 4.8, 3.4);
-    dKey.castShadow = !lite;
+    dKey.castShadow = true;
     dKey.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
     dKey.shadow.camera.left = -5; dKey.shadow.camera.right = 5;
     dKey.shadow.camera.top = 4; dKey.shadow.camera.bottom = -4;
@@ -366,6 +462,9 @@
     drink.scene.add(dRim);
     var stand = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, .06, 64), new THREE.MeshStandardMaterial({ color: 0x0c1712, roughness: .72, metalness: .05 }));
     stand.position.y = -.08; stand.receiveShadow = true; drink.scene.add(stand);
+    var drinkContact = new THREE.Mesh(new THREE.PlaneGeometry(7, 4.6), new THREE.ShadowMaterial({ opacity: .25 }));
+    drinkContact.rotation.x = -Math.PI / 2; drinkContact.position.y = -.055; drinkContact.receiveShadow = true;
+    drink.scene.add(drinkContact);
     var drinksRoot = new THREE.Group();
     drink.scene.add(drinksRoot);
 
@@ -451,17 +550,22 @@
       lid.position.y = .93; lid.castShadow = true; g.add(lid);
       var s = makeSteam(lite ? 14 : 30, .16);
       s.points.position.y = .9; g.add(s.points);
+      steamList.push(s);
       return { group: g, focusX: 2.2, steam: s };
     }
 
     var coffeeObj = makeCoffee(), colaObj = makeCola(), beerObj = makeBeer();
     [colaObj, beerObj, coffeeObj].forEach(function (o, i) { o.group.position.x = [-2.2, 0, 2.2][i]; drinksRoot.add(o.group); });
     var drinkObjs = [coffeeObj, colaObj, beerObj];
-    var steamList = [coffeeObj.steam];
     var trackW = track ? track.scrollWidth : 0;
 
-    function activate(slides, i) {
+    function activate(slides, i, dots) {
       for (var k = 0; k < slides.length; k++) slides[k].classList.toggle('is-active', k === i);
+      if (dots) for (var d = 0; d < dots.length; d++) {
+        dots[d].classList.toggle('is-active', d === i);
+        if (d === i) dots[d].setAttribute('aria-current', 'true');
+        else dots[d].removeAttribute('aria-current');
+      }
     }
 
     var state = { dish: 0, drink: 0, dishStep: 0, drinkStep: 0, dishYaw: 0, dishScales: [0, 0, 0, 0], drinkX: 0 };
@@ -484,12 +588,12 @@
         dishes[i].model.scale.setScalar(.9 * Math.max(.001, k));
         dishes[i].model.position.y = dishes[i].baseY + k * .02;
       }
-      activate(dishSlides, step);
+      activate(dishSlides, step, dishDots);
     }
     function setDrinkState(p) {
       var idx = Math.min(drinkObjs.length - 1, Math.round(p * (drinkObjs.length - 1)));
       state.drinkStep = idx;
-      activate(drinkSlides, idx);
+      activate(drinkSlides, idx, drinkDots);
       var targetX = -drinkObjs[idx].focusX;
       state.drinkX += (targetX - state.drinkX) * .25;
       drinksRoot.position.x = state.drinkX;
@@ -518,6 +622,7 @@
       if (!reduce) {
         steamList.forEach(function (s) { tickSteam(s, t); });
         bubbles.forEach(function (b) { tickBubbles(b, t); });
+        tickBeans(dishBeans, t); tickBeans(drinkBeans, t); tickBlurs(blurBeans, t);
         drinkObjs.forEach(function (o, i) {
           o.group.rotation.y = (state.drink * 2 - i) * .4 + Math.sin(t * .22 + i) * .12;
           o.group.rotation.z = i === state.drinkStep ? -.06 : 0;
@@ -544,6 +649,18 @@
     } else { dish.visible = true; drink.visible = true; }
     document.addEventListener('visibilitychange', function () { docHidden = !!document.hidden; sync(); });
     window.addEventListener('scroll', update, { passive: true });
+    dishDots.forEach(function (btn, i) {
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: topFor(dishSec, (i + .3) / dishSlides.length), behavior: reduce ? 'auto' : 'instant' });
+        update();
+      });
+    });
+    drinkDots.forEach(function (btn, i) {
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: topFor(drinkSec, i / Math.max(1, drinkSlides.length - 1)), behavior: reduce ? 'auto' : 'instant' });
+        update();
+      });
+    });
     window.addEventListener('resize', function () {
       lite = window.innerWidth < 768;
       DPR = lite ? 1.5 : Math.min(window.devicePixelRatio || 1, 2);
@@ -552,7 +669,7 @@
         s.renderer.setSize(window.innerWidth, window.innerHeight, false);
         s.camera.aspect = window.innerWidth / window.innerHeight;
         s.camera.updateProjectionMatrix();
-        s.renderer.shadowMap.enabled = !lite;
+        s.renderer.shadowMap.enabled = true;
       });
       trackW = track ? track.scrollWidth : 0;
       update();
@@ -591,8 +708,14 @@
           drinkScales: drinkObjs.map(function (o) { return +o.group.scale.x.toFixed(3); }),
           drinkPositions: drinkObjs.map(function (o) { return +o.group.position.x.toFixed(1); }),
           bubbleCounts: bubbles.map(function (b) { return b.data.length; }),
-          steamCount: coffeeObj.steam.seeds.length,
+          steamCounts: steamList.map(function (s) { return s.seeds.length; }),
           foamMeshes: beerObj.group.children.filter(function (o) { return o.isMesh && o.geometry.type === 'SphereGeometry' && o.material.color && o.material.color.getHexString() === 'f7f2e2'; }).length,
+          dishBeans: dishBeans.length,
+          drinkBeans: drinkBeans.length,
+          blurBeans: blurBeans.length,
+          beanGroove: !!(beanGeo && beanGrooveMat),
+          contactShadows: [dishContact.material.opacity, drinkContact.material.opacity],
+          dotActive: [dishDots.filter(function (b) { return b.classList.contains('is-active'); }).length, drinkDots.filter(function (b) { return b.classList.contains('is-active'); }).length],
           trackTransform: track ? track.style.transform : ''
         };
       },
