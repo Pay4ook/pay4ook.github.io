@@ -315,6 +315,7 @@
     window.NOCTURNE.applyExplode = applyExplode; window.NOCTURNE.updateCallouts = updateCallouts;
     window.NOCTURNE.setExplode = function (v) { targetExplode = v; }; window.NOCTURNE.getExplode = function () { return currentExplode; };
     window.NOCTURNE.getRot = function () { return { x: rotX, y: rotY + autoRot }; };
+    window.NOCTURNE.getDrag = function () { return rotY; };
     window.NOCTURNE.cur = cur; window.NOCTURNE.target = target; window.NOCTURNE.prefersReduced = prefersReduced;
     requestAnimationFrame(loop);
   }
@@ -1507,7 +1508,7 @@
       let totalWidth = letterWidths.reduce((a,b)=>a+b,0) + letterSpacing * (letters.length - 1);
       // Centered wordmark; full-screen sizing adjusts on mobile + desktop.
       const startX = Math.max(24, (width - totalWidth) / 2);
-      const centerY = height * .48;
+      const centerY = height * .30;
       const sampleStep = Math.max(3, Math.round(size * .035));
       const pad = Math.ceil(size * .12);
       const scratch = document.createElement('canvas');
