@@ -71,47 +71,47 @@ function cheese(){var g=new T.Group();
 
 // MILKSHAKES
 var FL=[
- {word:'MANGO',ru:'Манго Глоу',bg:0xE8920A,shake:0xFFC24A,cream:0xFFF4E0,sauce:0xFF9D2E,top:'mango'},
- {word:'SILK',ru:'Фисташка Шёлк',bg:0x6E8A12,shake:0xC9D96A,cream:0xF2F7D8,sauce:0xA8C040,top:'pistachio'},
- {word:'CRUSH',ru:'Клубника Краш',bg:0xC2417E,shake:0xF2A0B4,cream:0xFFF0F2,sauce:0xE0244A,top:'berry'}
+ {word:'MANGO',ru:'Манго Глоу',desc:'Манговый шейк, сливочная спираль, соус манго и кубики плода.',price:'290 ₽',bg:0xE8920A,shake:0xFFB43C,cream:0xFFF4E0,sauce:0xFF8C1A,top:'mango'},
+ {word:'SILK',ru:'Фисташка Шёлк',desc:'Фисташковый крем, воздушные сливки, дроблёная фисташка.',price:'310 ₽',bg:0x6E8A12,shake:0xB9CC5A,cream:0xF2F7D8,sauce:0x8FA832,top:'pistachio'},
+ {word:'CRUSH',ru:'Клубника Краш',desc:'Клубничный шейк, печенье, соус и свежая ягода.',price:'320 ₽',bg:0xC2417E,shake:0xF2A0B4,cream:0xFFF0F2,sauce:0xE0244A,top:'berry'}
 ];
 
 function milkshake(f){
  var g=new T.Group();
- // flute glass
- var pts=[]; var i,t,r;
- for(i=0;i<=14;i++){t=i/14; r=.10+.16*Math.pow(t,.7)+.015*Math.sin(t*18); pts.push([r,t*1.0]);}
- pts.push([.28,1.02],[.27,1.05]);
- g.add(lathe(pts,glassM,48));
- // shake body
- var lp=[]; for(i=0;i<=14;i++){t=i/14; r=.085+.145*Math.pow(t,.7)+.012*Math.sin(t*18); lp.push([r,.06+t*.86]);}
- var body=new T.Mesh(new T.LatheGeometry(lp.map(function(a){return new T.Vector2(a[0],a[1]);}),48), new T.MeshPhysicalMaterial({color:f.shake,roughness:.25,clearcoat:.6,transparent:true,opacity:.95}));
- g.add(body);
- // cream spiral
- var sp=[]; for(i=0;i<=60;i++){t=i/60; var ang=t*Math.PI*5; var rr=.16*(1-t*.85); sp.push(new T.Vector3(Math.cos(ang)*rr,1.0+t*.42,Math.sin(ang)*rr));}
- var swirl=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sp),120,.04,12), new T.MeshStandardMaterial({color:f.cream,roughness:.4}));
- g.add(swirl);
- var peak=new T.Mesh(new T.ConeGeometry(.05,.14,12), new T.MeshStandardMaterial({color:f.cream,roughness:.4})); peak.position.y=1.46; g.add(peak);
- // sauce drip
- var dr=[]; for(i=0;i<=30;i++){t=i/30; var ang2=t*Math.PI*4; var rr2=.15*(1-t*.6); dr.push(new T.Vector3(Math.cos(ang2)*rr2,1.02+t*.34,Math.sin(ang2)*rr2));}
- g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(dr),60,.012,6), new T.MeshPhysicalMaterial({color:f.sauce,roughness:.15,clearcoat:1})));
- // toppings
- if(f.top==='mango'){for(i=0;i<6;i++){var c=new T.Mesh(new T.BoxGeometry(.06,.06,.06),new T.MeshStandardMaterial({color:0xFFB43C,roughness:.4})); c.position.set((Math.random()-.5)*.2,1.15+Math.random()*.2,(Math.random()-.5)*.2); c.rotation.set(Math.random(),Math.random(),Math.random()); g.add(c);} }
- if(f.top==='pistachio'){for(i=0;i<10;i++){var pp=new T.Mesh(new T.SphereGeometry(.02,8,6),new T.MeshStandardMaterial({color:0x8FA832,roughness:.6})); pp.position.set((Math.random()-.5)*.24,1.1+Math.random()*.3,(Math.random()-.5)*.24); g.add(pp);} }
- if(f.top==='berry'){var bb=new T.Mesh(new T.SphereGeometry(.07,16,12),new T.MeshPhysicalMaterial({color:0xD92637,roughness:.3,clearcoat:.8})); bb.scale.y=.9; bb.position.set(.06,1.42,0); g.add(bb); var lf=leaf(.06,.05,0x3E7A2A); lf.position.set(.06,1.5,0); lf.rotation.x=-.4; g.add(lf); for(i=0;i<6;i++){var cr=new T.Mesh(new T.BoxGeometry(.03,.02,.03),new T.MeshStandardMaterial({color:0x8a5a2a,roughness:.8})); cr.position.set((Math.random()-.5)*.24,1.12+Math.random()*.2,(Math.random()-.5)*.24); cr.rotation.set(Math.random(),Math.random(),Math.random()); g.add(cr);} }
- // splash at base
- var spl=[]; for(i=0;i<=36;i++){var ang3=i/36*Math.PI*2; var hh=.05+.05*Math.abs(Math.sin(ang3*5)); spl.push([.30+.06*Math.sin(ang3*5), hh]);}
- var splash=new T.Mesh(new T.LatheGeometry(spl.map(function(x){return new T.Vector2(x[0],x[1]);}),48), new T.MeshPhysicalMaterial({color:f.shake,roughness:.3,clearcoat:.6,side:T.DoubleSide,transparent:true,opacity:.92}));
- splash.position.y=0; g.add(splash);
- // floating bits
- for(i=0;i<4;i++){var fb=new T.Mesh(new T.BoxGeometry(.05,.05,.05),new T.MeshStandardMaterial({color:f.top==='berry'?0xD9263C:(f.top==='mango'?0xFFB43C:0x8FA832),roughness:.4})); fb.position.set((Math.random()-.5)*1.2,.5+Math.random()*.8,(Math.random()-.5)*.6); fb.rotation.set(Math.random(),Math.random(),Math.random()); fb.userData.floatY=fb.position.y; fb.userData.floatPh=Math.random()*6.28; g.add(fb);} 
- // pedestal dome + ring
- var dome=new T.Mesh(new T.SphereGeometry(.22,24,16,0,6.283,0,Math.PI/2), glassM.clone()); dome.position.y=-.02; g.add(dome);
- var badge=new T.Mesh(new T.TorusGeometry(.24,.012,10,40), new T.MeshStandardMaterial({color:0xffffff,metalness:.2,roughness:.3})); badge.rotation.x=Math.PI/2; badge.position.y=.01; g.add(badge);
+ // стекло-флюте с ребрами
+ var gp=[[0,0],[.16,0],[.17,.02],[.15,.04],[.12,.10],[.11,.18],[.13,.30],[.17,.45],[.20,.60],[.21,.75],[.215,.88],[.22,1.0],[.21,1.02]];
+ g.add(lathe(gp,glassM,48));
+ // коктейль ЗАПОЛНЯЕТ бокал до 92%
+ var lt=ctex(128,256,function(c){var gr=c.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+f.shake.toString(16).padStart(6,'0'));gr.addColorStop(1,'#'+new T.Color(f.shake).multiplyScalar(.8).getHexString());c.fillStyle=gr;c.fillRect(0,0,128,256);c.strokeStyle='rgba(255,250,240,.35)';c.lineWidth=10;for(var i=0;i<5;i++){c.beginPath();c.moveTo(-20,i*60);c.bezierCurveTo(40,i*60+20,80,i*60-20,140,i*60+10);c.stroke();}for(i=0;i<8;i++){c.fillStyle='rgba(0,0,0,.06)';c.fillRect(i*16,0,4,256);}});
+ var lp=[[0,.06],[.10,.08],[.09,.16],[.11,.30],[.15,.45],[.18,.60],[.19,.75],[.195,.88],[.19,.92]];
+ var liq=new T.Mesh(new T.LatheGeometry(lp.map(function(a){return new T.Vector2(a[0],a[1]);}),48),new T.MeshPhysicalMaterial({map:lt,roughness:.22,clearcoat:.7,envMapIntensity:1.3}));
+ g.add(liq);
+ var men=new T.Mesh(new T.CircleGeometry(.19,40),new T.MeshPhysicalMaterial({color:f.cream,roughness:.35,clearcoat:.5}));men.rotation.x=-Math.PI/2;men.position.y=.92;g.add(men);
+ // сливки: 4 убывающих кольца + пик
+ var cr=new T.MeshStandardMaterial({color:f.cream,roughness:.38,clearcoat:.2});
+ [[.17,1.00],[.135,1.11],[.10,1.21],[.06,1.30]].forEach(function(r,i){var m=new T.Mesh(new T.SphereGeometry(r[0],24,16),cr);m.scale.y=.55;m.position.y=r[1];m.rotation.y=i*.7;m.castShadow=true;g.add(m);});
+ var pk=new T.Mesh(new T.ConeGeometry(.05,.16,16),cr);pk.position.y=1.42;pk.castShadow=true;g.add(pk);
+ // соус по сливкам + 2 подтёка по стеклу
+ var sp=[];for(var i=0;i<=40;i++){var t=i/40,a=t*Math.PI*4,rr=.16*(1-t*.8);sp.push(new T.Vector3(Math.cos(a)*rr,1.0+t*.4,Math.sin(a)*rr));}
+ g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sp),60,.014,6),new T.MeshPhysicalMaterial({color:f.sauce,roughness:.12,clearcoat:1})));
+ for(var i=0;i<2;i++){var drc=new T.CatmullRomCurve3([new T.Vector3(.16-i*.08,.98,.12),new T.Vector3(.18-i*.08,.86,.14),new T.Vector3(.19-i*.08,.72,.15)]);g.add(new T.Mesh(new T.TubeGeometry(drc,20,.012,6),new T.MeshPhysicalMaterial({color:f.sauce,roughness:.12,clearcoat:1})));}
+ // топпинги
+ if(f.top==='mango')for(var i=0;i<6;i++){var c=new T.Mesh(new T.BoxGeometry(.055,.055,.055),new T.MeshStandardMaterial({color:0xFFB43C,roughness:.35,clearcoat:.4}));c.position.set((Math.random()-.5)*.16,1.12+Math.random()*.22,(Math.random()-.5)*.16);c.rotation.set(Math.random(),Math.random(),Math.random());g.add(c);}
+ if(f.top==='pistachio')for(var i=0;i<12;i++){var pp2=new T.Mesh(new T.SphereGeometry(.018,8,6),new T.MeshStandardMaterial({color:0x8FA832,roughness:.6}));pp2.position.set((Math.random()-.5)*.2,1.08+Math.random()*.3,(Math.random()-.5)*.2);g.add(pp2);}
+ if(f.top==='berry'){var bb=new T.Mesh(new T.SphereGeometry(.07,16,12),new T.MeshPhysicalMaterial({color:0xD92637,roughness:.25,clearcoat:.9}));bb.scale.set(1,.9,1);bb.position.set(.05,1.4,0);g.add(bb);var lf=leaf(.06,.05,0x3E7A2A);lf.position.set(.05,1.48,0);g.add(lf);for(var i=0;i<6;i++){var cb=new T.Mesh(new T.BoxGeometry(.03,.02,.03),new T.MeshStandardMaterial({color:0x8a5a2a,roughness:.85}));cb.position.set((Math.random()-.5)*.2,1.1+Math.random()*.25,(Math.random()-.5)*.2);g.add(cb);}}
+ // всплеск-корона
+ var cg=new T.CylinderGeometry(.24,.26,.14,64,3,true);var cp=cg.attributes.position;
+ for(var i=0;i<cp.count;i++){var x=cp.getX(i),y=cp.getY(i),z=cp.getZ(i);var th=Math.atan2(z,x);var w=Math.abs(Math.sin(th*6));var top=y>.04;cp.setX(i,x*(1+.10*w*(top?1:.3)));cp.setZ(i,z*(1+.10*w*(top?1:.3)));cp.setY(i,y+(top?.10*w:0));}
+ cg.computeVertexNormals();
+ var splash=new T.Mesh(cg,new T.MeshPhysicalMaterial({color:f.shake,roughness:.28,clearcoat:.6,side:T.DoubleSide}));splash.position.y=.05;splash.castShadow=true;g.add(splash);
+ for(var i=0;i<5;i++){var d=new T.Mesh(new T.SphereGeometry(.02+Math.random()*.02,10,8),new T.MeshPhysicalMaterial({color:f.shake,roughness:.25,clearcoat:.7}));var a2=Math.random()*6.28;d.position.set(Math.cos(a2)*.3,.2+Math.random()*.15,Math.sin(a2)*.3);g.add(d);}
+ // плавающие кусочки
+ for(var i=0;i<4;i++){var fb=new T.Mesh(new T.BoxGeometry(.05,.05,.05),new T.MeshStandardMaterial({color:f.top==='berry'?0xD9263C:(f.top==='mango'?0xFFB43C:0x8FA832),roughness:.4}));fb.position.set((Math.random()-.5)*1.3,.6+Math.random()*.7,(Math.random()-.5)*.5);fb.rotation.set(Math.random(),Math.random(),Math.random());fb.userData.floatY=fb.position.y;fb.userData.floatPh=Math.random()*6.28;g.add(fb);}
+ // купол-постамент
+ var dome=new T.Mesh(new T.SphereGeometry(.2,24,16,0,6.283,0,Math.PI/2),glassM);dome.position.y=-.01;g.add(dome);
  g.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  return g;
 }
-
 // SCENE HELPERS
 function mkRenderer(cv){if(!cv) return null; var r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true}); r.setPixelRatio(Math.min(devicePixelRatio||1,2)); r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap; if('outputColorSpace' in r) r.outputColorSpace=T.SRGBColorSpace; else if('outputEncoding' in r) r.outputEncoding=T.sRGBEncoding; if('toneMapping' in r&&T.ACESFilmicToneMapping) r.toneMapping=T.ACESFilmicToneMapping; r.toneMappingExposure=1.06; r.setClearColor(0x000000,0); return r;}
 function makeEnv(scene){ function fc(c1,c2,sx,sy){return ctex(64,64,function(g){var gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,64,64);var rg=g.createRadialGradient(64*sx,64*sy,2,64*sx,64*sy,30);rg.addColorStop(0,'rgba(255,214,160,.4)');rg.addColorStop(1,'rgba(255,214,160,0)');g.fillStyle=rg;g.fillRect(0,0,64,64);});}
@@ -158,14 +158,14 @@ sH.add(heroBurger);
 var hShadow=new T.Mesh(new T.CircleGeometry(.9,32),new T.ShadowMaterial({opacity:.22})); hShadow.rotation.x=-Math.PI/2; hShadow.position.y=.01; hShadow.receiveShadow=true; sH.add(hShadow);
 
 // DISHES (GLB attempt + procedural fallback)
-var dishKeys=['burger','borscht','mash','salmon','cheesecake'];
+var dishKeys=['borscht','mash','salmon','cheesecake','burger'];
 var dishFallback={burger:burger,borscht:borscht,mash:mash,salmon:salmon,cheesecake:cheese};
 var dishTargets=[
-  'assets/models/burger.glb',
   'assets/models/borscht.glb',
   'assets/models/mash.glb',
   'assets/models/salmon.glb',
-  'assets/models/cheesecake.glb'
+  'assets/models/cheesecake.glb',
+  'assets/models/burger.glb'
 ];
 var dishes=[null,null,null,null,null];
 var modelSources={};
@@ -173,7 +173,7 @@ var modelSources={};
 function placeDish(obj, i, sourceLabel){
   obj.traverse(function(o){ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
   fitObj(obj, 0.5, PLATE_TOP);
-  obj.visible = (i===0);
+  obj.visible = (i===0); obj.userData.isDish=true;
   obj.userData.fullScale = obj.scale.x;
   if(i!==0) obj.scale.setScalar(obj.scale.x*0.001);
   dishes[i]=obj; sD.add(obj);
@@ -220,13 +220,25 @@ var bgColor = new T.Color(FL[0].bg);
 function setDrinkState(p){
   var n=FL.length; var idx=Math.max(0,Math.min(n-1,Math.round(p*(n-1)))); curDrink=idx;
   drinksGroup.position.x = -(p*(n-1))*2.6;
-  for(var i=0;i<n;i++){ var m=shakes[i]; var on=i===idx; var ts=on?1.05:.92; m.scale.setScalar(ts); m.rotation.y += 0.003; }
-  var target=new T.Color(FL[idx].bg); bgColor.lerp(target,0.12);
+  for(var i=0;i<n;i++){ var m=shakes[i]; var on=i===idx; var ts=on?1.0:.82; m.scale.setScalar(ts); m.visible=true; m.rotation.y += 0.003; }
+  var target=new T.Color(FL[idx].bg); bgColor.lerp(target,0.1);
   var pin = secK ? secK.querySelector('.drinks3d-pin') : null;
   if(pin) pin.style.backgroundColor = '#'+bgColor.getHexString();
   if(wordEl) wordEl.textContent = FL[idx].word;
   if(trackK){ var shift = p * Math.max(0, trackK.scrollWidth - window.innerWidth*0.6); trackK.style.transform = 'translateX(' + (-shift) + 'px)'; }
-  cK.position.set(0,1.2,4.6); cK.lookAt(0,.8,0);
+  // autoframe active shake (ensures mango fully visible)
+  var active = shakes[idx];
+  if(active){
+    active.updateMatrixWorld(true);
+    var b=new T.Box3().setFromObject(active);
+    var sp=b.getBoundingSphere(new T.Sphere());
+    if(isFinite(sp.radius) && sp.radius>0.001){
+      var dist = sp.radius/Math.sin(T.MathUtils.degToRad(cK.fov/2))*1.25;
+      var tgt=new T.Vector3(sp.center.x*0.3, sp.center.y + sp.radius*0.25, sp.center.z + dist);
+      cK.position.lerp(tgt,0.12);
+      cK.lookAt(new T.Vector3(sp.center.x, sp.center.y, sp.center.z));
+    }
+  }
   activateSlides(slidesK,dotsK,idx);
 }
 
