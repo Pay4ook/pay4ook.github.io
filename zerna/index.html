@@ -1,13 +1,14 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ЗЁРНА — кофейня и кухня</title>
 <meta name="description" content="ЗЁРНА — кофейня и кухня. Авторские напитки, домашняя еда и уют в центре города.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=s3"></head>
-<body>
-<header class="nav"><div class="logo">ЗЁРНА</div><nav><a href="#popular">Меню</a><a href="#about">О нас</a><a href="#contacts">Контакты</a></nav><a class="phone" href="tel:+74951234567">+7 (495) 123-45-67</a><a href="#contacts" class="btn btn-gold">Забронировать</a></header>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=final"></head>
+<body id="top">
+<div id="scrollbar" aria-hidden="true"></div>
+<header class="nav"><a class="logo" href="#top" aria-label="Зёрна — на главную">ЗЁРНА</a><nav><a href="#popular">Меню</a><a href="#about">О нас</a><a href="#contacts">Контакты</a></nav><a class="phone" href="tel:+74951234567">+7 (495) 123-45-67</a><a href="#contacts" class="btn btn-gold">Забронировать</a></header>
 
 <section class="hero">
-  <div class="hero-bg"><img src="assets/gen/hero.jpg" alt="Кофейня Зёрна" onerror="this.style.display='none'"></div>
+  <div class="hero-bg"><img src="assets/gen/hero.jpg" alt="Кофейня Зёрна" width="871" height="466" decoding="async" fetchpriority="high" onerror="this.style.display='none'"></div>
   <div class="wrap hero-grid">
     <span class="hero-word">ЗЁРНА</span>
     <div class="hero-copy rv">
@@ -16,35 +17,35 @@
       <p class="lead">Авторские напитки и кухня в самом сердце города. Погрузитесь в атмосферу уюта и безупречного сервиса, где каждая деталь создана для вашего наслаждения.</p>
       <div class="ctas"><a href="#popular" class="btn btn-gold">Наше меню</a><a href="#contacts" class="btn btn-ghost">Забронировать стол</a></div>
     </div>
-    <figure class="poster rv"><img src="assets/gen/mango.jpg?v=s3" alt="Манго Глоу" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Манго Глоу</span><figcaption>Манго Глоу · 290 ₽</figcaption></figure>
+    <figure class="poster"><img src="assets/gen/mango.png?v=s4" alt="Манго Глоу" width="899" height="1518" decoding="async" fetchpriority="high" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Манго Глоу</span><figcaption>Манго Глоу · 290 ₽</figcaption></figure>
   </div>
 </section>
 
-<section id="popular" class="stage-sec">
+<section id="popular" class="stage-sec" data-ghost="01">
   <div class="stage">
-    <article class="d-slide" data-i="0"><div class="d-media"><img src="assets/gen/borscht.jpg" alt="Борщ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Борщ</span></div><div class="d-copy"><p class="num">01/05 · Популярное</p><h2>Борщ</h2><p>Густой, на томлёной свёкле, со сметаной и зеленью. Подаём с пампушкой и салом.</p><div class="tags"><span>Свёкла</span><span>Сметана</span></div><div class="price">320 ₽</div></div></article>
-    <article class="d-slide" data-i="1"><div class="d-media"><img src="assets/gen/mash.jpg" alt="Пюре с котлетой" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Пюре с котлетой</span></div><div class="d-copy"><p class="num">02/05 · Популярное</p><h2>Пюре с котлетой</h2><p>Картофельное пюре на сливочном масле, домашняя котлета из мраморной говядины.</p><div class="tags"><span>Говядина</span><span>Масло</span></div><div class="price">480 ₽</div></div></article>
-    <article class="d-slide" data-i="2"><div class="d-media"><img src="assets/gen/salmon.jpg" alt="Красная рыба" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Красная рыба</span></div><div class="d-copy"><p class="num">03/05 · Популярное</p><h2>Красная рыба</h2><p>Слабосолёная сёмга, цитрус, микрозелень и розовый перец.</p><div class="tags"><span>Сёмга</span><span>Цитрус</span></div><div class="price">690 ₽</div></div></article>
-    <article class="d-slide" data-i="3"><div class="d-media"><img src="assets/gen/cheesecake.jpg" alt="Чизкейк" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Чизкейк</span></div><div class="d-copy"><p class="num">04/05 · Популярное</p><h2>Чизкейк</h2><p>Нью-Йорк: нежный сливочный сыр, песочная основа, ягодный кули.</p><div class="tags"><span>Сыр</span><span>Кули</span></div><div class="price">360 ₽</div></div></article>
-    <article class="d-slide" data-i="4"><div class="d-media"><img src="assets/gen/burger.jpg" alt="Бургер" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Бургер</span></div><div class="d-copy"><p class="num">05/05 · Популярное</p><h2>Бургер фирменный</h2><p>Сочная котлета, плавленый чеддер, хрустящий салат и фирменный соус на булочке с кунжутом.</p><div class="tags"><span>Говядина</span><span>Чеддер</span><span>Бриошь</span></div><div class="price">520 ₽</div></div></article>
+    <article class="d-slide" data-i="0"><div class="d-media rv-img"><img src="assets/gen/borscht.jpg" alt="Борщ" loading="lazy" decoding="async" width="871" height="466" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Борщ</span></div><div class="d-copy"><p class="num">01/05 · Популярное</p><h2>Борщ</h2><p>Густой, на томлёной свёкле, со сметаной и зеленью. Подаём с пампушкой и салом.</p><div class="tags"><span>Свёкла</span><span>Сметана</span></div><div class="price">320 ₽</div></div></article>
+    <article class="d-slide" data-i="1"><div class="d-media rv-img"><img src="assets/gen/mash.jpg" alt="Пюре с котлетой" loading="lazy" decoding="async" width="871" height="466" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Пюре с котлетой</span></div><div class="d-copy"><p class="num">02/05 · Популярное</p><h2>Пюре с котлетой</h2><p>Картофельное пюре на сливочном масле, домашняя котлета из мраморной говядины.</p><div class="tags"><span>Говядина</span><span>Масло</span></div><div class="price">480 ₽</div></div></article>
+    <article class="d-slide" data-i="2"><div class="d-media rv-img"><img src="assets/gen/salmon.jpg" alt="Красная рыба" loading="lazy" decoding="async" width="871" height="466" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Красная рыба</span></div><div class="d-copy"><p class="num">03/05 · Популярное</p><h2>Красная рыба</h2><p>Слабосолёная сёмга, цитрус, микрозелень и розовый перец.</p><div class="tags"><span>Сёмга</span><span>Цитрус</span></div><div class="price">690 ₽</div></div></article>
+    <article class="d-slide" data-i="3"><div class="d-media rv-img"><img src="assets/gen/cheesecake.jpg" alt="Чизкейк" loading="lazy" decoding="async" width="871" height="466" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Чизкейк</span></div><div class="d-copy"><p class="num">04/05 · Популярное</p><h2>Чизкейк</h2><p>Нью-Йорк: нежный сливочный сыр, песочная основа, ягодный кули.</p><div class="tags"><span>Сыр</span><span>Кули</span></div><div class="price">360 ₽</div></div></article>
+    <article class="d-slide" data-i="4"><div class="d-media rv-img"><img src="assets/gen/burger.jpg" alt="Бургер фирменный" loading="lazy" decoding="async" width="871" height="466" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Бургер</span></div><div class="d-copy"><p class="num">05/05 · Популярное</p><h2>Бургер фирменный</h2><p>Сочная котлета, плавленый чеддер, хрустящий салат и фирменный соус на булочке с кунжутом.</p><div class="tags"><span>Говядина</span><span>Чеддер</span><span>Бриошь</span></div><div class="price">520 ₽</div></div></article>
     <div class="dots" id="dDots"></div>
   </div>
 </section>
 
-<section id="shakes" class="shakes"><div class="shake-stage" aria-label="Молочные коктейли"></div></section>
+<section id="shakes" class="shakes" data-ghost="02"><div class="shake-stage" aria-label="Молочные коктейли"></div></section>
 
-<section id="menu" class="menu"><div class="wrap"><p class="eyebrow">Меню</p><h2>Малые блюда, <em>большие</em> вкусы</h2><div class="grid">
- <div class="card rv"><img src="assets/gen/borscht.jpg" alt="Борщ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Борщ</span><h3>Борщ</h3><p>Свёкла, сметана, зелень</p><span class="price">320 ₽</span></div>
- <div class="card rv"><img src="assets/gen/mash.jpg" alt="Пюре с котлетой" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Пюре с котлетой</span><h3>Пюре с котлетой</h3><p>Говядина, сливочное масло</p><span class="price">480 ₽</span></div>
- <div class="card rv"><img src="assets/gen/salmon.jpg" alt="Красная рыба" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Красная рыба</span><h3>Красная рыба</h3><p>Сёмга, цитрус, микрозелень</p><span class="price">690 ₽</span></div>
- <div class="card rv"><img src="assets/gen/cheesecake.jpg" alt="Чизкейк" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Чизкейк</span><h3>Чизкейк</h3><p>Сливочный сыр, кули</p><span class="price">360 ₽</span></div>
+<section id="menu" class="menu" data-ghost="03"><div class="wrap"><p class="eyebrow">Меню</p><h2>Малые блюда, <em>большие</em> вкусы</h2><div class="grid">
+ <div class="card rv rv-img"><img src="assets/gen/borscht.jpg" alt="Борщ" loading="lazy" decoding="async" width="871" height="466" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Борщ</span><h3>Борщ</h3><p>Свёкла, сметана, зелень</p><span class="price">320 ₽</span></div>
+ <div class="card rv rv-img"><img src="assets/gen/mash.jpg" alt="Пюре с котлетой" loading="lazy" decoding="async" width="871" height="466" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Пюре с котлетой</span><h3>Пюре с котлетой</h3><p>Говядина, сливочное масло</p><span class="price">480 ₽</span></div>
+ <div class="card rv rv-img"><img src="assets/gen/salmon.jpg" alt="Красная рыба" loading="lazy" decoding="async" width="871" height="466" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Красная рыба</span><h3>Красная рыба</h3><p>Сёмга, цитрус, микрозелень</p><span class="price">690 ₽</span></div>
+ <div class="card rv rv-img"><img src="assets/gen/cheesecake.jpg" alt="Чизкейк" loading="lazy" decoding="async" width="871" height="466" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Чизкейк</span><h3>Чизкейк</h3><p>Сливочный сыр, кули</p><span class="price">360 ₽</span></div>
 </div></div></section>
 
-<section id="about" class="about"><div class="wrap two"><blockquote class="rv">«Мы готовим так,<br>как ели бы сами.»</blockquote><div class="rv"><p>Обжарка средней темноты, локальные продукты и подача, к которой хочется вернуться. Три зала, своя доставка и предзаказ без суеты.</p><p class="num">01 — обжарка · 02 — кухня · 03 — подача</p></div></div></section>
+<section id="about" class="about" data-ghost="04"><div class="wrap two"><blockquote class="rv">«Мы готовим так,<br>как ели бы сами.»</blockquote><div class="rv"><p>Обжарка средней темноты, локальные продукты и подача, к которой хочется вернуться. Три зала, своя доставка и предзаказ без суеты.</p><p class="num">01 — обжарка · 02 — кухня · 03 — подача</p></div></div></section>
 
-<section id="contacts" class="contacts"><div class="wrap"><p class="eyebrow">Контакты</p><h2>Ждём вас</h2>
+<section id="contacts" class="contacts" data-ghost="05"><div class="wrap"><p class="eyebrow">Контакты</p><h2>Ждём вас</h2>
 <div class="rows"><div><span>Адрес</span><b>ул. Садовая, 12</b></div><div><span>Часы</span><b>08:00 — 23:00</b></div><div><span>Телефон</span><b>+7 (495) 123-45-67</b></div></div>
 <a href="tel:+74951234567" class="btn btn-gold">Забронировать стол</a></div></section>
-<footer><span>ЗЁРНА © 2026</span><span>Демо-проект Pay4ook</span></footer>
-<script src="app.js?v=r9" defer></script>
-<script src="shakes.js?v=s3" defer></script></body></html>
+<footer class="footer-plaque"><span>ЗЁРНА — кофейня и кухня · MMXXVI · ручная обжарка</span><span>Москва · Садовая, 12</span></footer>
+<script src="app.js?v=final" defer></script>
+<script src="shakes.js?v=final" defer></script></body></html>
