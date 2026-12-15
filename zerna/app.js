@@ -16,8 +16,10 @@ function dishUpdate(){var r=stageSec.getBoundingClientRect();var tot=r.height-in
 // shakes scroll-swap + bg + word
 var shSec=$('#shakes'),sSlides=$('.s-slide');
 
-function shakeUpdate(){var r=shSec.getBoundingClientRect();var tot=r.height-innerHeight;var p=Math.max(0,Math.min(1,-r.top/tot));var i=Math.min(2,Math.floor(p*3));
- if(sSlides&&sSlides.length)for(var k=0;k<sSlides.length;k++){sSlides[k].classList.toggle('on',k===i);}}
+function shakeUpdate(){var r=shSec.getBoundingClientRect();var tot=r.height-innerHeight;var p=Math.max(0,Math.min(1,-r.top/tot));var i=Math.min(2,Math.max(0,Math.round(p*2)));
+ var slides=shSec.querySelectorAll('.s-slide');
+ for(var k=0;k<slides.length;k++){slides[k].classList.toggle('on',k===i);}
+ shSec.style.backgroundColor=['#ED801B','#7C7E35','#AE3060'][i];}
 // hero parallax
 var hs=$('#heroShake');
 function heroUpdate(){var y=scrollY;if(hs&&!reduced)hs.style.transform='translateY('+(y*-.06)+'px)';}
