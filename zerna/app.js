@@ -11,7 +11,7 @@ var dDots=$$('#dDots i');
 // dish stage scroll-swap
 var stageSec=$('#popular');
 function dishUpdate(){var r=stageSec.getBoundingClientRect();var tot=r.height-innerHeight;var p=Math.max(0,Math.min(1,-r.top/tot));var i=Math.min(dSlides.length-1,Math.floor(p*dSlides.length));var loc=p*dSlides.length-i;
- dSlides.forEach(function(s,k){s.classList.toggle('on',k===i);var plate=s.querySelector('.plate');if(plate)plate.style.setProperty('--tilt',((loc-.5)*10-6).toFixed(2)+'deg');});
+ dSlides.forEach(function(s,k){s.classList.toggle('on',k===i);var img=s.querySelector('.d-media img');if(img)img.style.setProperty('--tilt',((loc-.5)*10-5).toFixed(2)+'deg');});
  dDots.forEach(function(d,k){d.classList.toggle('on',k===i);});}
 // shakes scroll-swap + bg + word
 var shSec=$('#shakes'),sSlides=$$('.s-slide'),word=$('#shakeWord');
