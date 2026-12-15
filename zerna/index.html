@@ -2,20 +2,21 @@
 <title>ЗЁРНА — кофейня и кухня</title>
 <meta name="description" content="ЗЁРНА — кофейня и кухня. Авторские напитки, домашняя еда и уют в центре города.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=r1"></head>
+<link rel="stylesheet" href="style.css?v=r7"></head>
 <body>
 <header class="nav"><div class="logo">ЗЁРНА</div><nav><a href="#popular">Меню</a><a href="#about">О нас</a><a href="#contacts">Контакты</a></nav><a class="phone" href="tel:+74951234567">+7 (495) 123-45-67</a><a href="#contacts" class="btn btn-gold">Забронировать</a></header>
 
 <section class="hero">
   <div class="hero-bg"><img src="assets/gen/hero.jpg" alt="Кофейня Зёрна" onerror="this.style.display='none'"></div>
   <div class="wrap hero-grid">
+    <span class="hero-word">ЗЁРНА</span>
     <div class="hero-copy rv">
       <p class="eyebrow">Зёрна · кофейня и кухня</p>
       <h1>Вкус, который<br><em>остаётся</em></h1>
       <p class="lead">Авторские напитки и кухня в самом сердце города. Погрузитесь в атмосферу уюта и безупречного сервиса, где каждая деталь создана для вашего наслаждения.</p>
       <div class="ctas"><a href="#popular" class="btn btn-gold">Наше меню</a><a href="#contacts" class="btn btn-ghost">Забронировать стол</a></div>
     </div>
-    <div class="hero-shake rv"><span class="hero-word">ЗЁРНА</span><img id="heroShake" src="assets/gen/mango.jpg" alt="Манго Глоу" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">MANGO GLOW</span></div>
+    <figure class="poster rv"><img src="assets/gen/mango.jpg" alt="Манго Глоу" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Манго Глоу</span><figcaption>Манго Глоу · 290 ₽</figcaption></figure>
   </div>
 </section>
 
@@ -31,10 +32,10 @@
 </section>
 
 <section id="shakes" class="shakes">
-    <div class="shake-stage">
-    <article class="s-slide" data-i="0"><div class="s-media"><img src="assets/gen/mango.jpg" alt="Манго Глоу" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Манго Глоу</span></div><div class="s-copy"><h2>Манго Глоу</h2><p>Манговый шейк, сливочная спираль, соус манго и кубики свежего плода.</p><div class="price">290 ₽</div></div></article>
-    <article class="s-slide" data-i="1"><div class="s-media"><img src="assets/gen/silk.jpg" alt="Фисташка Шёлк" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Фисташка Шёлк</span></div><div class="s-copy"><h2>Фисташка Шёлк</h2><p>Фисташковый крем, воздушные сливки, дроблёная фисташка и соус.</p><div class="price">310 ₽</div></div></article>
-    <article class="s-slide" data-i="2"><div class="s-media"><img src="assets/gen/crush.jpg" alt="Клубника Краш" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ph">Клубника Краш</span></div><div class="s-copy"><h2>Клубника Краш</h2><p>Клубничный шейк с печеньем, соусом и свежей ягодой.</p><div class="price">320 ₽</div></div></article>
+  <div class="shake-stage">
+    <article class="s-slide" data-i="0" style="--bgimg:url('assets/gen/mango.jpg')"><img class="s-preload" src="assets/gen/mango.jpg" alt="" aria-hidden="true" onerror="this.parentElement.classList.add('img-missing')"><div class="s-copy"><h2>Манго Глоу</h2><p>Манговый шейк, сливочная спираль, соус манго и кубики свежего плода.</p><div class="price">290 ₽</div></div></article>
+    <article class="s-slide" data-i="1" style="--bgimg:url('assets/gen/silk.jpg')"><img class="s-preload" src="assets/gen/silk.jpg" alt="" aria-hidden="true" onerror="this.parentElement.classList.add('img-missing')"><div class="s-copy"><h2>Фисташка Шёлк</h2><p>Фисташковый крем, воздушные сливки, дроблёная фисташка и соус.</p><div class="price">310 ₽</div></div></article>
+    <article class="s-slide" data-i="2" style="--bgimg:url('assets/gen/crush.jpg')"><img class="s-preload" src="assets/gen/crush.jpg" alt="" aria-hidden="true" onerror="this.parentElement.classList.add('img-missing')"><div class="s-copy"><h2>Клубника Краш</h2><p>Клубничный шейк с печеньем, соусом и свежей ягодой.</p><div class="price">320 ₽</div></div></article>
   </div>
   <p class="next-hint">Следующий слайд →</p>
 </section>
