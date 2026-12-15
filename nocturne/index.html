@@ -16,21 +16,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230b0806%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Georgia%27 font-size=%2718%27 fill=%27%23d9a441%27 text-anchor=%27middle%27%3EN%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1240">
-<style>
-.grade{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
-.grade::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 78% 72% at 50% 46%,rgba(0,0,0,0) 34%,rgba(0,0,0,.62) 100%)}
-.grade::after{content:"";position:absolute;inset:0;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(255,72,52,.07) 0,rgba(255,72,52,0) 5%,rgba(255,72,52,0) 95%,rgba(72,128,255,.07) 100%)}
-.grade .g-grain{position:absolute;inset:0;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");mix-blend-mode:overlay}
-.grade .g-bar{position:absolute;left:0;right:0;height:4vh;background:#000;opacity:0;transition:opacity .9s ease}
-.grade.intro .g-bar{opacity:1}
-.grade .g-bar.top{top:0}.grade .g-bar.bot{bottom:0}
-#scene-canvas{animation:noctIntro 1.7s cubic-bezier(.2,.7,.2,1) both}
-@keyframes noctIntro{from{filter:blur(18px) brightness(.45)}to{filter:blur(0) brightness(1)}}
-#heroWordmark{animation:noctWord 1.9s ease-out both;letter-spacing:.28em}
-@keyframes noctWord{from{opacity:0;letter-spacing:.7em;filter:blur(10px)}to{opacity:.6;letter-spacing:.28em;filter:blur(0)}}
-</style>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=final1">
 
   <script type="application/ld+json">
   {
@@ -99,6 +86,12 @@
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
   <div class="grade intro" id="grade" aria-hidden="true"><span class="g-bar top"></span><span class="g-bar bot"></span><span class="g-grain"></span></div>
+  <div class="smoke-wipe" id="smokeWipe" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__ring"></span><span class="cursor__dot"></span></div>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Фоновый звук выключен — включить звук">
+    <span class="sound-toggle__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="sound-toggle__text" id="soundText">SOUND: OFF</span>
+  </button>
 
   <header class="site-header" id="site-header">
     <a class="brand" href="#hero" aria-label="NOCTURNE — на главную">
@@ -116,21 +109,20 @@
     </nav>
   </header>
 
-  <nav class="section-nav" id="sectionNav" aria-label="Навигация по секциям">
-    <a class="section-nav__dot" href="#hero" aria-label="01 / АРОМАТ"><span aria-hidden="true"></span></a>
-    <a class="section-nav__dot" href="#anatomy" aria-label="02 / АНАТОМИЯ"><span aria-hidden="true"></span></a>
-    <a class="section-nav__dot" href="#spray" aria-label="03 / РАСПЫЛЕНИЕ"><span aria-hidden="true"></span></a>
-    <a class="section-nav__dot" href="#notes" aria-label="04 / НОТЫ"><span aria-hidden="true"></span></a>
-    <a class="section-nav__dot" href="#details" aria-label="05 / ХАРАКТЕР"><span aria-hidden="true"></span></a>
-    <a class="section-nav__dot" href="#order" aria-label="06 / ЗАКАЗ"><span aria-hidden="true"></span></a>
+  <nav class="rail" id="sectionNav" aria-label="Навигация по секциям">
+    <span class="rail__spine" aria-hidden="true"></span>
+    <a class="rail__tick" href="#hero" aria-label="01 / АРОМАТ"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">АРОМАТ</span></a>
+    <a class="rail__tick" href="#anatomy" aria-label="02 / АНАТОМИЯ"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">АНАТОМИЯ</span></a>
+    <a class="rail__tick" href="#spray" aria-label="03 / ПШИК"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">ПШИК</span></a>
+    <a class="rail__tick" href="#notes" aria-label="04 / НОТЫ"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">НОТЫ</span></a>
+    <a class="rail__tick" href="#details" aria-label="05 / ХАРАКТЕР"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">ХАРАКТЕР</span></a>
+    <a class="rail__tick" href="#order" aria-label="06 / ЗАКАЗ"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">ЗАКАЗ</span></a>
   </nav>
 
   <main id="main">
     <section class="section section--hero scroll-intro" id="hero" aria-label="NOCTURNE — Extrait de Parfum">
       <div class="hero-pin">
-        <div class="hero-wordmark" id="heroWordmark" aria-hidden="true">NOCTURNE</div>
-
-        <h1 class="sr-only"><span class="hero__title-main">NOCTURNE</span></h1>
+        <h1 class="hero-wordmark" id="heroWordmark" aria-label="NOCTURNE"><span class="hero-wordmark__inner" aria-hidden="true"><span class="hero-wordmark__l" style="--i:0">N</span><span class="hero-wordmark__l" style="--i:1">O</span><span class="hero-wordmark__l" style="--i:2">C</span><span class="hero-wordmark__l" style="--i:3">T</span><span class="hero-wordmark__l" style="--i:4">U</span><span class="hero-wordmark__l" style="--i:5">R</span><span class="hero-wordmark__l" style="--i:6">N</span><span class="hero-wordmark__l" style="--i:7">E</span></span></h1>
 
         <div class="hero-step hero-step--tagline" data-intro-step="1">
           <p class="section-number">01 / АРОМАТ</p>
@@ -181,7 +173,7 @@
     </section>
 
     <section class="section section--anatomy" id="anatomy" aria-labelledby="anatomy-title">
-      <div class="section-wordmark section-wordmark--anatomy" aria-hidden="true">НОТЫ</div>
+      <div class="section-wordmark section-wordmark--num" aria-hidden="true">02</div>
       <div class="anatomy-pin">
         <div class="section__inner anatomy">
           <div class="anatomy__copy">
@@ -229,7 +221,7 @@
     </section>
 
     <section class="section section--spray" id="spray" aria-label="Распыление аромата">
-      <div class="section-wordmark section-wordmark--rose" aria-hidden="true">РОЗА</div>
+      <div class="section-wordmark section-wordmark--num" aria-hidden="true">03</div>
       <div class="section__inner spray">
         <div class="spray__copy">
           <p class="section-number">03 / РАСПЫЛЕНИЕ</p>
@@ -248,9 +240,7 @@
 
 
     <section class="section section--notes" id="notes" aria-labelledby="notes-title">
-      <div class="section-wordmark section-wordmark--notes" aria-hidden="true">НОТЫ</div>
-      <div class="section-wordmark section-wordmark--oud" aria-hidden="true">УД</div>
-      <div class="section-wordmark section-wordmark--rose-notes" aria-hidden="true">РОЗА</div>
+      <div class="section-wordmark section-wordmark--num" aria-hidden="true">04</div>
       <div class="section__inner notes">
         <div class="notes__spacer" aria-hidden="true"></div>
         <div class="notes__copy">
@@ -309,7 +299,7 @@
     </section>
 
     <section class="section section--details" id="details" aria-labelledby="details-title">
-      <div class="section-wordmark section-wordmark--details" aria-hidden="true">УД</div>
+      <div class="section-wordmark section-wordmark--num" aria-hidden="true">05</div>
       <div class="section__inner details">
         <div class="details__copy">
           <p class="section-number">05 / ХАРАКТЕР</p>
@@ -330,46 +320,55 @@
     </section>
 
         <section class="section section--order" id="order" aria-labelledby="order-title">
-      <div class="section-wordmark section-wordmark--order" aria-hidden="true">ЗАКАЗ</div>
+      <div class="section-wordmark section-wordmark--num" aria-hidden="true">06</div>
       <div class="section__inner order">
         <div class="order__copy">
-          <p class="section-number">06 / Заказ</p>
+          <p class="section-number">06 / ЗАКАЗ</p>
           <h2 class="section__title" id="order-title">Оставьте<br><span class="gold">свой флакон</span></h2>
           <p class="order__price"><span class="order__price-value">18 900</span> <span class="order__price-currency">₽</span></p>
           <p class="section__lead">50 мл, extrait de parfum. Доставка по России в тёмной упаковке. Старт после подтверждения заявки.</p>
 
-          <form class="order__form" id="orderForm" novalidate>
+          <form class="order__form" id="orderForm" novalidate aria-label="Форма предзаказа NOCTURNE — extrait de parfum, 50 мл">
             <div class="field">
               <label class="field__label" for="orderName">Имя</label>
-              <input class="field__input" id="orderName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required>
+              <input class="field__input" id="orderName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" aria-label="Ваше имя" required>
             </div>
             <div class="field">
               <label class="field__label" for="orderPhone">Телефон</label>
-              <input class="field__input" id="orderPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 ___ ___-__-__" required>
+              <input class="field__input" id="orderPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 ___ ___-__-__" aria-label="Номер телефона" required>
             </div>
             <div class="field field--row">
               <label class="field__check">
-                <input type="checkbox" id="orderAgree" name="consent" required>
+                <input type="checkbox" id="orderAgree" name="consent" required aria-label="Согласие с обработкой персональных данных">
                 <span class="field__check-box" aria-hidden="true"></span>
                 <span class="field__check-text">Согласие с обработкой данных</span>
               </label>
             </div>
-            <button class="btn btn--gold btn--full" type="submit">
+            <button class="btn btn--gold btn--full" id="orderSubmit" type="submit" aria-label="Оформить предзаказ NOCTURNE">
               <span>Оформить предзаказ</span>
             </button>
             <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
           </form>
+
+          <div class="seal" id="waxSeal" aria-hidden="true">
+            <span class="seal__puff"><i style="--n:0;--dx:-86px;--dy:-58px"></i><i style="--n:1;--dx:74px;--dy:-72px"></i><i style="--n:2;--dx:-104px;--dy:16px"></i><i style="--n:3;--dx:98px;--dy:22px"></i><i style="--n:4;--dx:-24px;--dy:-104px"></i><i style="--n:5;--dx:34px;--dy:-96px"></i><i style="--n:6;--dx:8px;--dy:66px"></i></span>
+            <span class="seal__wax">
+              <span class="seal__rim"></span>
+              <span class="seal__emboss">NOCTURNE · №300 · MMXXVI</span>
+            </span>
+          </div>
         </div>
         <div class="order__scene" aria-hidden="true"></div>
       </div>
     </section>
 
-    <footer class="site-footer">
+    <footer class="site-footer" aria-label="Подвал сайта NOCTURNE">
       <div class="site-footer__inner">
         <div class="site-footer__brand">
           <span class="site-footer__logo">NOCTURNE</span>
           <span class="site-footer__tag">Extrait de Parfum</span>
         </div>
+        <p class="site-footer__engraving">NOCTURNE — extrait de parfum · 300 флаконов · ручная сборка · MMXXVI</p>
         <a class="site-footer__top" href="#hero">Наверх ↑</a>
       </div>
     </footer>
@@ -406,6 +405,6 @@
   <script>setTimeout(function(){var g=document.getElementById("grade");if(g)g.classList.remove("intro");},1800);</script>
   <script src="../vendor/three.min.js" defer></script>
   <script src="perfume.js?v=1251" defer></script>
-  <script src="env.js?v=h2" defer></script>
+  <script src="env.js?v=final1" defer></script>
 </body>
 </html>

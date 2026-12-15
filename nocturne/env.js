@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var V = 'env-award-h3';
+  var V = 'env-award-final';
   if (window.__noctEnv === V) return;
   window.__noctEnv = V;
 
@@ -169,34 +169,87 @@
         g.stroke();
       }
     }, false);
-    // deep cracks for the charred pedestal
-    var crackBump = tex(256 * HD, 256 * HD, function (g, w, h) {
-      g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, w, h);
-      for (var i = 0; i < 34; i++) {
-        var x = rnd() * w, y = rnd() * h;
-        g.strokeStyle = '#000'; g.lineWidth = rr(3, 5) * HD; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(x, y);
-        for (var s = 0; s < 7; s++) { x += rr(-14, 14) * HD; y += rr(8, 24) * HD; g.lineTo(x, y); }
+    // deep cracks for the charred stump (ctex 256): raised char plates + black fissures
+    function ctex(size) {
+      return tex(size, size, function (g, w, h) {
+        var u = size / 256;
+        g.fillStyle = '#2a2a2a'; g.fillRect(0, 0, w, h);
+        // charred bark plates: irregular vertical ridges
+        for (var i = 0; i < 26; i++) {
+          var px = rnd() * w, py = rnd() * 30;
+          g.strokeStyle = 'rgba(118,118,118,.4)'; g.lineWidth = rr(1.5, 3.5) * u;
+          g.beginPath(); g.moveTo(px, py);
+          while (py < h) { py += rr(14, 44); px += rr(-5, 5); g.lineTo(px, py); }
+          g.stroke();
+        }
+        // deep fissures running up the trunk
+        for (var c = 0; c < 24; c++) {
+          var x = rnd() * w, y = rr(-20, 20);
+          g.strokeStyle = 'rgba(0,0,0,.96)'; g.lineWidth = rr(4, 8) * u; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(x, y);
+          var sy0 = y;
+          for (var s = 0; s < 11; s++) { x += rr(-9, 9); y += h / 9.5; g.lineTo(x, y); }
+          g.stroke();
+          g.strokeStyle = 'rgba(96,96,96,.32)'; g.lineWidth = rr(1, 2) * u;
+          g.beginPath(); g.moveTo(x + 6, sy0); g.lineTo(x + 9, y); g.stroke();
+        }
+        // horizontal char checks
+        for (var k = 0; k < 28; k++) {
+          var hx = rnd() * w, hy = rnd() * h, hl = rr(8, 34);
+          g.strokeStyle = 'rgba(0,0,0,.85)'; g.lineWidth = rr(1.5, 4.5) * u;
+          g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + hl, hy + rr(-5, 5)); g.stroke();
+        }
+        // ember-pitted grain
+        for (var p = 0; p < 420; p++) {
+          g.fillStyle = rnd() > .5 ? 'rgba(0,0,0,.55)' : 'rgba(86,86,86,.28)';
+          g.fillRect(rnd() * w, rnd() * h, rr(1, 3) * u, rr(2, 7) * u);
+        }
+      }, false);
+    }
+    var crackBump = ctex(256);
+    crackBump.wrapS = T.RepeatWrapping; crackBump.wrapT = T.RepeatWrapping; crackBump.repeat.set(3, 1);
+    // cut-top detail (multiplies the 0x241a12 base): dark growth rings + radial cracks
+    var ringTex = tex(256, 256, function (g, w, h) {
+      var cx = w / 2, cy = h / 2;
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+      for (var i = 17; i > 0; i--) {
+        g.strokeStyle = i % 3 === 0 ? 'rgba(0,0,0,.72)' : 'rgba(0,0,0,' + rr(.25, .5).toFixed(2) + ')';
+        g.lineWidth = rr(1.2, 3.2); g.beginPath();
+        var off = rr(-3, 3), rr0 = i * 6.9 + rr(-1.6, 1.6);
+        g.ellipse(cx + off, cy + off * .6, rr0, rr0 * .97, rr(-.3, .3), 0, PI2); g.stroke();
+      }
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.arc(cx, cy, 9, 0, PI2); g.fill();
+      for (var k = 0; k < 13; k++) {
+        var a = k / 13 * PI2 + rr(-.22, .22), r0 = rr(6, 22), r1 = rr(86, 126);
+        g.strokeStyle = 'rgba(0,0,0,.92)'; g.lineWidth = rr(2, 5.5); g.lineCap = 'round';
+        g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        for (var s = 1; s <= 4; s++) {
+          var rs = r0 + (r1 - r0) * s / 4, as = a + rr(-.06, .06);
+          g.lineTo(cx + Math.cos(as) * rs, cy + Math.sin(as) * rs);
+        }
         g.stroke();
       }
-      for (var k = 0; k < 420; k++) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(rnd() * w, rnd() * h, rr(1, 4), rr(1, 4)); }
-    }, false);
-    // dark growth rings with radial fractures for pedestal cut
-    var ringTex = tex(256 * HD, 256 * HD, function (g, w, h) {
-      var cx = w / 2, cy = h / 2;
-      g.fillStyle = '#241a12'; g.fillRect(0, 0, w, h);
-      for (var i = 16; i > 0; i--) {
-        g.strokeStyle = i % 3 === 0 ? 'rgba(8,6,4,.75)' : 'rgba(58,42,28,.55)';
-        g.lineWidth = rr(1, 3) * HD; g.beginPath();
-        g.arc(cx + rr(-3, 3) * HD, cy + rr(-3, 3) * HD, i * 7.2 * HD, 0, PI2); g.stroke();
+      for (var m = 0; m < 90; m++) {
+        g.fillStyle = 'rgba(0,0,0,' + rr(.03, .11).toFixed(2) + ')';
+        var ma = rnd() * PI2, mr = Math.sqrt(rnd()) * 122;
+        g.beginPath(); g.ellipse(cx + Math.cos(ma) * mr, cy + Math.sin(ma) * mr, rr(3, 12), rr(2, 7), ma, 0, PI2); g.fill();
       }
-      for (var k = 0; k < 12; k++) {
-        var a = rnd() * PI2, r0 = rr(10, 40) * HD;
-        g.strokeStyle = 'rgba(0,0,0,.9)'; g.lineWidth = rr(2, 5) * HD;
-        g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
-        g.lineTo(cx + Math.cos(a + rr(-.2, .2)) * 120 * HD, cy + Math.sin(a + rr(-.2, .2)) * 120 * HD); g.stroke();
-      }
+      var rimG = g.createRadialGradient(cx, cy, 96, cx, cy, 128);
+      rimG.addColorStop(0, 'rgba(0,0,0,0)'); rimG.addColorStop(.78, 'rgba(0,0,0,.55)'); rimG.addColorStop(1, 'rgba(0,0,0,.96)');
+      g.fillStyle = rimG; g.fillRect(0, 0, w, h);
     }, true);
+    ringTex.wrapS = ringTex.wrapT = T.ClampToEdgeWrapping;
+    // AO ring under the bottle: soft annulus that seats the bottle on the cut top
+    var aoRingTex = tex(256, 256, function (g, w, h) {
+      g.clearRect(0, 0, w, h);
+      var rg = g.createRadialGradient(128, 128, 30, 128, 128, 122);
+      rg.addColorStop(0, 'rgba(0,0,0,.28)');
+      rg.addColorStop(.42, 'rgba(0,0,0,.62)');
+      rg.addColorStop(.62, 'rgba(0,0,0,.88)');
+      rg.addColorStop(.78, 'rgba(0,0,0,.42)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    }, false);
 
     // wispy smoke sprite: multi-scale soft haze (fbm-like blobs) + short curling hair-like wisps
     // with random headings, faded at the edges. Shared by smoke Points, orbiting billboards,
@@ -368,56 +421,121 @@
     }
     leaves.instanceMatrix.needsUpdate = true; scene.add(leaves);
 
-    // ---------- charred pedestal ----------
-    var PED_X = 1.9, PED_Z = -2.6, PED_H = .5;
-    var pedestal = new T.Group();
-    var pedSide = new T.Mesh(jit(new T.CylinderGeometry(.5, .62, PED_H, 24, 3), .05, 7),
-      new T.MeshStandardMaterial({ color: 0x17120e, roughness: .9, bumpMap: crackBump, bumpScale: .12 }));
-    pedSide.castShadow = !lite; pedSide.receiveShadow = !lite; pedestal.add(pedSide);
-    var pedTop = new T.Mesh(new T.CircleGeometry(.5, 40),
-      new T.MeshStandardMaterial({ map: ringTex, color: 0x241a12, roughness: .95, side: T.DoubleSide }));
-    pedTop.rotation.x = -Math.PI / 2; pedTop.position.y = PED_H / 2 + .003; pedTop.receiveShadow = !lite; pedestal.add(pedTop);
-    pedestal.position.set(PED_X, GROUND_Y + PED_H / 2, PED_Z);
-    scene.add(pedestal);
-    var PED_TOP = GROUND_Y + PED_H;
+    // ---------- STEP 1: charred stump pedestal ----------
+    // Upright severed trunk with a clean cut top (no woven/basket jitter): deep-crack bump 256,
+    // dark growth-ring top, moss at the base, 3 smouldering coals, AO ring, beans + chocolate ON the cut.
+    var PED_X = 1.9, PED_Z = -2.6, PED_H = .62, PED_R = .66, PED_RB = .78;
+    var stump = new T.Group(); stump.name = 'stump';
+    stump.position.set(PED_X, GROUND_Y, PED_Z);
+    var stumpSideMat = new T.MeshStandardMaterial({
+      color: 0x17120e, roughness: .9, metalness: 0,
+      bumpMap: crackBump, bumpScale: .12
+    });
+    var trunkMesh = new T.Mesh(new T.CylinderGeometry(PED_R, PED_RB, PED_H, 48, 4), stumpSideMat);
+    trunkMesh.name = 'stumpTrunk';
+    trunkMesh.position.y = PED_H / 2;
+    trunkMesh.castShadow = !lite; trunkMesh.receiveShadow = !lite;
+    stump.add(trunkMesh);
+    // buttress roots at the base (charred, same material)
+    for (var ri = 0; ri < 4; ri++) {
+      var ra2 = ri / 4 * PI2 + .55 + rr(-.18, .18);
+      var root = new T.Mesh(new T.CylinderGeometry(.075, .19, .74, 8, 2), stumpSideMat);
+      root.position.set(Math.cos(ra2) * .64, .13, Math.sin(ra2) * .64);
+      root.rotation.set(0, -ra2, 1.08 + rr(-.08, .08));
+      root.castShadow = !lite; root.receiveShadow = !lite;
+      stump.add(root);
+    }
+    // cut top: 0x241a12 base × ring detail + radial cracks
+    var topMat = new T.MeshStandardMaterial({ map: ringTex, color: 0x241a12, roughness: .95, metalness: 0 });
+    var pedTop = new T.Mesh(new T.CircleGeometry(PED_R, 64), topMat);
+    pedTop.name = 'stumpCutTop';
+    pedTop.rotation.x = -Math.PI / 2; pedTop.position.y = PED_H + .003; pedTop.receiveShadow = !lite;
+    stump.add(pedTop);
+    var STUMP_TOP = GROUND_Y + PED_H + .003; // world Y of the cut surface (stumpTopWorld)
+    var PED_TOP = STUMP_TOP;
 
-    var embers = [];
-    for (var ei = 0; ei < 7; ei++) {
-      var em = glowSprite(.55, 0xff6a2a);
-      var ea, er, ey, es;
-      if (ei < 4) {
-        // glowing coals ringing the bottle base on the pedestal top
-        ea = ei / 4 * PI2 + rr(-.2, .2); er = rr(.36, .47); ey = PED_TOP + rr(.01, .04); es = rr(.22, .34);
-      } else {
-        // glowing cracks on the front (+z) flank, sitting just outside the tapered pedestal wall
-        ea = .35 + (ei - 4) * .95 + rr(-.12, .12); er = rr(.63, .68); ey = GROUND_Y + rr(.08, .32); es = rr(.2, .3);
-      }
-      em.position.set(PED_X + Math.cos(ea) * er, ey, PED_Z + Math.sin(ea) * er);
-      em.scale.setScalar(es); em.userData.ph = ei * 1.7; em.userData.base = es; scene.add(em); embers.push(em);
+    // moss patches at base (0x2a3226, opacity .5)
+    var mossMat = new T.MeshStandardMaterial({
+      color: 0x2a3226, roughness: 1, metalness: 0, transparent: true, opacity: .5,
+      depthWrite: false, side: T.DoubleSide
+    });
+    var mossGrp = new T.Group(); mossGrp.name = 'moss';
+    for (var mi = 0; mi < 9; mi++) {
+      var ma2 = mi / 9 * PI2 + rr(-.25, .25);
+      var mm = new T.Mesh(new T.CircleGeometry(rr(.16, .3), 16), mossMat);
+      mm.rotation.set(-Math.PI / 2, 0, rnd() * PI2);
+      var md = rr(.72, .98);
+      mm.position.set(Math.cos(ma2) * md, .012 + rr(0, .008), Math.sin(ma2) * md);
+      mm.scale.set(1, rr(.55, .9), 1);
+      mossGrp.add(mm);
     }
-    // charcoal chunks, cocoa beans, dark chocolate — no bright fruit
-    var coalMat = new T.MeshStandardMaterial({ color: 0x100d0a, roughness: .82 });
+    for (var mj = 0; mj < 3; mj++) {
+      var mja = .5 + mj * 1.9 + rr(-.3, .3);
+      var mms = new T.Mesh(new T.CircleGeometry(rr(.12, .2), 14), mossMat);
+      mms.position.set(Math.cos(mja) * (PED_RB - .01), rr(.06, .16), Math.sin(mja) * (PED_RB - .01));
+      mms.rotation.set(0, Math.PI / 2 - mja, rr(-.3, .3));
+      mms.scale.set(.7, 1.25, 1);
+      mossGrp.add(mms);
+    }
+    stump.add(mossGrp);
+
+    // AO ring under the bottle on the cut top
+    var aoRing = new T.Mesh(new T.PlaneGeometry(1.24, 1.24), new T.MeshBasicMaterial({
+      map: aoRingTex, transparent: true, opacity: .9, depthWrite: false
+    }));
+    aoRing.name = 'aoRing';
+    aoRing.rotation.x = -Math.PI / 2; aoRing.position.y = PED_H + .008; aoRing.renderOrder = 2;
+    stump.add(aoRing);
+
+    // 3 smouldering coals on the cut rim: charred chunk + additive glow 0xff6a2a @ opacity .3 (flickers in tick)
+    var coalMat = new T.MeshStandardMaterial({ color: 0x0e0b09, roughness: .86, metalness: 0 });
+    var coals = [];
+    var coalSpec = [[-.5, -.2], [.5, -.22], [.12, -.55]];
     for (var ci = 0; ci < 3; ci++) {
-      var ch = new T.Mesh(jit(new T.IcosahedronGeometry(rr(.09, .14), 0), .02, 11), coalMat);
-      ch.position.set(PED_X + rr(-.9, .9), GROUND_Y + .06, PED_Z + rr(-.7, .7));
-      ch.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); ch.castShadow = !lite; scene.add(ch);
+      var cxl = coalSpec[ci][0], czl = coalSpec[ci][1];
+      var chunk = new T.Mesh(new T.IcosahedronGeometry(rr(.042, .056), 0), coalMat);
+      chunk.position.set(cxl, PED_H + .003 + .035, czl);
+      chunk.scale.set(1, .72, 1.1);
+      chunk.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+      chunk.castShadow = !lite; stump.add(chunk);
+      var em = glowSprite(.3, 0xff6a2a);
+      em.position.set(cxl * .92, PED_H + .075, czl * .92);
+      var es = rr(.28, .36);
+      em.scale.setScalar(es);
+      em.userData = { ph: ci * 2.1, base: es };
+      stump.add(em); coals.push(em);
     }
-    var beanMat = new T.MeshPhysicalMaterial({ color: 0x24150d, roughness: .28, clearcoat: .7, clearcoatRoughness: .2 });
+
+    // cocoa beans ON the cut top: y = stumpTopWorld + half-height
+    var beanR = .05, beanHalf = beanR * .62;
+    var beanMat = new T.MeshPhysicalMaterial({ color: 0x2c1a11, roughness: .3, clearcoat: .6, clearcoatRoughness: .22, metalness: 0 });
     var grooveMat = new T.MeshBasicMaterial({ color: 0x070503 });
-    for (var bi = 0; bi < 6; bi++) {
-      var bn = new T.Mesh(new T.SphereGeometry(.055, 10, 8), beanMat);
+    var beanSpec = [[-.56, .08, .3], [-.44, .34, 1.2], [-.3, .5, 2.1], [.42, .36, .7], [.57, .16, 1.9], [.3, .52, 2.8], [-.12, .58, .5]];
+    var beansGroup = new T.Group(); beansGroup.name = 'beansOnTop';
+    for (var bi = 0; bi < beanSpec.length; bi++) {
+      var bxl = beanSpec[bi][0], bzl = beanSpec[bi][1], bry = beanSpec[bi][2];
+      var bn = new T.Mesh(new T.SphereGeometry(beanR, 14, 10), beanMat);
       bn.scale.set(1, .62, .75);
-      bn.position.set(PED_X + rr(-.85, .85), GROUND_Y + .04, PED_Z + rr(-.7, .7));
-      bn.rotation.y = rnd() * PI2; scene.add(bn);
-      var gr = new T.Mesh(new T.BoxGeometry(.004, .005, .075), grooveMat);
-      gr.position.copy(bn.position); gr.position.y += .035; gr.rotation.y = bn.rotation.y; scene.add(gr);
+      bn.position.set(bxl, PED_H + .003 + beanHalf, bzl); // ON cut top: + half-height
+      bn.rotation.y = bry; bn.castShadow = !lite; beansGroup.add(bn);
+      var gr = new T.Mesh(new T.BoxGeometry(.004, .005, .068), grooveMat);
+      gr.position.set(bxl, PED_H + .003 + beanHalf * 2 + .001, bzl);
+      gr.rotation.y = bry; beansGroup.add(gr);
     }
-    var chocMat = new T.MeshPhysicalMaterial({ color: 0x1d110b, roughness: .34, clearcoat: .35 });
-    for (var hi = 0; hi < 2; hi++) {
-      var hb = new T.Mesh(new T.BoxGeometry(.24, .055, .18), chocMat);
-      hb.position.set(PED_X + (hi ? .55 : -.6), GROUND_Y + .035, PED_Z + rr(-.5, .5));
-      hb.rotation.y = rr(-.6, .6); hb.castShadow = !lite; scene.add(hb);
+    stump.add(beansGroup);
+
+    // dark chocolate slabs ON the cut top: y = stumpTopWorld + half-height (.025)
+    var chocMat = new T.MeshPhysicalMaterial({ color: 0x1f120c, roughness: .36, clearcoat: .32, clearcoatRoughness: .3, metalness: 0 });
+    var chocSpec = [[.02, .5, .12, .2, .14], [.4, -.3, -.55, .16, .12]];
+    var chocGroup = new T.Group(); chocGroup.name = 'chocolateOnTop';
+    for (var hi = 0; hi < chocSpec.length; hi++) {
+      var hxl = chocSpec[hi][0], hzl = chocSpec[hi][1], hry = chocSpec[hi][2], hwl = chocSpec[hi][3], hdl = chocSpec[hi][4];
+      var hb = new T.Mesh(new T.BoxGeometry(hwl, .05, hdl), chocMat);
+      hb.position.set(hxl, PED_H + .003 + .025, hzl); // ON cut top: + half-height
+      hb.rotation.y = hry; hb.castShadow = !lite; chocGroup.add(hb);
     }
+    stump.add(chocGroup);
+    scene.add(stump);
 
     // ---------- lights ----------
     var ambient = new T.AmbientLight(0x241c14, .38); scene.add(ambient);
@@ -549,9 +667,11 @@
       for (var k = 0; k < emberN; k++) {
         var ea2, er2, ey2;
         if (k < rimN) {
-          ea2 = k / rimN * PI2 + rr(-.25, .25); er2 = rr(.44, .5); ey2 = PED_TOP + rr(.02, .05);
+          // rim motes sit on the cut top just outside the bottle footprint / near the 3 coals
+          ea2 = k / rimN * PI2 + rr(-.25, .25); er2 = rr(.54, .62); ey2 = PED_TOP + rr(.02, .05);
         } else {
-          ea2 = .3 + (k - rimN) / (emberN - rimN) * 2.3 + rr(-.1, .1); er2 = rr(.64, .69); ey2 = GROUND_Y + rr(.06, .34);
+          // flank motes drift up the charred trunk side
+          ea2 = .3 + (k - rimN) / (emberN - rimN) * 2.3 + rr(-.1, .1); er2 = rr(.72, .82); ey2 = GROUND_Y + rr(.06, .42);
         }
         ep[k * 3] = PED_X + Math.cos(ea2) * er2; ep[k * 3 + 1] = ey2; ep[k * 3 + 2] = PED_Z + Math.sin(ea2) * er2;
       }
@@ -562,8 +682,8 @@
     var spd = new Float32Array(sparksN * 3), spLife = new Float32Array(sparksN);
     function respawnSpark(i) {
       var p = sparks.geometry.attributes.position.array;
-      var a = rnd() * PI2, r = rr(.02, .34);
-      p[i * 3] = PED_X + Math.cos(a) * r; p[i * 3 + 1] = PED_TOP + rr(-.04, .1); p[i * 3 + 2] = PED_Z + Math.sin(a) * r;
+      var a = rnd() * PI2, r = rr(.5, .62);
+      p[i * 3] = PED_X + Math.cos(a) * r; p[i * 3 + 1] = PED_TOP + rr(-.02, .08); p[i * 3 + 2] = PED_Z + Math.sin(a) * r;
       spd[i * 3] = rr(-.004, .004); spd[i * 3 + 1] = rr(.006, .017); spd[i * 3 + 2] = rr(-.004, .004);
       spLife[i] = rr(.4, 2.2);
     }
@@ -651,7 +771,7 @@
       details: [.4, .2, -1.4],
       order:   [1.0, 0, -2.6]
     };
-    var SC = [1, .85, .95, .85, .85, .9];
+    var SC = [1, .85, .95, .85, .85, 1];
     var BPOS = [
       [0, .05, 0], [.2, .1, -.4], [-.2, .05, -.3], [-.4, 0, -.8], [.4, .15, -1.0], [PED_X, 0, PED_Z]
     ];
@@ -668,26 +788,42 @@
     }
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-    // autoframe with preallocated scratch; restores camera when asked
-    var fSaveP = new T.Vector3(), fSaveQ = new T.Quaternion();
-    function frameObject(cam, obj, pad, outPos, outLook, restore) {
-      obj.updateMatrixWorld(true);
+    // autoframe (order: bottle + stump, pad 1.3) with preallocated scratch; restores camera when asked.
+    // Accepts [bottle] or [bottle, stump]; verifies all 8 combined-bounds corners stay inside the frame.
+    var fSaveP = new T.Vector3(), fSaveQ = new T.Quaternion(), fDir = new T.Vector3();
+    var fMin = new T.Vector3(), fMax = new T.Vector3(), fCenter = new T.Vector3();
+    var ORDER_DIR_X = .22, ORDER_DIR_Y = .14;
+    var ORDER_YAW = Math.atan2(ORDER_DIR_X, 1);
+    var heroFrameObjs = [bottle], orderFrameObjs = [bottle, stump];
+    function frameObjects(cam, objs, pad, outPos, outLook, restore) {
+      var oi, k, first = true;
       if (restore) { fSaveP.copy(cam.position); fSaveQ.copy(cam.quaternion); }
-      box.setFromObject(obj);
-      box.getBoundingSphere(sph);
+      cam.updateMatrixWorld(true);
+      for (oi = 0; oi < objs.length; oi++) {
+        objs[oi].updateMatrixWorld(true);
+        box.setFromObject(objs[oi]);
+        // setFromObject returns world-space AABB
+        if (first) { fMin.copy(box.min); fMax.copy(box.max); first = false; }
+        else { fMin.min(box.min); fMax.max(box.max); }
+      }
+      fCenter.copy(fMin).add(fMax).multiplyScalar(.5);
+      sph.center.copy(fCenter);
+      sph.radius = fCenter.distanceTo(fMax);
+      fDir.set(ORDER_DIR_X, ORDER_DIR_Y, 1).normalize();
       var f = cam.fov * T.MathUtils.DEG2RAD;
       var d = (sph.radius / Math.sin(f / 2)) * pad;
-      outPos.set(sph.center.x * .25, sph.center.y + sph.radius * .35, sph.center.z + d);
-      outLook.copy(sph.center);
+      outPos.copy(fCenter).addScaledVector(fDir, d);
+      outLook.copy(fCenter);
       cam.position.copy(outPos); cam.lookAt(outLook); cam.updateMatrixWorld(true);
-      for (var it = 0; it < 3; it++) {
-        box.setFromObject(obj);
+      for (var it = 0; it < 6; it++) {
         var ok = true;
-        vA.copy(box.min).project(cam); if (Math.abs(vA.x) > .92 || Math.abs(vA.y) > .92) ok = false;
-        vA.copy(box.max).project(cam); if (Math.abs(vA.x) > .92 || Math.abs(vA.y) > .92) ok = false;
+        for (k = 0; k < 8; k++) {
+          vA.set(k & 1 ? fMax.x : fMin.x, k & 2 ? fMax.y : fMin.y, k & 4 ? fMax.z : fMin.z).project(cam);
+          if (Math.abs(vA.x) > .9 || Math.abs(vA.y) > .9 || vA.z > 1) { ok = false; break; }
+        }
         if (ok) break;
-        d *= 1.06;
-        outPos.set(sph.center.x * .25, sph.center.y + sph.radius * .35, sph.center.z + d);
+        d *= 1.07;
+        outPos.copy(fCenter).addScaledVector(fDir, d);
         cam.position.copy(outPos); cam.lookAt(outLook); cam.updateMatrixWorld(true);
       }
       if (restore) { cam.position.copy(fSaveP); cam.quaternion.copy(fSaveQ); cam.updateMatrixWorld(true); }
@@ -696,14 +832,14 @@
 
     // one-shot autoframe for hero/anatomy: scale their preset distances if needed
     camera.fov = 45; camera.updateProjectionMatrix();
-    var fd = frameObject(camera, bottle, 1.20, camA, lookA, true);
+    var fd = frameObjects(camera, heroFrameObjs, 1.20, camA, lookA, true);
     if (fd > CAM.hero[2]) { CAM.hero[2] = fd; CAM.anatomy[2] = Math.max(CAM.anatomy[2], fd * .9); }
     var camCurve = new T.CatmullRomCurve3(ids.map(function (id) { var a = CAM[id]; return new T.Vector3(a[0], a[1], a[2]); }));
     var lookCurve = new T.CatmullRomCurve3(ids.map(function (id) { var a = LOOK[id]; return new T.Vector3(a[0], a[1], a[2]); }));
 
     var tSmooth = 0, lastDt = .016, tAnim = 0, scrollVel = 0, lastScroll = window.scrollY || 0;
     var botP = new T.Vector3(), camTgt = new T.Vector3(), lookTgt = new T.Vector3(), lookSm = new T.Vector3(0, 0, 0);
-    var botS = 1, landY = 0, landV = 0, landInit = false;
+    var botS = 1, landY = 0, landV = 0, landInit = false, orderTargetY = 0;
     // continuous motion state: idle yaw, hero orbit azimuth, drag rotation + inertia
     var idleYaw = .42, heroAz = -.12;
     var envDragYaw = 0, envDragPitch = 0, envDragVelY = 0, envDragVelX = 0;
@@ -723,6 +859,7 @@
     ];
     bottle.updateMatrixWorld(true);
     box.setFromObject(bottle);
+    // below0 = distance from bottle origin to world-space bottom, in local units
     var below0 = (bottle.position.y - box.min.y) / Math.max(.001, bottle.scale.x);
 
     window.addEventListener('scroll', function () {
@@ -790,6 +927,7 @@
 
     N.envPose = function () {
       weights();
+      noteActiveSection();
       var i, m = 0;
       for (i = 0; i < ids.length; i++) m += wbuf[i] * (i / (ids.length - 1));
       tSmooth += (m - tSmooth) * .06;
@@ -815,19 +953,12 @@
       camTgt.y += pointerY * .06 + driftY + shake * .5;
       camTgt.z += Math.sin(tAnim * .31) * .02;
 
-      // autoframe: order every frame, mobile every frame
-      if (lite || wbuf[5] > .02) {
-        frameObject(camera, bottle, lite ? 1.5 : 1.3, camA, lookA, true);
-        var fw = lite ? 1 : clamp(wbuf[5] * 1.2, 0, 1);
-        camTgt.lerp(camA, fw);
-        lookTgt.lerp(lookA, fw);
-      }
-      camera.fov = 45; camera.updateProjectionMatrix();
-      camera.position.lerp(camTgt, .08);
-      lookSm.lerp(lookTgt, .1);
-      camera.lookAt(lookSm);
+      // ---------- bottle choreography ----------
+      var ow = clamp(wbuf[5], 0, 1);
+      var ordK = clamp((ow - .18) / .55, 0, 1);
+      ordK = ordK * ordK * (3 - 2 * ordK);
+      var inOrder = ordK > .9995;
 
-      // bottle choreography
       botP.set(0, 0, 0);
       var scT = 0;
       for (i = 0; i < ids.length; i++) {
@@ -835,24 +966,68 @@
         botP.x += w * BPOS[i][0]; botP.y += w * BPOS[i][1]; botP.z += w * BPOS[i][2];
         scT += w * SC[i];
       }
-      // order lands on the pedestal with a fast spring (stiff 140, damp 12) + overshoot
-      var targetLand = PED_TOP + below0 * scT + .06;
-      if (!landInit) { landY = targetLand; landInit = true; }
-      landV += (targetLand - landY) * 140 * lastDt;
-      landV *= Math.exp(-12 * lastDt);
+      // scale: smooth between sections; locked to the order scale once landed
+      botS += (scT - botS) * .1;
+      if (inOrder) botS = SC[5];
+      bottle.scale.setScalar(botS);
+
+      // STEP 1: order landing onto the stump. target Y chosen so the bottle's
+      // world min.y rests exactly on the stump top: target = stumpTop - (worldMin.y - position.y)
+      bottle.updateMatrixWorld(true);
+      box.setFromObject(bottle);
+      var targetLand = STUMP_TOP - (box.min.y - bottle.position.y);
+      orderTargetY = targetLand;
+      if (!landInit) { landY = targetLand; landV = 0; landInit = true; }
+      landV += (targetLand - landY) * 90 * lastDt;
+      landV *= Math.exp(-14 * lastDt);
       landY += landV * lastDt;
-      botP.y += wbuf[5] * (landY - botP.y);
+      // contact clamp: once seated, zero velocity + exact seat (no residual bob / overshoot)
+      if (inOrder || (ow > .985 && Math.abs(landY - targetLand) < .006 && Math.abs(landV) < .08)) {
+        landY = targetLand; landV = 0;
+      }
+      botP.y += ow * (landY - botP.y);
 
       bottle.position.lerp(botP, .12);
-      var bob = Math.sin(tAnim * 1.1) * .035;
-      bottle.position.y += bob * (1 - wbuf[5] * .5);
-      var sT = scT * (1 + wbuf[5] * .06);
-      botS += (sT - botS) * .1; bottle.scale.setScalar(botS);
-      // idle yaw (idleYaw += .12*dt in tick) + drag + pointer parallax .06, lean, pitch
+      var bob = Math.sin(tAnim * 1.1) * .035 * (1 - clamp(ow * 1.6, 0, 1));
+      bottle.position.y += bob;
+      if (inOrder) bottle.position.set(PED_X, targetLand, PED_Z);
+
+      // rotation: hero/notes idle + drag + pointer; order forces upright facing the order camera (no tilt/lean)
       var yaw = idleYaw + envDragYaw + ptrSX * .06;
       var pitch = clamp(envDragPitch + ptrSY * .03, -.28, .28);
       var lean = Math.sin(tAnim * .7) * .02 - ptrSX * .025;
-      bottle.rotation.set(pitch, yaw, lean);
+      var rx = pitch * (1 - ordK);
+      var rz = lean * (1 - ordK);
+      var ry = yaw + (ORDER_YAW - yaw) * ordK;
+      if (inOrder) { rx = 0; rz = 0; ry = ORDER_YAW; }
+      bottle.rotation.set(rx, ry, rz);
+
+      // STEP 1: enforce exact seat AFTER upright rotation is applied in order.
+      if (inOrder) {
+        bottle.updateMatrixWorld(true);
+        box.setFromObject(bottle);
+        var seatOff = box.min.y - bottle.position.y;
+        bottle.position.set(PED_X, STUMP_TOP - seatOff, PED_Z);
+        orderTargetY = bottle.position.y;
+        landY = bottle.position.y;
+        landV = 0;
+      }
+
+      // STEP 1 camera: order autoframes bottle+stump (pad 1.3) so BOTH sit fully in frame; mobile frames bottle.
+      if (wbuf[5] > .02) {
+        frameObjects(camera, orderFrameObjs, 1.3, camA, lookA, true);
+        var fw = clamp(wbuf[5] * 1.2, 0, 1);
+        camTgt.lerp(camA, fw);
+        lookTgt.lerp(lookA, fw);
+      } else if (lite) {
+        frameObjects(camera, heroFrameObjs, 1.5, camA, lookA, true);
+        camTgt.lerp(camA, 1);
+        lookTgt.lerp(lookA, 1);
+      }
+      camera.fov = 45; camera.updateProjectionMatrix();
+      camera.position.lerp(camTgt, .08);
+      lookSm.lerp(lookTgt, .1);
+      camera.lookAt(lookSm);
 
       // anatomy explode: spring stiff 140, damp 12 (skipped entirely when idle -> no per-frame work)
       var ap = 0;
@@ -878,7 +1053,8 @@
       }
 
       bottleShadow.position.set(bottle.position.x, GROUND_Y + .012, bottle.position.z);
-      bottleShadow.material.opacity = .12 + (1 - clamp(bottle.position.y + below0 * botS - GROUND_Y, 0, 3) / 3) * .3;
+      bottleShadow.material.opacity = (.12 + (1 - clamp(bottle.position.y + below0 * botS - GROUND_Y, 0, 3) / 3) * .3) * (1 - ordK);
+      refl.material.opacity = .10 * (1 - ordK);
       refl.position.x = bottle.position.x; refl.position.z = bottle.position.z;
       var ordOn = wbuf[5] > .4 ? 1 : 0;
       if (orderEl && ordOn !== ordLast) { ordLast = ordOn; orderEl.classList.toggle('order-revealed', !!ordOn); }
@@ -961,14 +1137,39 @@
         gf.position.x = gf.userData.x0 + Math.sin(t * .1 + gf.userData.ph) * 1.3;
         gf.material.opacity = .16 + Math.sin(t * .25 + gf.userData.ph) * .025;
       }
-      // embers + warm coal light flicker
-      for (i = 0; i < embers.length; i++) {
-        var eu = embers[i].userData, ek = .7 + .3 * Math.sin(t * 3.1 + eu.ph);
-        embers[i].material.opacity = .55 * ek;
-        embers[i].scale.setScalar(eu.base * (.9 + .16 * ek));
+      // 3 smouldering coals: additive 0xff6a2a @ opacity .3 with flicker + warm coal light
+      for (i = 0; i < coals.length; i++) {
+        var eu = coals[i].userData;
+        var ek = .5 + .5 * (.5 + .5 * Math.sin(t * 5.3 + eu.ph) * .7 + .3 * Math.sin(t * 11.1 + eu.ph * 1.7));
+        coals[i].material.opacity = .3 * ek;
+        coals[i].scale.setScalar(eu.base * (.88 + .2 * ek));
       }
       coalLight.intensity = .8 + Math.sin(t * 4.3) * .18 + Math.sin(t * 7.7) * .08;
       emberPts.material.opacity = .82 + Math.sin(t * 4.1) * .13 + Math.sin(t * 9.3) * .05;
+
+      // smoke-wipe exposure dip: .92 -> 1 over .8s on every new active section
+      if (dipT > 0) {
+        dipT -= lastDt;
+        var dk = 1 - clamp(dipT / .8, 0, 1);
+        renderer.toneMappingExposure = 1.02 * (.92 + .08 * (1 - (1 - dk) * (1 - dk)));
+        if (dipT <= 0) { dipT = 0; renderer.toneMappingExposure = 1.02; }
+      }
+
+      // custom cursor follow (dot instant, ring eased); writes only when quantised position changes
+      if (curOn) {
+        var cqx = Math.round(curTX), cqy = Math.round(curTY);
+        if (cqx !== curDotQX || cqy !== curDotQY) {
+          curDotQX = cqx; curDotQY = cqy;
+          curDot.style.transform = 'translate3d(' + cqx + 'px,' + cqy + 'px,0)';
+        }
+        var ck = 1 - Math.pow(.8, f);
+        curRX += (curTX - curRX) * ck; curRY += (curTY - curRY) * ck;
+        var crx = Math.round(curRX), cry = Math.round(curRY);
+        if (crx !== curRingQX || cry !== curRingQY || curHover !== curRingHover) {
+          curRingQX = crx; curRingQY = cry; curRingHover = curHover;
+          curRing.style.transform = 'translate3d(' + crx + 'px,' + cry + 'px,0)' + (curHover ? ' scale(1.6)' : '');
+        }
+      }
 
       // intro puffs: expand and fade
       var introK = clamp(t / 1.8, 0, 1);
@@ -1076,46 +1277,397 @@
       return result;
     };
 
+    // ============================================================
+    // FINAL UI LAYER — reveal, intro letters, cursor, magnet, rail/wipe, ambient, seal
+    // ============================================================
+    var docEl = document.documentElement;
+    var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    var mqFine = window.matchMedia ? window.matchMedia('(pointer: fine)') : { matches: false };
+    var finePointer = !!mqFine.matches;
+
+    // ---------- Step 2: line-mask reveal (headings + leads split into line spans, IntersectionObserver) ----------
+    var revealEls = [];
+    (function () {
+      var list = document.querySelectorAll('.section__title, .hero__tagline, .hero__lead, .section__lead');
+      for (var i = 0; i < list.length; i++) revealEls.push(list[i]);
+    })();
+    function splitLines(el) {
+      if (!el || el.getAttribute('data-rv') === '1') return;
+      var toks = [];
+      (function walk(node, cls) {
+        for (var n = node.firstChild; n; n = n.nextSibling) {
+          if (n.nodeType === 3) {
+            var parts = n.nodeValue.split(/\s+/);
+            for (var p = 0; p < parts.length; p++) if (parts[p]) toks.push({ w: parts[p], c: cls });
+          } else if (n.nodeType === 1) {
+            if (n.tagName === 'BR') toks.push({ br: true });
+            else walk(n, (cls + ' ' + (n.className || '')).replace(/^\s+|\s+$/g, ''));
+          }
+        }
+      })(el, '');
+      el.textContent = '';
+      var spans = [], k;
+      for (k = 0; k < toks.length; k++) {
+        var tk = toks[k];
+        if (tk.br) { el.appendChild(document.createElement('br')); continue; }
+        if (spans.length) el.appendChild(document.createTextNode(' '));
+        var s = document.createElement('span');
+        s.className = 'rv-w ' + tk.c; s.textContent = tk.w;
+        el.appendChild(s); spans.push(s);
+      }
+      // group words into visual lines by measured top offset
+      var lines = [], cur = null, lastTop = null, kids = [];
+      for (k = 0; k < el.childNodes.length; k++) kids.push(el.childNodes[k]);
+      for (k = 0; k < kids.length; k++) {
+        var ch = kids[k];
+        if (ch.nodeType === 1 && ch.tagName === 'BR') { cur = null; lastTop = null; continue; }
+        if (ch.nodeType === 1 && ch.className && ch.className.indexOf('rv-w') === 0) {
+          var top = Math.round(ch.getBoundingClientRect().top);
+          if (!cur || (lastTop !== null && Math.abs(top - lastTop) > 4)) { cur = { nodes: [] }; lines.push(cur); lastTop = top; }
+          else if (cur.nodes.length) cur.nodes.push(document.createTextNode(' '));
+          cur.nodes.push(ch);
+        }
+      }
+      el.textContent = '';
+      for (k = 0; k < lines.length; k++) {
+        var lineEl = document.createElement('span'); lineEl.className = 'rv-line';
+        var inEl = document.createElement('span'); inEl.className = 'rv-line__in';
+        inEl.style.setProperty('--i', String(k));
+        var nds = lines[k].nodes;
+        for (var q = 0; q < nds.length; q++) inEl.appendChild(nds[q]);
+        lineEl.appendChild(inEl); el.appendChild(lineEl);
+      }
+      el.setAttribute('data-rv', '1');
+      el.classList.add('rv');
+    }
+    var rvObs = null;
+    if ('IntersectionObserver' in window) {
+      rvObs = new IntersectionObserver(function (entries, obs) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            entries[i].target.classList.add('is-revealed');
+            obs.unobserve(entries[i].target);
+          }
+        }
+      }, { root: null, rootMargin: '0px 0px -6% 0px', threshold: .1 });
+    }
+    function splitAllReveal() {
+      for (var i = 0; i < revealEls.length; i++) {
+        var el = revealEls[i]; if (!el) continue;
+        if (el.__rvHtml === undefined) el.__rvHtml = el.innerHTML;
+        else el.innerHTML = el.__rvHtml;
+        el.removeAttribute('data-rv');
+        el.classList.remove('rv', 'is-revealed');
+        splitLines(el);
+        if (rvObs) rvObs.observe(el); else el.classList.add('is-revealed');
+      }
+    }
+    var splitDone = false;
+    function runSplit() { if (splitDone) return; splitDone = true; splitAllReveal(); }
+    (function scheduleSplit() {
+      if (document.fonts && document.fonts.load) {
+        Promise.all([
+          document.fonts.load('300 80px "Cormorant Garamond"', 'Аромат после полуночи'),
+          document.fonts.load('italic 300 48px "Cormorant Garamond"', 'Аромат после полуночи'),
+          document.fonts.load('500 11px "JetBrains Mono"', 'АРОМАТ'),
+          document.fonts.load('400 16px "Manrope"', 'Аромат')
+        ]).then(function () {
+          if (document.fonts.ready) document.fonts.ready.then(runSplit); else runSplit();
+        }, runSplit);
+        setTimeout(runSplit, 1800);
+      } else setTimeout(runSplit, 80);
+    })();
+    var rvResizeT = 0;
+    window.addEventListener('resize', function () {
+      if (!splitDone) return;
+      clearTimeout(rvResizeT);
+      rvResizeT = setTimeout(function () { splitAllReveal(); }, 180);
+    }, { passive: true });
+
+    // ---------- Step 3.8: letter-by-letter intro (N O C T U R N E), blur 8 -> 0, stagger .06s ----------
+    var wordmarkEl = document.getElementById('heroWordmark');
+    var wordmarkLit = false;
+    function lightWordmark() {
+      if (wordmarkLit || !wordmarkEl) return;
+      wordmarkLit = true;
+      wordmarkEl.classList.add('is-lit');
+    }
+    if (mqReduce.matches) lightWordmark();
+    else requestAnimationFrame(function () { setTimeout(lightWordmark, 160); });
+
+    // ---------- Step 3.5: smoke wipe — 40 bottom-edge sprites + exposure dip .92 -> 1 over .8s ----------
+    var wipeEl = document.getElementById('smokeWipe');
+    if (wipeEl) {
+      for (var wp = 0; wp < 40; wp++) {
+        var puf = document.createElement('span');
+        puf.style.setProperty('--x', ((wp + rnd() * .9) / 40 * 108 - 4).toFixed(2) + 'vw');
+        puf.style.setProperty('--w', rr(16, 34).toFixed(1) + 'vw');
+        puf.style.setProperty('--h', rr(18, 32).toFixed(1) + 'vh');
+        puf.style.setProperty('--dx', rr(-14, 14).toFixed(0) + 'vw');
+        puf.style.setProperty('--dy', rr(46, 84).toFixed(0) + 'vh');
+        puf.style.setProperty('--d', rr(0, .32).toFixed(2) + 's');
+        puf.style.setProperty('--t', rr(1.15, 1.9).toFixed(2) + 's');
+        puf.style.setProperty('--rot', rr(-40, 40).toFixed(0) + 'deg');
+        puf.style.setProperty('--o', rr(.42, .78).toFixed(2));
+        wipeEl.appendChild(puf);
+      }
+    }
+    var activeIdx = 0, lastActiveIdx = -1, wipeCount = 0, dipT = 0;
+    function triggerWipe() {
+      if (mqReduce.matches) { renderer.toneMappingExposure = 1.02; return; }
+      wipeCount++;
+      dipT = .8;
+      if (wipeEl) {
+        wipeEl.classList.remove('is-burst');
+        void wipeEl.offsetWidth;
+        wipeEl.classList.add('is-burst');
+      }
+    }
+    function noteActiveSection() {
+      var bi = 0, bw = -1;
+      for (var k = 0; k < wbuf.length; k++) if (wbuf[k] > bw) { bw = wbuf[k]; bi = k; }
+      activeIdx = bi;
+      if (lastActiveIdx === -1) { lastActiveIdx = bi; return; }
+      if (bi !== lastActiveIdx) { lastActiveIdx = bi; triggerWipe(); }
+    }
+
+    // ---------- Step 3.1 cursor (4px dot + 26px gold ring, difference) + Step 3.2 magnetic buttons (<= 6px) ----------
+    var cursorEl = document.getElementById('cursor');
+    var curRing = cursorEl ? cursorEl.querySelector('.cursor__ring') : null;
+    var curDot = cursorEl ? cursorEl.querySelector('.cursor__dot') : null;
+    var curOn = finePointer && !mqReduce.matches && !!cursorEl;
+    var curTX = window.innerWidth * .5, curTY = window.innerHeight * .5, curRX = curTX, curRY = curTY;
+    var curDotQX = -1, curDotQY = -1, curRingQX = -1, curRingQY = -1, curRingHover = false, curHover = false;
+    if (curOn) docEl.classList.add('has-cursor');
+
+    var magnetEls = [], magTX = [], magTY = [], magQX = [], magQY = [], magR = [];
+    (function () {
+      var list = document.querySelectorAll('.btn');
+      for (var i = 0; i < list.length; i++) {
+        magnetEls.push(list[i]); magTX.push(0); magTY.push(0); magQX.push(-999); magQY.push(-999); magR.push(0, 0, 0, 0);
+      }
+    })();
+    function updateMagnet(cx, cy) {
+      var n = magnetEls.length; if (!n) return;
+      var i, el, r, disabled = mqReduce.matches || !finePointer;
+      for (i = 0; i < n; i++) {
+        el = magnetEls[i];
+        if (disabled) { magTX[i] = 0; magTY[i] = 0; continue; }
+        r = el.getBoundingClientRect();
+        magR[i * 4] = r.left; magR[i * 4 + 1] = r.top; magR[i * 4 + 2] = r.width; magR[i * 4 + 3] = r.height;
+      }
+      if (!disabled) {
+        for (i = 0; i < n; i++) {
+          var w = magR[i * 4 + 2], h = magR[i * 4 + 3];
+          if (w < 2 || h < 2) { magTX[i] = 0; magTY[i] = 0; continue; }
+          var dx = cx - (magR[i * 4] + w * .5), dy = cy - (magR[i * 4 + 1] + h * .5);
+          var rad = Math.max(w, h) * .5 + 54, d2 = dx * dx + dy * dy;
+          if (d2 < rad * rad) {
+            var fall = 1 - Math.sqrt(d2) / rad; fall = fall * fall * (3 - 2 * fall);
+            magTX[i] = Math.round(clamp(dx * .22, -6, 6) * fall * 100) / 100;
+            magTY[i] = Math.round(clamp(dy * .22, -6, 6) * fall * 100) / 100;
+          } else { magTX[i] = 0; magTY[i] = 0; }
+        }
+      }
+      for (i = 0; i < n; i++) {
+        if (magTX[i] !== magQX[i] || magTY[i] !== magQY[i]) {
+          magQX[i] = magTX[i]; magQY[i] = magTY[i];
+          magnetEls[i].style.transform = (magTX[i] === 0 && magTY[i] === 0) ? '' : 'translate3d(' + magTX[i] + 'px,' + magTY[i] + 'px,0)';
+        }
+      }
+    }
+    function onCursorMove(e) {
+      if (e.pointerType === 'touch') return;
+      curTX = e.clientX; curTY = e.clientY;
+      if (curOn && curRing) {
+        var hov = !!(e.target && e.target.closest && e.target.closest('a,button,[data-hover],input,select,textarea,label,.btn'));
+        if (hov !== curHover) { curHover = hov; curRing.classList.toggle('is-hover', hov); }
+      }
+      updateMagnet(e.clientX, e.clientY);
+    }
+    window.addEventListener('pointermove', onCursorMove, { passive: true });
+    window.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch') updateMagnet(e.clientX, e.clientY); }, { passive: true });
+    docEl.addEventListener('mouseleave', function () {
+      updateMagnet(-9999, -9999);
+      if (curRing && curHover) { curHover = false; curRing.classList.remove('is-hover'); }
+    });
+    window.addEventListener('blur', function () { updateMagnet(-9999, -9999); });
+    function onReduceChange() {
+      if (mqReduce.matches) {
+        curOn = false; docEl.classList.remove('has-cursor');
+        if (curRing) { curHover = false; curRing.classList.remove('is-hover'); }
+        updateMagnet(-9999, -9999);
+        lightWordmark();
+      } else if (finePointer && cursorEl) {
+        curOn = true; docEl.classList.add('has-cursor');
+      }
+      dipT = 0; renderer.toneMappingExposure = 1.02;
+    }
+    if (mqReduce.addEventListener) mqReduce.addEventListener('change', onReduceChange);
+    else if (mqReduce.addListener) mqReduce.addListener(onReduceChange);
+
+    // ---------- Step 3.4: WebAudio ambient (brown wind 320Hz @ .05, rare fire crackles, 55Hz drone + .07Hz LFO @ .06) ----------
+    var soundBtn = document.getElementById('soundToggle');
+    var soundTxt = document.getElementById('soundText');
+    var soundOn = false, audio = null;
+    function initAudio() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      var ctx;
+      try { ctx = new AC(); } catch (err) { return null; }
+      var sr = ctx.sampleRate;
+      var master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+      // brown noise wind: lowpass 320Hz, gain .05, seamless 6s loop
+      var wlen = Math.floor(sr * 6), wbufA = ctx.createBuffer(1, wlen, sr), wd = wbufA.getChannelData(0);
+      var brown = 0, i, j, xf = Math.min(6000, Math.floor(wlen * .1));
+      for (i = 0; i < wlen; i++) { brown = (brown + .02 * (Math.random() * 2 - 1)) / 1.02; wd[i] = brown * 3.2; }
+      for (j = 0; j < xf; j++) { var a = j / xf; wd[j] *= a; wd[wlen - 1 - j] *= a; }
+      var wind = ctx.createBufferSource(); wind.buffer = wbufA; wind.loop = true;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320; lp.Q.value = .3;
+      var windGain = ctx.createGain(); windGain.gain.value = .05;
+      wind.connect(lp); lp.connect(windGain); windGain.connect(master);
+      // fire: rare crackle impulses baked into a loopable 8s buffer, band-passed
+      var clen = Math.floor(sr * 8), cbuf = ctx.createBuffer(1, clen, sr), cd = cbuf.getChannelData(0);
+      for (var p = 0; p < 9; p++) {
+        var at = Math.floor(rnd() * (clen - 8000)) + 200, dur = Math.floor(rr(60, 420)), amp = rr(.25, .8);
+        for (var n = 0; n < dur; n++) cd[at + n] += (Math.random() * 2 - 1) * Math.exp(-n / (dur * .2)) * amp;
+      }
+      var crackle = ctx.createBufferSource(); crackle.buffer = cbuf; crackle.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = .6;
+      var crackleGain = ctx.createGain(); crackleGain.gain.value = .05;
+      crackle.connect(bp); bp.connect(crackleGain); crackleGain.connect(master);
+      // drone: 55Hz sine + 0.07Hz LFO on its gain, gain .06
+      var drone = ctx.createOscillator(); drone.type = 'sine'; drone.frequency.value = 55;
+      var droneGain = ctx.createGain(); droneGain.gain.value = .06;
+      drone.connect(droneGain); droneGain.connect(master);
+      var lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = .07;
+      var lfoGain = ctx.createGain(); lfoGain.gain.value = .02;
+      lfo.connect(lfoGain); lfoGain.connect(droneGain.gain);
+      var t0 = ctx.currentTime;
+      wind.start(t0); crackle.start(t0); drone.start(t0); lfo.start(t0);
+      return { ctx: ctx, master: master, windGain: windGain, crackleGain: crackleGain, droneGain: droneGain, lfo: lfo, lp: lp, bp: bp };
+    }
+    function setSound(on) {
+      if (on && !audio) audio = initAudio();
+      if (!audio) { if (soundTxt) soundTxt.textContent = 'SOUND: N/A'; return; }
+      var ctx = audio.ctx, now = ctx.currentTime, g = audio.master.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      if (on) {
+        if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (err) {} }
+        g.linearRampToValueAtTime(1, now + .8);
+      } else {
+        g.linearRampToValueAtTime(0, now + .6);
+      }
+      soundOn = !!on;
+      if (soundBtn) {
+        soundBtn.classList.toggle('is-on', soundOn);
+        soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+        soundBtn.setAttribute('aria-label', soundOn ? 'Фоновый звук включён — выключить звук' : 'Фоновый звук выключен — включить звук');
+      }
+      if (soundTxt) soundTxt.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF';
+    }
+    if (soundBtn) soundBtn.addEventListener('click', function () { setSound(!soundOn); });
+
+    // ---------- Step 3.6: submit -> button morph, wax seal stamp + smoke puff, form locked ----------
+    var orderForm = document.getElementById('orderForm');
+    var formStatusEl = document.getElementById('formStatus');
+    var submitBtn = document.getElementById('orderSubmit');
+    var sealEl = document.getElementById('waxSeal');
+    var formLocked = false, sealStamped = false;
+    if (orderForm) {
+      // capture-phase claim on document: wins over perfume.js's bubble listener on the form
+      document.addEventListener('submit', function (e) {
+        if (e.target !== orderForm) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        e.stopPropagation();
+        if (formLocked) return;
+        var nameEl = document.getElementById('orderName'), phoneEl = document.getElementById('orderPhone'), consentEl = document.getElementById('orderAgree');
+        var nameV = nameEl ? nameEl.value.trim() : '', phoneV = phoneEl ? phoneEl.value.trim() : '', consentV = !!(consentEl && consentEl.checked);
+        if (formStatusEl) formStatusEl.className = 'form-status';
+        if (!nameV || !phoneV) {
+          if (formStatusEl) { formStatusEl.textContent = 'Пожалуйста, укажите имя и телефон.'; formStatusEl.classList.add('is-error'); }
+          return;
+        }
+        if (!consentV) {
+          if (formStatusEl) { formStatusEl.textContent = 'Нужно подтвердить согласие, чтобы мы могли связаться с вами.'; formStatusEl.classList.add('is-error'); }
+          return;
+        }
+        formLocked = true; sealStamped = true;
+        orderForm.classList.add('is-locked');
+        var fields = orderForm.querySelectorAll('input, button');
+        for (var fi = 0; fi < fields.length; fi++) fields[fi].disabled = true;
+        if (submitBtn) {
+          submitBtn.classList.add('is-accepted');
+          var lbl = submitBtn.querySelector('span'); if (lbl) lbl.textContent = 'ЗАЯВКА ПРИНЯТА';
+        }
+        if (formStatusEl) {
+          formStatusEl.textContent = 'Заявка принята — мы свяжемся с вами в ближайшее время.';
+          try { formStatusEl.setAttribute('tabindex', '-1'); formStatusEl.focus({ preventScroll: true }); } catch (err) {}
+        }
+        if (sealEl) sealEl.classList.add('is-stamped');
+        if (orderEl) orderEl.classList.add('is-stamped');
+      }, true);
+    }
+
     N.envDebug = function () {
       bottle.updateMatrixWorld(true);
       box.setFromObject(bottle);
-      var mx = 0;
-      vA.copy(box.min).project(camera); mx = Math.max(mx, Math.abs(vA.x), Math.abs(vA.y));
-      vA.copy(box.max).project(camera); mx = Math.max(mx, Math.abs(vA.x), Math.abs(vA.y));
-      vA.set(box.min.x, box.max.y, box.min.z).project(camera); mx = Math.max(mx, Math.abs(vA.x), Math.abs(vA.y));
-      vA.set(box.max.x, box.min.y, box.max.z).project(camera); mx = Math.max(mx, Math.abs(vA.x), Math.abs(vA.y));
+      // setFromObject returns world-space AABB
+      var bMinY = box.min.y, mx = 0, k;
+      for (k = 0; k < 8; k++) {
+        vA.set(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).project(camera);
+        mx = Math.max(mx, Math.abs(vA.x), Math.abs(vA.y));
+      }
+      // order framing: combined bottle + stump box in NDC (world space)
+      var omx = 0, first = true;
+      for (var oi = 0; oi < orderFrameObjs.length; oi++) {
+        box.setFromObject(orderFrameObjs[oi]);
+        // world-space AABB
+        if (first) { fMin.copy(box.min); fMax.copy(box.max); first = false; }
+        else { fMin.min(box.min); fMax.max(box.max); }
+      }
+      for (k = 0; k < 8; k++) {
+        vA.set(k & 1 ? fMax.x : fMin.x, k & 2 ? fMax.y : fMin.y, k & 4 ? fMax.z : fMin.z).project(camera);
+        omx = Math.max(omx, Math.abs(vA.x), Math.abs(vA.y));
+      }
+      var railNames = [];
+      var railLinks = document.querySelectorAll('#sectionNav .rail__tick');
+      for (k = 0; k < railLinks.length; k++) {
+        if (railLinks[k].classList.contains('is-current')) railNames.push(railLinks[k].getAttribute('aria-label'));
+      }
       return { version: V, ndc: mx, smoke: smokeN, lit: smokeLitN, billboards: billboards.length,
         sparks: sparksN, dust: dustN, fireflies: 28, embers: emberN, burst: burstN, lite: lite,
+        moss: mossGrp.children.length, ao: aoRing ? 1 : 0,
+        stumpTopWorld: STUMP_TOP, stumpSideColor: '#' + stumpSideMat.color.getHexString(), stumpRoughness: stumpSideMat.roughness,
+        bumpScale: stumpSideMat.bumpScale, bumpSize: crackBump.image ? crackBump.image.width : 0,
+        topBaseColor: '#' + topMat.color.getHexString(), mossColor: '#' + mossMat.color.getHexString(), mossOpacity: mossMat.opacity,
+        coals: coals.length, coalOpacity: coals.length ? coals[0].material.opacity : 0,
+        beans: beanSpec.length, choc: chocGroup.children.length,
+        beanLocalY: beansGroup.children.length ? beansGroup.children[0].position.y : 0,
+        chocLocalY: chocGroup.children.length ? chocGroup.children[0].position.y : 0,
         bottle: [bottle.position.x, bottle.position.y, bottle.position.z],
-        yaw: bottle.rotation.y, pitch: bottle.rotation.x,
+        bottleMinY: bMinY, landingDelta: bMinY - STUMP_TOP,
+        rot: [bottle.rotation.x, bottle.rotation.y, bottle.rotation.z],
+        yaw: bottle.rotation.y, pitch: bottle.rotation.x, roll: bottle.rotation.z,
+        orderWeight: wbuf[5], orderTargetY: orderTargetY, orderDeltaY: bottle.position.y - orderTargetY, orderScale: botS,
+        orderNdc: omx, cam: [camera.position.x, camera.position.y, camera.position.z],
         dragYaw: envDragYaw, idleYaw: idleYaw, heroAz: heroAz,
-        cam: [camera.position.x, camera.position.y, camera.position.z] };
+        activeIdx: activeIdx, railNames: railNames, wipes: wipeCount, exposure: renderer.toneMappingExposure,
+        audio: { on: soundOn, ctx: audio ? audio.ctx.state : 'none', wind: audio ? audio.windGain.gain.value : 0, drone: audio ? audio.droneGain.gain.value : 0, lfo: audio ? audio.lfo.frequency.value : 0, master: audio ? audio.master.gain.value : 0 },
+        cursor: { fine: finePointer, on: curOn, hasClass: docEl.classList.contains('has-cursor') },
+        sealStamped: sealStamped, formLocked: formLocked,
+        wordmarkLit: wordmarkLit, revealCount: revealEls.length, revealLines: document.querySelectorAll('.rv-line').length };
     };
 
-﻿    var st = document.createElement('style');
-    st.textContent = 'body{background:#0b0806 !important;color:#e8dcc4 !important;}'
-      + '#scene-canvas{filter:saturate(1.08) contrast(1.08) brightness(.99);}'
-      + '#heroWordmark{opacity:.38 !important;}'
-      + 'h1,h2,h3,h4,h5,p,li,span,em,strong,label,.section-number,.callout,.note-group,.detail{color:#e8dcc4 !important;}'
-      + '.details .detail,.details .detail *{color:#f2e8d0 !important;}'
-      + 'a,.btn,button{color:#d9a441 !important;}'
-      + '.site-header,header{background:rgba(11,8,6,.86) !important;backdrop-filter:blur(12px);border-bottom:1px solid rgba(217,164,65,.2) !important;}'
-      + 'section{background:transparent !important;}'
-      + '.hero__copy,.anatomy__copy,.spray__copy,.notes__copy,.details__copy{max-width:44% !important;}'
-      + '.order__copy{max-width:38vw !important;width:38vw;}'
-      + '#orderForm{max-width:100% !important;width:100%;}'
-      + '@media (max-width:767px){.hero__copy,.anatomy__copy,.spray__copy,.notes__copy,.details__copy{max-width:100% !important;}.order__copy{max-width:100% !important;width:100%;}}'
-      + '.note-group,.detail,#orderForm{background:rgba(20,15,10,.86) !important;border:1px solid rgba(217,164,65,.24) !important;box-shadow:0 18px 46px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,236,190,.05) !important;backdrop-filter:blur(14px);}'
-      + 'input,textarea{background:rgba(11,8,6,.78) !important;color:#e8dcc4 !important;border:1px solid rgba(217,164,65,.38) !important;}'
-      + '::placeholder{color:rgba(232,220,196,.5) !important;}'
-      + 'html{scrollbar-color:#a67c52 #140f0a;scrollbar-width:thin;}'
-      + '::-webkit-scrollbar{width:10px;}::-webkit-scrollbar-track{background:#140f0a;}::-webkit-scrollbar-thumb{background:#a67c52;border-radius:6px;border:2px solid #140f0a;}::-webkit-scrollbar-thumb:hover{background:#d9a441;}'
-      + '::selection{background:rgba(217,164,65,.35);}'
-      + '#order::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 42%,rgba(0,0,0,0) 40%,rgba(0,0,0,.5) 100%);}'
-      + '#orderForm .form-status{color:#e8dcc4 !important;}'
+    var st = document.createElement('style');
+    st.textContent = '::placeholder{color:rgba(233,223,205,.42) !important;}'
+      + 'html{scrollbar-color:#8a6a34 #120d09;scrollbar-width:thin;}'
+      + '::-webkit-scrollbar{width:10px;}::-webkit-scrollbar-track{background:#120d09;}::-webkit-scrollbar-thumb{background:#6b5228;border-radius:6px;border:2px solid #120d09;}::-webkit-scrollbar-thumb:hover{background:#d9a441;}'
       + '#env-panel{display:none !important;}';
     document.head.appendChild(st);
-    console.info('[env] ' + V + ' lite=' + lite + ' children=' + scene.children.length + ' below0=' + below0.toFixed(2));
+    console.info('[env] ' + V + ' lite=' + lite + ' children=' + scene.children.length + ' below0=' + below0.toFixed(3) + ' stumpTop=' + STUMP_TOP.toFixed(3));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
