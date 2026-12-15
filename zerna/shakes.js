@@ -6,7 +6,7 @@ var FL=[
  {name:'Фисташка Шёлк',desc:'Фисташковый крем, воздушные сливки, дроблёная фисташка и соус.',price:'310 ₽',bg:[110,138,18],img:'assets/gen/silk.jpg',bits:['#8FA832','#C9D96A','#F2F7D8'],shape:'nut'},
  {name:'Клубника Краш',desc:'Клубничный шейк с печеньем, соусом и свежей ягодой.',price:'320 ₽',bg:[194,65,126],img:'assets/gen/crush.jpg',bits:['#D92637','#F2A0B4','#8a5a2a'],shape:'berry'}];
 var N=FL.length;
-stage.innerHTML='<div class="shake-track">'+FL.map(function(f){return '<div class="shake-panel"><img class="shake-img" src="'+f.img+'" alt="'+f.name+'"></div>';}).join('')+'</div>'
+stage.innerHTML='<div class="shake-track">'+FL.map(function(f){return '<div class="shake-panel" style="--pc:rgb('+f.bg[0]+','+f.bg[1]+','+f.bg[2]+')"><img class="shake-img" src="'+f.img+'" alt="'+f.name+'"></div>';}).join('')+'</div>'
  +FL.map(function(f){return '<div class="shake-copy"><h2>'+f.name+'</h2><p>'+f.desc+'</p><span class="price">'+f.price+'</span></div>';}).join('')
  +'<canvas id="shakeFx"></canvas><div class="shake-rail"><span class="fill"></span>'+FL.map(function(){return '<i></i>';}).join('')+'</div><p class="shake-hint">Листайте вниз — вкусы сменяют друг друга →</p>';
 var track=stage.querySelector('.shake-track'),imgs=[].slice.call(stage.querySelectorAll('.shake-img')),copies=[].slice.call(stage.querySelectorAll('.shake-copy')),rail=stage.querySelector('.shake-rail'),fill=rail.querySelector('.fill'),dots=[].slice.call(rail.querySelectorAll('i')),cv=stage.querySelector('#shakeFx'),ctx=cv.getContext('2d');

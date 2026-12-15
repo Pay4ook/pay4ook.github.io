@@ -40,8 +40,8 @@ h1,h2,h3,blockquote{font-family:var(--serif);font-weight:700;letter-spacing:-.01
 .shake-stage{position:sticky;top:0;height:100vh;overflow:hidden}
 .shake-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.26) 100%)}
 .shake-track{display:flex;height:100%;will-change:transform;position:relative;z-index:1}
-.shake-panel{position:relative;flex:0 0 100vw;height:100%}
-.shake-img{position:absolute;left:50%;top:0;height:100%;width:auto;max-width:none;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+.shake-panel{position:relative;flex:0 0 100vw;height:100%;background:var(--pc)}
+.shake-img{position:absolute;left:50%;top:0;height:100%;width:auto;max-width:none;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%)}
 .shake-copy{position:absolute;left:var(--pad);top:50%;max-width:400px;color:#fff;z-index:3;will-change:transform,opacity}
 .shake-copy::before{content:"";position:absolute;inset:-40px -60px -40px -100vw;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.18) 60%,transparent);z-index:-1}
 .shake-copy h2{font:700 clamp(40px,5.2vw,72px)/1.02 var(--serif);color:#fff;text-shadow:0 4px 28px rgba(0,0,0,.45)}
