@@ -14,10 +14,10 @@ function dishUpdate(){var r=stageSec.getBoundingClientRect();var tot=r.height-in
  dSlides.forEach(function(s,k){s.classList.toggle('on',k===i);var img=s.querySelector('.d-media img');if(img)img.style.setProperty('--tilt',((loc-.5)*10-5).toFixed(2)+'deg');});
  dDots.forEach(function(d,k){d.classList.toggle('on',k===i);});}
 // shakes scroll-swap + bg + word
-var shSec=$('#shakes'),sSlides=$$('.s-slide'),word=$('#shakeWord');
-var BG=['#E8920A','#6E8A12','#C2417E'],WD=['MANGO','SILK','CRUSH'];
+var shSec=$('#shakes'),sSlides=$('.s-slide');
+
 function shakeUpdate(){var r=shSec.getBoundingClientRect();var tot=r.height-innerHeight;var p=Math.max(0,Math.min(1,-r.top/tot));var i=Math.min(2,Math.floor(p*3));
- sSlides.forEach(function(s,k){s.classList.toggle('on',k===i);});shSec.style.setProperty('--shake-bg', BG[i]);word.textContent=WD[i];}
+ sSlides.forEach(function(s,k){s.classList.toggle('on',k===i);});}
 // hero parallax
 var hs=$('#heroShake');
 function heroUpdate(){var y=scrollY;if(hs&&!reduced)hs.style.transform='translateY('+(y*-.06)+'px)';}

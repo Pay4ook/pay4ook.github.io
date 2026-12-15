@@ -33,8 +33,7 @@ h1,h2,h3,blockquote{font-family:var(--serif);font-weight:700;letter-spacing:-.01
 .dots{position:absolute;right:26px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}
 .dots i{width:7px;height:7px;border-radius:50%;border:1px solid var(--gold);opacity:.4}
 .dots i.on{background:var(--gold);opacity:1}
-.shakes{position:relative;height:340vh;background:radial-gradient(80% 60% at 50% 30%, rgba(255,255,255,.14), transparent 60%), var(--shake-bg,#E8920A);transition:background .6s;overflow:hidden}.shakes::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%, transparent 40%, rgba(0,0,0,.28) 100%)}
-.shake-word{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font:900 22vw/1 var(--serif);color:rgba(255,255,255,.15);pointer-events:none;z-index:0;white-space:nowrap}
+.shakes{position:relative;height:340vh;background:var(--bg);overflow:hidden}
 .shake-stage{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;z-index:1}
 .s-slide{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:0 var(--pad);opacity:0;transition:opacity .5s;pointer-events:none}
 .s-slide.on{opacity:1;pointer-events:auto}
