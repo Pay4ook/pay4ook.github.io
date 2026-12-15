@@ -18,6 +18,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=1240">
+<style>
+.grade{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.grade::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 78% 72% at 50% 46%,rgba(0,0,0,0) 34%,rgba(0,0,0,.62) 100%)}
+.grade::after{content:"";position:absolute;inset:0;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(255,72,52,.07) 0,rgba(255,72,52,0) 5%,rgba(255,72,52,0) 95%,rgba(72,128,255,.07) 100%)}
+.grade .g-grain{position:absolute;inset:0;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+.grade .g-bar{position:absolute;left:0;right:0;height:4vh;background:#000;opacity:0;transition:opacity .9s ease}
+.grade.intro .g-bar{opacity:1}
+.grade .g-bar.top{top:0}.grade .g-bar.bot{bottom:0}
+#scene-canvas{animation:noctIntro 1.7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes noctIntro{from{filter:blur(18px) brightness(.45)}to{filter:blur(0) brightness(1)}}
+#heroWordmark{animation:noctWord 1.9s ease-out both;letter-spacing:.28em}
+@keyframes noctWord{from{opacity:0;letter-spacing:.7em;filter:blur(10px)}to{opacity:.6;letter-spacing:.28em;filter:blur(0)}}
+</style>
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -84,6 +98,7 @@
   <div class="btl-glow" aria-hidden="true"></div>
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
+  <div class="grade intro" id="grade" aria-hidden="true"><span class="g-bar top"></span><span class="g-bar bot"></span><span class="g-grain"></span></div>
 
   <header class="site-header" id="site-header">
     <a class="brand" href="#hero" aria-label="NOCTURNE — на главную">
@@ -388,8 +403,9 @@
     </svg>
   </div>
 
+  <script>setTimeout(function(){var g=document.getElementById("grade");if(g)g.classList.remove("intro");},1800);</script>
   <script src="../vendor/three.min.js" defer></script>
   <script src="perfume.js?v=1251" defer></script>
-  <script src="env.js?v=env7" defer></script>
+  <script src="env.js?v=h2" defer></script>
 </body>
 </html>
