@@ -1,410 +1,1207 @@
 <!doctype html>
-<html lang="ru" class="no-js">
+<html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <script>document.documentElement.classList.remove('no-js');</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NOCTURNE — Extrait de Parfum | нишевый парфюм</title>
-  <meta name="description" content="NOCTURNE — extrait de parfum, 50 мл. Тёмный древесно-амбровый аромат с бергамотом, розой и удом. Интерактивная 3D-презентация флакона.">
-  <link rel="canonical" href="https://pay4ook.github.io/nocturne/">
-  <meta property="og:url" content="https://pay4ook.github.io/nocturne/">
-  <meta property="og:title" content="NOCTURNE — Extrait de Parfum">
-  <meta property="og:description" content="Ночной экстракт: уд, роза, шафран и амбра. 3D-презентация флакона.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://pay4ook.github.io/nocturne/og.svg">
-  <meta name="theme-color" content="#0b0806">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230b0806%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Georgia%27 font-size=%2718%27 fill=%27%23d9a441%27 text-anchor=%27middle%27%3EN%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=final1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOCTURNE — Парфюм · 50 мл · Франция</title>
+<meta name="description" content="NOCTURNE — Парфюм · 50 мл · Франция.">
+<meta name="theme-color" content="#0a1410">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230a1410%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Georgia,serif%27 font-style=%27italic%27 font-size=%2719%27 fill=%27%23d4a017%27 text-anchor=%27middle%27%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter+Tight:wght@700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{
+  --forest:#0a1410;
+  --moss:#1a2e1f;
+  --amber:#d4a017;
+  --gold:#c9a24f;
+  --cream:#f5e6c8;
+  --ink:#14161a;
+  --line:rgba(201,162,79,.24);
+}
+*{margin:0;box-sizing:border-box}
+::selection{background:var(--amber);color:var(--ink)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+html{scrollbar-color:var(--amber) var(--forest);scrollbar-width:thin;background:var(--forest)}
+body{background:var(--forest);color:var(--cream);font:400 16px/1.65 Manrope,system-ui,sans-serif;overflow-x:hidden;cursor:auto}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:var(--forest)}
+::-webkit-scrollbar-thumb{background:var(--amber);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
 
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "NOCTURNE Extrait de Parfum",
-    "description": "Нишевый древесно-амбровый экстракт духов, 50 мл",
-    "brand": {"@type": "Brand", "name": "NOCTURNE"},
-    "image": "og.svg",
-    "offers": {
-      "@type": "Offer",
-      "price": "18900",
-      "priceCurrency": "RUB",
-      "availability": "https://schema.org/InStock"
-    },
-    "category": "Fragrance",
-    "additionalProperty": [
-      {"@type": "PropertyValue", "name": "Объём", "value": "50 ml"},
-      {"@type": "PropertyValue", "name": "Концентрация", "value": "Extrait de Parfum"}
-    ]
-  }
-  </script>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+
+header{
+  position:fixed;top:0;left:0;right:0;z-index:30;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:22px clamp(20px,5vw,56px);
+  pointer-events:none;
+}
+header .brand{
+  font:700 15px/1 "Inter Tight",sans-serif;
+  letter-spacing:.22em;
+  color:var(--cream);
+  pointer-events:auto;
+  text-decoration:none;
+}
+#mute{
+  pointer-events:auto;
+  background:rgba(10,20,16,.58);
+  backdrop-filter:blur(8px);
+  border:1px solid var(--line);
+  color:var(--cream);
+  border-radius:999px;
+  padding:8px 14px;
+  font:500 11px/1 "JetBrains Mono",monospace;
+  letter-spacing:.14em;
+  cursor:pointer;
+  transition:border-color .25s,color .25s,background .25s;
+}
+#mute:hover{border-color:var(--gold);color:var(--gold);background:rgba(26,46,31,.72)}
+
+.pane{
+  position:fixed;inset:0;z-index:20;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:0 clamp(22px,7vw,116px);
+  opacity:0;pointer-events:none;
+  will-change:opacity,transform;
+}
+.pane .card{
+  max-width:460px;
+}
+.pane h1{
+  font:800 clamp(60px,10.5vw,144px)/.93 "Inter Tight",sans-serif;
+  letter-spacing:-.025em;
+  color:var(--cream);
+  text-shadow:0 4px 32px rgba(10,20,16,.75);
+}
+.pane .sub{
+  margin-top:20px;
+  font:500 12px/1.4 "JetBrains Mono",monospace;
+  letter-spacing:.2em;
+  color:var(--gold);
+  text-shadow:0 2px 16px rgba(10,20,16,.8);
+}
+.pane h2{
+  font:italic 600 clamp(46px,6.4vw,86px)/.98 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:-.01em;
+  color:var(--cream);
+  text-shadow:0 4px 28px rgba(10,20,16,.78);
+}
+.pane p{
+  margin-top:16px;
+  max-width:40ch;
+  font:400 16px/1.68 Manrope,sans-serif;
+  color:rgba(245,230,200,.92);
+  text-shadow:0 2px 18px rgba(10,20,16,.85);
+}
+.pane .price{
+  margin-top:18px;
+  font:700 clamp(28px,3.4vw,42px)/1.05 "Inter Tight",sans-serif;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+  color:var(--cream);
+}
+.pane .cta{
+  display:inline-flex;align-items:center;justify-content:center;
+  margin-top:22px;
+  background:var(--amber);
+  color:var(--ink);
+  border:0;border-radius:999px;
+  padding:14px 30px;
+  font:500 14px/1 Manrope,sans-serif;
+  letter-spacing:.06em;
+  text-decoration:none;
+  cursor:pointer;
+  transition:background .25s,transform .25s,box-shadow .25s;
+}
+.pane .cta:hover{
+  background:var(--gold);
+  transform:translateY(-2px);
+  box-shadow:0 10px 28px rgba(212,160,23,.28);
+}
+.pane .foot{
+  margin-top:28px;
+  font:400 11px/1.4 "JetBrains Mono",monospace;
+  letter-spacing:.2em;
+  color:rgba(245,230,200,.72);
+}
+
+#space{height:500vh}
+
+body.static #space,body.static #gl{display:none}
+body.static header{position:sticky;background:rgba(10,20,16,.94)}
+body.static .pane{
+  position:static;opacity:1;transform:none;pointer-events:auto;
+  min-height:56vh;padding-top:48px;padding-bottom:48px;
+  border-bottom:1px solid rgba(201,162,79,.14);
+  background:radial-gradient(ellipse at 70% 50%,var(--moss) 0%,var(--forest) 72%);
+}
+
+@media(max-width:900px){
+  .pane{justify-content:flex-end;padding-bottom:64px}
+  .pane .card{background:linear-gradient(180deg,rgba(10,20,16,0) 0%,rgba(10,20,16,.58) 36%,rgba(10,20,16,.82) 100%);padding:18px 0 4px}
+}
+</style>
 </head>
 <body>
-  <svg class="fx-defs" aria-hidden="true" focusable="false" width="0" height="0">
-    <defs>
-      <filter id="grainFilter" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" stitchTiles="stitch" result="noise"/>
-        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="grayNoise"/>
-        <feComponentTransfer in="grayNoise" result="softNoise">
-          <feFuncA type="table" tableValues="0 0.35"/>
-        </feComponentTransfer>
-        <feBlend in="SourceGraphic" in2="softNoise" mode="soft-light"/>
-      </filter>
-    </defs>
-  </svg>
+<canvas id="gl" aria-hidden="true"></canvas>
 
-  <div class="ingredients-bg" id="ingredientsBg" aria-hidden="true">
-    <figure class="ing ing--bergamot" data-note="top" style="--x:-2vw;--y:4vh;--w:360px;--r:-8deg;--s:0.03;">
-      <img src="assets/ingredients/bergamot.svg" alt="" loading="lazy" decoding="async">
-    </figure>
-    <figure class="ing ing--pepper" data-note="top" style="--x:76vw;--y:6vh;--w:320px;--r:10deg;--s:0.05;">
-      <img src="assets/ingredients/pepper.svg" alt="" loading="lazy" decoding="async">
-    </figure>
-    <figure class="ing ing--rose" data-note="heart" style="--x:-3vw;--y:46vh;--w:340px;--r:-6deg;--s:0.04;">
-      <img src="assets/ingredients/rose.svg" alt="" loading="lazy" decoding="async">
-    </figure>
-    <figure class="ing ing--saffron" data-note="heart" style="--x:2vw;--y:68vh;--w:280px;--r:12deg;--s:0.06;">
-      <img src="assets/ingredients/saffron.svg" alt="" loading="lazy" decoding="async">
-    </figure>
-    <figure class="ing ing--oud" data-note="base" style="--x:-1vw;--y:92vh;--w:360px;--r:-10deg;--s:0.035;">
-      <img src="assets/ingredients/oud.svg" alt="" loading="lazy" decoding="async">
-    </figure>
-    <figure class="ing ing--sandal" data-note="base" style="--x:72vw;--y:70vh;--w:340px;--r:7deg;--s:0.045;">
-      <img src="assets/ingredients/sandalwood.svg" alt="" loading="lazy" decoding="async">
-    </figure>
-    <figure class="ing ing--vetiver" data-note="base" style="--x:82vw;--y:88vh;--w:300px;--r:-14deg;--s:0.07;">
-      <img src="assets/ingredients/vetiver.svg" alt="" loading="lazy" decoding="async">
-    </figure>
-    <figure class="ing ing--amber" data-note="base" style="--x:58vw;--y:96vh;--w:280px;--r:4deg;--s:0.055;">
-      <img src="assets/ingredients/amber.svg" alt="" loading="lazy" decoding="async">
-    </figure>
-  </div>
+<header>
+  <a class="brand" href="#top">NOCTURNE</a>
+  <button id="mute" type="button" aria-pressed="false">звук: выкл</button>
+</header>
 
-  <div class="btl-glow" aria-hidden="true"></div>
-  <canvas id="scene-canvas" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="grade intro" id="grade" aria-hidden="true"><span class="g-bar top"></span><span class="g-bar bot"></span><span class="g-grain"></span></div>
-  <div class="smoke-wipe" id="smokeWipe" aria-hidden="true"></div>
-  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__ring"></span><span class="cursor__dot"></span></div>
-  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Фоновый звук выключен — включить звук">
-    <span class="sound-toggle__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span class="sound-toggle__text" id="soundText">SOUND: OFF</span>
-  </button>
+<main id="top">
+  <section class="pane" id="p-hero">
+    <div class="card">
+      <h1>Nocturne</h1>
+      <div class="sub">Парфюм · 50 мл · Франция</div>
+    </div>
+  </section>
 
-  <header class="site-header" id="site-header">
-    <a class="brand" href="#hero" aria-label="NOCTURNE — на главную">
-      <span class="brand__name">NOCTURNE</span>
-      <span class="brand__sub">Extrait de Parfum</span>
-    </a>
-    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Открыть меню">
-      <span></span><span></span>
-    </button>
-    <nav class="site-nav" id="siteNav" aria-label="Основная навигация">
-      <a class="site-nav__link" href="#anatomy">Анатомия</a>
-      <a class="site-nav__link" href="#notes">Ноты</a>
-      <a class="site-nav__link" href="#details">Характер</a>
-      <a class="site-nav__link site-nav__link--order" href="#order">Заказать</a>
-    </nav>
-  </header>
+  <section class="pane" id="p-s1">
+    <div class="card">
+      <h2>Лес</h2>
+      <p>Ночной лес. Туман. Тишина.</p>
+    </div>
+  </section>
 
-  <nav class="rail" id="sectionNav" aria-label="Навигация по секциям">
-    <span class="rail__spine" aria-hidden="true"></span>
-    <a class="rail__tick" href="#hero" aria-label="01 / АРОМАТ"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">АРОМАТ</span></a>
-    <a class="rail__tick" href="#anatomy" aria-label="02 / АНАТОМИЯ"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">АНАТОМИЯ</span></a>
-    <a class="rail__tick" href="#spray" aria-label="03 / ПШИК"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">ПШИК</span></a>
-    <a class="rail__tick" href="#notes" aria-label="04 / НОТЫ"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">НОТЫ</span></a>
-    <a class="rail__tick" href="#details" aria-label="05 / ХАРАКТЕР"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">ХАРАКТЕР</span></a>
-    <a class="rail__tick" href="#order" aria-label="06 / ЗАКАЗ"><span class="rail__mark" aria-hidden="true"></span><span class="rail__name" aria-hidden="true">ЗАКАЗ</span></a>
-  </nav>
+  <section class="pane" id="p-s2">
+    <div class="card">
+      <h2>Флакон</h2>
+      <p>Стекло. Янтарная жидкость. Латунная крышка.</p>
+    </div>
+  </section>
 
-  <main id="main">
-    <section class="section section--hero scroll-intro" id="hero" aria-label="NOCTURNE — Extrait de Parfum">
-      <div class="hero-pin">
-        <h1 class="hero-wordmark" id="heroWordmark" aria-label="NOCTURNE"><span class="hero-wordmark__inner" aria-hidden="true"><span class="hero-wordmark__l" style="--i:0">N</span><span class="hero-wordmark__l" style="--i:1">O</span><span class="hero-wordmark__l" style="--i:2">C</span><span class="hero-wordmark__l" style="--i:3">T</span><span class="hero-wordmark__l" style="--i:4">U</span><span class="hero-wordmark__l" style="--i:5">R</span><span class="hero-wordmark__l" style="--i:6">N</span><span class="hero-wordmark__l" style="--i:7">E</span></span></h1>
+  <section class="pane" id="p-s3">
+    <div class="card">
+      <h2>Аромат</h2>
+      <p>Верхние ноты: бергамот, кардамон. Сердце: жасмин, ирис. База: кедр, мускус, амбра.</p>
+    </div>
+  </section>
 
-        <div class="hero-step hero-step--tagline" data-intro-step="1">
-          <p class="section-number">01 / АРОМАТ</p>
-          <p class="hero__tagline">Аромат после полуночи</p>
-        </div>
+  <section class="pane" id="p-s4">
+    <div class="card">
+      <h2>Цена</h2>
+      <div class="price">12 500 ₽</div>
+      <a class="cta" href="mailto:paris@nocturne-parfum.fr?subject=NOCTURNE%2050%20ml">Заказать</a>
+      <div class="foot">NOCTURNE · Париж · по записи</div>
+    </div>
+  </section>
+</main>
 
-        <div class="hero-step hero-step--description" data-intro-step="2">
-          <p class="hero__lead">Тёмный древесно-амбровый экстракт. Тёплый шлейф, который остаётся после того, как вы уже ушли.</p>
-        </div>
+<div id="space" aria-hidden="true"></div>
 
-        <div class="hero-step hero-step--actions" data-intro-step="3">
-          <div class="hero__actions">
-            <a class="btn btn--gold" href="#anatomy" id="btnReveal">
-              <span>Разобрать состав</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m0 0 5-5m-5 5-5-5" stroke="currentColor" stroke-width="1.2"/></svg>
-            </a>
-            <button class="btn btn--spray" type="button" id="btnSpray" aria-label="Пшикнуть аромат">
-              <span class="btn__spray-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 10h4l2-2h3v2l2 1-2 1v2h-3l-2-2H7v-2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="M17 9c1.2-.6 2.2-1.2 3.2-2M17.5 12H21M17 15c1.2.6 2.2 1.2 3.2 2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
-              </span>
-              <span class="btn__spray-label">Пшикнуть</span>
-            </button>
-          </div>
-        </div>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
-        <div class="hero-step hero-step--meta" data-intro-step="4">
-          <div class="hero__meta">
-            <div class="hero__meta-item">
-              <span class="hero__meta-value">28%</span>
-              <span class="hero__meta-label">концентрация</span>
-            </div>
-            <div class="hero__meta-item">
-              <span class="hero__meta-value">10–12 ч</span>
-              <span class="hero__meta-label">стойкость</span>
-            </div>
-            <div class="hero__meta-item">
-              <span class="hero__meta-value">300</span>
-              <span class="hero__meta-label">нажатий на флакон</span>
-            </div>
-          </div>
-        </div>
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile=innerWidth<900;
+const canvas=document.getElementById('gl');
 
-        <div class="scroll-cue scroll-cue--intro" aria-hidden="true">
-          <span class="scroll-cue__line"></span>
-          <span class="scroll-cue__text">Scroll</span>
-        </div>
-      </div>
-    </section>
+function makeRng(seed0){
+ let s=seed0>>>0;
+ return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+}
+const rnd=makeRng(202607);
 
-    <section class="section section--anatomy" id="anatomy" aria-labelledby="anatomy-title">
-      <div class="section-wordmark section-wordmark--num" aria-hidden="true">02</div>
-      <div class="anatomy-pin">
-        <div class="section__inner anatomy">
-          <div class="anatomy__copy">
-            <p class="section-number">02 / АНАТОМИЯ</p>
-            <h2 class="section__title" id="anatomy-title">Устройство<br><span class="gold">флакона</span></h2>
-            <p class="section__lead">Каждая деталь собрана вручную. Механика выверена так, чтобы аромат оставался неизменным от первого до последнего нажатия.</p>
-            <p class="anatomy__hint">Прокручивайте — флакон разберётся на части</p>
-            <div class="anatomy__counter" aria-live="polite">
-              <span class="anatomy__counter-num" id="anatomyCount">00</span>
-              <span class="anatomy__counter-sep">/</span>
-              <span class="anatomy__counter-total">08</span>
-            </div>
-            <ul class="anatomy__list">
-              <li class="anatomy__item">
-                <span class="anatomy__name">Крышка</span>
-                <span class="anatomy__desc">Металл с сатиновым покрытием, магнитная фиксация</span>
-              </li>
-              <li class="anatomy__item">
-                <span class="anatomy__name">Атомайзер</span>
-                <span class="anatomy__desc">Дозинг 0.1 мл за нажатие, аэрозольное распыление</span>
-              </li>
-              <li class="anatomy__item">
-                <span class="anatomy__name">Стекло</span>
-                <span class="anatomy__desc">Матовое чёрное, литьевое, толщина стенки 4 мм</span>
-              </li>
-              <li class="anatomy__item">
-                <span class="anatomy__name">Экстракт</span>
-                <span class="anatomy__desc">Концентрация 28%, масло высшей очистки</span>
-              </li>
-            </ul>
-          </div>
-          <div class="anatomy__spacer" aria-hidden="true"></div>
-        </div>
-        <div class="callouts" id="callouts" aria-hidden="true">
-          <div class="callout" data-part="cap"><span class="callout__num">01</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>КРЫШКА</strong><small>Металл, сатиновое покрытие, магнитная фиксация</small></span></div>
-          <div class="callout" data-part="collar"><span class="callout__num">02</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>ОБОДОК</strong><small>Резьба 18 мм, латунь</small></span></div>
-          <div class="callout" data-part="atomizer"><span class="callout__num">03</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>АТОМАЙЗЕР</strong><small>Дозинг 0.1 мл, ход 2 мм</small></span></div>
-          <div class="callout" data-part="nozzle"><span class="callout__num">04</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>СОПЛО</strong><small>Отверстие 0.25 мм, угол факела 26°</small></span></div>
-          <div class="callout" data-part="spring"><span class="callout__num">05</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>ПРУЖИНА</strong><small>Нержавеющая сталь, 4 витка</small></span></div>
-          <div class="callout" data-part="tube"><span class="callout__num">06</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>ТРУБКА</strong><small>ПЭТ, диаметр 1.2 мм, до дна</small></span></div>
-          <div class="callout" data-part="glass"><span class="callout__num">07</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>СТЕКЛО</strong><small>Матовое чёрное, стенка 4 мм, вес 120 г</small></span></div>
-          <div class="callout" data-part="liquid"><span class="callout__num">08</span><span class="callout__dot"></span><span class="callout__line"></span><span class="callout__text"><strong>ЭКСТРАКТ</strong><small>28% концентрации, масло 6 месяцев</small></span></div>
-        </div>
-      </div>
-    </section>
+function makeNoise2D(seed0){
+ const N=256,tbl=new Float32Array(N*N),r=makeRng(seed0);
+ for(let i=0;i<tbl.length;i++)tbl[i]=r();
+ const sm=t=>t*t*(3-2*t);
+ const vn=(x,y)=>{
+  const i=Math.floor(x),j=Math.floor(y),fx=sm(x-i),fy=sm(y-j);
+  const i0=i&255,j0=j&255,i1=(i+1)&255,j1=(j+1)&255;
+  const a=tbl[j0*N+i0],b=tbl[j0*N+i1],c=tbl[j1*N+i0],d=tbl[j1*N+i1];
+  return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy;
+ };
+ const fbm=(x,y,oct=4)=>{
+  let v=0,amp=.5,fr=1;
+  for(let o=0;o<oct;o++){v+=amp*vn(x*fr,y*fr);amp*=.5;fr*=2;}
+  return v;
+ };
+ const ridged=(x,y,oct=4)=>{
+  let v=0,amp=.5,fr=1;
+  for(let o=0;o<oct;o++){v+=amp*(1-Math.abs(vn(x*fr,y*fr)*2-1));amp*=.5;fr*=2;}
+  return v;
+ };
+ return {vn,fbm,ridged};
+}
 
-    <section class="section section--spray" id="spray" aria-label="Распыление аромата">
-      <div class="section-wordmark section-wordmark--num" aria-hidden="true">03</div>
-      <div class="section__inner spray">
-        <div class="spray__copy">
-          <p class="section-number">03 / РАСПЫЛЕНИЕ</p>
-          <h2 class="section__title">Одно нажатие.<br><span class="gold">Долгий след.</span></h2>
-          <p class="section__lead">Микродисперсный пшик создаёт облако, которое садится на кожу и ткань ровно — без резкого alcohol-удара в первые секунды.</p>
-          <button class="btn btn--ghost" type="button" id="btnSpray2">
-            <span class="btn__dot" aria-hidden="true"></span>
-            <span>Пшикнуть ещё раз</span>
-          </button>
-        </div>
-        <div class="spray__spacer" aria-hidden="true"></div>
-      </div>
-    </section>
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.35:1.75));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0a1410);
+scene.fog=new THREE.FogExp2(0x0a1410,.055);
 
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,70);
 
+const pmrem=new THREE.PMREMGenerator(renderer);
+const envTex=pmrem.fromScene(new RoomEnvironment(),.045).texture;
+scene.environment=envTex;
+scene.environmentIntensity=.48;
 
-    <section class="section section--notes" id="notes" aria-labelledby="notes-title">
-      <div class="section-wordmark section-wordmark--num" aria-hidden="true">04</div>
-      <div class="section__inner notes">
-        <div class="notes__spacer" aria-hidden="true"></div>
-        <div class="notes__copy">
-          <p class="section-number">04 / НОТЫ</p>
-          <h2 class="section__title" id="notes-title">Аромат, который<br><span class="gold">раскрывается</span></h2>
-          <p class="section__lead">Аромат проявляется постепенно: от пряного всплеска к тёплой древесной базе, которая остаётся на коже.</p>
-          <div class="notes__groups">
-            <div class="note-group">
-              <div class="note-group__head">
-                <span class="note-group__label">Верхние ноты</span>
-                <span class="note-group__time">0–15 мин</span>
-              </div>
-              <ul class="note-list">
-                <li class="note"><span class="note__name">Бергамот Калабрия</span><span class="note__desc">сухая цитрусовая искра, без кислоты</span></li>
-                <li class="note"><span class="note__name">Розовый перец</span><span class="note__desc">тёплая пряность, не острая</span></li>
-                <li class="note"><span class="note__name">Чёрная смородина</span><span class="note__desc">тёмная ягода, лёгкая терпкость</span></li>
-              </ul>
-            </div>
-            <div class="note-group">
-              <div class="note-group__head">
-                <span class="note-group__label">Сердце</span>
-                <span class="note-group__time">15 мин — 4 ч</span>
-              </div>
-              <ul class="note-list">
-                <li class="note"><span class="note__name">Болгарская роза</span><span class="note__desc">бархатная, не сладкая</span></li>
-                <li class="note"><span class="note__name">Ирис</span><span class="note__desc">пудровая глубина, кожа</span></li>
-                <li class="note"><span class="note__name">Шафран</span><span class="note__desc">сухой, слегка дымный</span></li>
-              </ul>
-            </div>
-            <div class="note-group">
-              <div class="note-group__head">
-                <span class="note-group__label">База</span>
-                <span class="note-group__time">4 — 12 ч</span>
-              </div>
-              <ul class="note-list">
-                <li class="note"><span class="note__name">Уд Ассам</span><span class="note__desc">глубокая смолистая древесина</span></li>
-                <li class="note"><span class="note__name">Кедр</span><span class="note__desc">тёплый, структурный</span></li>
-                <li class="note"><span class="note__name">Сандал</span><span class="note__desc">сливочная древесная мягкость</span></li>
-                <li class="note"><span class="note__name">Какао-бобы</span><span class="note__desc">горькое бархатное тепло, шоколадная крошка на финише</span></li>
-                <li class="note"><span class="note__name">Ветивер и амбра</span><span class="note__desc">земной минеральный шлейф</span></li>
-              </ul>
-            </div>
-          </div>
-          <div class="notes__meters">
-            <div class="meter">
-              <div class="meter__row"><span class="meter__label">Стойкость</span><span class="meter__value">10–12 часов</span></div>
-              <div class="meter__track" aria-hidden="true"><span class="meter__fill" style="--w:85%"></span></div>
-            </div>
-            <div class="meter">
-              <div class="meter__row"><span class="meter__label">Шлейф</span><span class="meter__value">умеренный, плотный</span></div>
-              <div class="meter__track" aria-hidden="true"><span class="meter__fill" style="--w:78%"></span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+// ---------- 1. RUNTIME TEXTURES: FOREST FLOOR, BARK, FOLIAGE, LABEL, SPRITES ----------
+function heightToNormal(h,S,strength){
+ const c=document.createElement('canvas');c.width=c.height=S;
+ const x=c.getContext('2d'),im=x.createImageData(S,S),m=S-1;
+ for(let y=0;y<S;y++)for(let xx=0;xx<S;xx++){
+  const l=h[y*S+((xx-1+S)&m)],r=h[y*S+((xx+1)&m)],u=h[((y-1+S)&m)*S+xx],d=h[((y+1)&m)*S+xx];
+  const dx=(l-r)*strength,dy=(u-d)*strength,len=Math.hypot(dx,dy,1),k=(y*S+xx)*4;
+  im.data[k]=(dx/len*.5+.5)*255;
+  im.data[k+1]=(dy/len*.5+.5)*255;
+  im.data[k+2]=(1/len*.5+.5)*255;
+  im.data[k+3]=255;
+ }
+ x.putImageData(im,0,0);
+ const t=new THREE.CanvasTexture(c);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;
+}
 
-    <section class="section section--details" id="details" aria-labelledby="details-title">
-      <div class="section-wordmark section-wordmark--num" aria-hidden="true">05</div>
-      <div class="section__inner details">
-        <div class="details__copy">
-          <p class="section-number">05 / ХАРАКТЕР</p>
-          <h2 class="section__title" id="details-title">Сделан, чтобы<br><span class="gold">оставаться</span></h2>
-          <p class="section__lead">Тяжёлое стекло, точная сборка и концентрация, которая звучит — а не кричит.</p>
-          <dl class="details__grid">
-            <div class="detail"><dt class="detail__label">Объём</dt><dd class="detail__value">50 мл</dd></div>
-            <div class="detail"><dt class="detail__label">Концентрация</dt><dd class="detail__value">28% extrait</dd></div>
-            <div class="detail"><dt class="detail__label">Стойкость</dt><dd class="detail__value">10–12 часов</dd></div>
-            <div class="detail"><dt class="detail__label">Шлейф</dt><dd class="detail__value">высокий</dd></div>
-            <div class="detail"><dt class="detail__label">Сезон</dt><dd class="detail__value">осень / зима</dd></div>
-            <div class="detail"><dt class="detail__label">Упаковка</dt><dd class="detail__value">унисекс</dd></div>
-          </dl>
-          <p class="details__note">Ручная сборка. Флакон — 300 нажатий на флакон. Номер флакона гравируется.</p>
-        </div>
-        <div class="details__spacer" aria-hidden="true"></div>
-      </div>
-    </section>
+function makeGroundTextures(){
+ const S=512,n=makeNoise2D(911),c=document.createElement('canvas');c.width=c.height=S;
+ const x=c.getContext('2d'),im=x.createImageData(S,S),h=new Float32Array(S*S);
+ const rc=document.createElement('canvas');rc.width=rc.height=S;
+ const rx=rc.getContext('2d'),ri=rx.createImageData(S,S);
+ for(let y=0;y<S;y++)for(let xx=0;xx<S;xx++){
+  const nx=xx/S*8,ny=y/S*8;
+  const moss=n.fbm(nx*1.5,ny*1.5,5);
+  const roots=Math.pow(n.ridged(nx*.9,ny*.9,3),3.2);
+  const leaf=n.vn(nx*9.5,ny*9.5);
+  const damp=n.fbm(nx*.7+4,ny*.7+2,3);
+  const hv=Math.min(1,Math.max(0,moss*.55+roots*.35+leaf*.1));
+  h[y*S+xx]=hv;
+  let r=16+moss*24,g=32+moss*44,b=20+moss*22;
+  if(leaf>.78){const a=(leaf-.78)/.22;r+=a*58;g+=a*28;b-=a*4;}
+  if(roots>.58){const a=(roots-.58)/.42;r=r*(1-a)+48*a;g=g*(1-a)+35*a;b=b*(1-a)+22*a;}
+  const wet=Math.max(0,(damp-.46)*1.7);
+  const k=(y*S+xx)*4;
+  im.data[k]=Math.min(255,r*(1-wet*.32));
+  im.data[k+1]=Math.min(255,g*(1-wet*.26));
+  im.data[k+2]=Math.min(255,b*(1-wet*.24));
+  im.data[k+3]=255;
+  const rg=Math.round(Math.min(255,Math.max(75,(0.92-wet*.45)*255)));
+  ri.data[k]=ri.data[k+1]=ri.data[k+2]=rg;ri.data[k+3]=255;
+ }
+ // Pine needles & root twigs overlay
+ const nr=makeRng(441);
+ for(let i=0;i<1800;i++){
+  const px=nr()*S,py=nr()*S,ang=nr()*Math.PI*2,len=4+nr()*11;
+  x.strokeStyle=i%5===0?'rgba(142,98,38,0.34)':'rgba(46,66,38,0.36)';
+  x.lineWidth=i%17===0?2.1:.9;
+  if(i===0)x.putImageData(im,0,0);
+  x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(ang)*len,py+Math.sin(ang)*len);x.stroke();
+ }
+ rx.putImageData(ri,0,0);
+ const albedo=new THREE.CanvasTexture(c);
+ albedo.wrapS=albedo.wrapT=THREE.RepeatWrapping;albedo.repeat.set(5,5);albedo.colorSpace=THREE.SRGBColorSpace;albedo.anisotropy=8;
+ const normal=heightToNormal(h,S,3.1);normal.repeat.set(5,5);
+ const rough=new THREE.CanvasTexture(rc);rough.wrapS=rough.wrapT=THREE.RepeatWrapping;rough.repeat.set(5,5);rough.anisotropy=8;
+ return {albedo,normal,rough};
+}
 
-        <section class="section section--order" id="order" aria-labelledby="order-title">
-      <div class="section-wordmark section-wordmark--num" aria-hidden="true">06</div>
-      <div class="section__inner order">
-        <div class="order__copy">
-          <p class="section-number">06 / ЗАКАЗ</p>
-          <h2 class="section__title" id="order-title">Оставьте<br><span class="gold">свой флакон</span></h2>
-          <p class="order__price"><span class="order__price-value">18 900</span> <span class="order__price-currency">₽</span></p>
-          <p class="section__lead">50 мл, extrait de parfum. Доставка по России в тёмной упаковке. Старт после подтверждения заявки.</p>
+function makeBarkTextures(){
+ const S=512,n=makeNoise2D(307),c=document.createElement('canvas');c.width=c.height=S;
+ const x=c.getContext('2d'),im=x.createImageData(S,S),h=new Float32Array(S*S);
+ for(let y=0;y<S;y++)for(let xx=0;xx<S;xx++){
+  const u=xx/S*14,v=y/S*3.5;
+  const ridge=n.ridged(u*1.7,v*.8,4);
+  const f=n.fbm(u*2.4,v*2.2,4);
+  const moss=Math.max(0,(1-y/S)*1.15-f*.85);
+  const hv=Math.min(1,Math.max(0,ridge*.68+f*.32));
+  h[y*S+xx]=hv;
+  let r=28+hv*42,g=24+hv*35,b=19+hv*26;
+  if(moss>.15){const m=Math.min(1,moss);r=r*(1-m*.5)+24*m*.5;g=g*(1-m*.5)+58*m*.5;b=b*(1-m*.5)+28*m*.5;}
+  const k=(y*S+xx)*4;
+  im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=255;
+ }
+ x.putImageData(im,0,0);
+ const albedo=new THREE.CanvasTexture(c);
+ albedo.wrapS=albedo.wrapT=THREE.RepeatWrapping;albedo.repeat.set(2,4);albedo.colorSpace=THREE.SRGBColorSpace;albedo.anisotropy=8;
+ const normal=heightToNormal(h,S,3.8);normal.repeat.set(2,4);
+ return {albedo,normal};
+}
 
-          <form class="order__form" id="orderForm" novalidate aria-label="Форма предзаказа NOCTURNE — extrait de parfum, 50 мл">
-            <div class="field">
-              <label class="field__label" for="orderName">Имя</label>
-              <input class="field__input" id="orderName" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" aria-label="Ваше имя" required>
-            </div>
-            <div class="field">
-              <label class="field__label" for="orderPhone">Телефон</label>
-              <input class="field__input" id="orderPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 ___ ___-__-__" aria-label="Номер телефона" required>
-            </div>
-            <div class="field field--row">
-              <label class="field__check">
-                <input type="checkbox" id="orderAgree" name="consent" required aria-label="Согласие с обработкой персональных данных">
-                <span class="field__check-box" aria-hidden="true"></span>
-                <span class="field__check-text">Согласие с обработкой данных</span>
-              </label>
-            </div>
-            <button class="btn btn--gold btn--full" id="orderSubmit" type="submit" aria-label="Оформить предзаказ NOCTURNE">
-              <span>Оформить предзаказ</span>
-            </button>
-            <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
-          </form>
+function makeFoliageTexture(){
+ const S=256,n=makeNoise2D(777),c=document.createElement('canvas');c.width=c.height=S;
+ const x=c.getContext('2d'),im=x.createImageData(S,S);
+ for(let y=0;y<S;y++)for(let xx=0;xx<S;xx++){
+  const f=n.fbm(xx/S*10,y/S*10,4),sp=n.vn(xx/S*22,y/S*22);
+  let r=18+f*26,g=38+f*52,b=22+f*26;
+  if(sp>.8){const a=(sp-.8)/.2;r+=a*72;g+=a*36;b-=a*4;}
+  const k=(y*S+xx)*4;im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=255;
+ }
+ x.putImageData(im,0,0);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
 
-          <div class="seal" id="waxSeal" aria-hidden="true">
-            <span class="seal__puff"><i style="--n:0;--dx:-86px;--dy:-58px"></i><i style="--n:1;--dx:74px;--dy:-72px"></i><i style="--n:2;--dx:-104px;--dy:16px"></i><i style="--n:3;--dx:98px;--dy:22px"></i><i style="--n:4;--dx:-24px;--dy:-104px"></i><i style="--n:5;--dx:34px;--dy:-96px"></i><i style="--n:6;--dx:8px;--dy:66px"></i></span>
-            <span class="seal__wax">
-              <span class="seal__rim"></span>
-              <span class="seal__emboss">NOCTURNE · №300 · MMXXVI</span>
-            </span>
-          </div>
-        </div>
-        <div class="order__scene" aria-hidden="true"></div>
-      </div>
-    </section>
+function makeRadialSprite(innerCol,midCol){
+ const S=64,c=document.createElement('canvas');c.width=c.height=S;
+ const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+ g.addColorStop(0,innerCol);g.addColorStop(.38,midCol);g.addColorStop(1,'rgba(255,255,255,0)');
+ x.fillStyle=g;x.fillRect(0,0,S,S);
+ return new THREE.CanvasTexture(c);
+}
 
-    <footer class="site-footer" aria-label="Подвал сайта NOCTURNE">
-      <div class="site-footer__inner">
-        <div class="site-footer__brand">
-          <span class="site-footer__logo">NOCTURNE</span>
-          <span class="site-footer__tag">Extrait de Parfum</span>
-        </div>
-        <p class="site-footer__engraving">NOCTURNE — extrait de parfum · 300 флаконов · ручная сборка · MMXXVI</p>
-        <a class="site-footer__top" href="#hero">Наверх ↑</a>
-      </div>
-    </footer>
-  </main>
+function makeFbmMistTexture(){
+ const S=256,n=makeNoise2D(519),c=document.createElement('canvas');c.width=c.height=S;
+ const x=c.getContext('2d'),im=x.createImageData(S,S);
+ for(let y=0;y<S;y++)for(let xx=0;xx<S;xx++){
+  const f=n.fbm(xx/S*5.5,y/S*5.5,4);
+  const d=Math.hypot((xx-S/2)/(S/2),(y-S/2)/(S/2));
+  const a=Math.max(0,1-d*d)*Math.min(1,Math.max(0,f*1.55-.28));
+  const k=(y*S+xx)*4;
+  im.data[k]=188;im.data[k+1]=214;im.data[k+2]=196;im.data[k+3]=Math.round(a*255);
+ }
+ x.putImageData(im,0,0);
+ return new THREE.CanvasTexture(c);
+}
 
-  <div class="bottle-fallback" id="bottleFallback" aria-hidden="true">
-    <svg viewBox="0 0 280 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Флакон NOCTURNE">
-      <defs>
-        <linearGradient id="gCap" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stop-color="#a67c52"/><stop offset="50%" stop-color="#a67c52"/><stop offset="100%" stop-color="#a67c52"/>
-        </linearGradient>
-        <linearGradient id="gGlass" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
-          <stop offset="45%" stop-color="#ffffff" stop-opacity="0.28"/>
-          <stop offset="100%" stop-color="#e8dfcd" stop-opacity="0.5"/>
-        </linearGradient>
-        <linearGradient id="gLiquid" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stop-color="#c98d3c" stop-opacity="0.9"/>
-          <stop offset="100%" stop-color="#7a4a18" stop-opacity="0.95"/>
-        </linearGradient>
-      </defs>
-      <rect x="118" y="28" width="44" height="95" rx="2" fill="url(#gCap)"/>
-      <rect x="124" y="120" width="32" height="20" rx="1" fill="#a67c52"/>
-      <rect x="75" y="140" width="130" height="18" rx="2" fill="#a67c52"/>
-      <rect x="60" y="158" width="160" height="290" rx="4" fill="url(#gGlass)" stroke="#b6a37b" stroke-width="1"/>
-      <rect x="68" y="230" width="144" height="210" rx="2" fill="url(#gLiquid)"/>
-      <rect x="95" y="290" width="90" height="70" rx="1" fill="#f8f4ea" fill-opacity="0.82" stroke="#a67c52" stroke-width="0.8" opacity="0.95"/>
-      <text x="140" y="322" font-family="Georgia,'Times New Roman',serif" font-size="15" fill="#41341f" text-anchor="middle" letter-spacing="4">NOCTURNE</text>
-      <text x="140" y="342" font-family="Arial,Helvetica,sans-serif" font-size="5.5" fill="#a67c52" text-anchor="middle" letter-spacing="3">EXTRAIT DE PARFUM</text>
-      <rect x="68" y="165" width="18" height="270" rx="2" fill="#ffffff" opacity="0.25"/>
-    </svg>
-  </div>
+function makeLabelTexture(){
+ const S=512,c=document.createElement('canvas');c.width=c.height=S;
+ const x=c.getContext('2d');
+ x.fillStyle='#f5e6c8';x.fillRect(0,0,S,S);
+ const lr=makeRng(1204);
+ for(let i=0;i<2400;i++){
+  x.fillStyle=i%2?'rgba(20,22,26,0.025)':'rgba(201,162,79,0.04)';
+  x.fillRect(lr()*S,lr()*S,2,2);
+ }
+ x.strokeStyle='#14161a';x.lineWidth=3;x.strokeRect(22,22,S-44,S-44);
+ x.strokeStyle='#c9a24f';x.lineWidth=1.5;x.strokeRect(32,32,S-64,S-64);
+ x.fillStyle='#14161a';x.textAlign='center';
+ x.font='500 18px "JetBrains Mono",monospace';
+ x.fillText('EXTRAIT DE PARFUM',S/2,118);
+ x.fillStyle='#c9a24f';x.fillRect(S/2-54,144,108,1.5);
+ x.fillStyle='#14161a';
+ x.font='800 54px "Inter Tight",sans-serif';
+ x.fillText('NOCTURNE',S/2,238);
+ x.font='italic 600 32px "Cormorant Garamond",Georgia,serif';
+ x.fillStyle='#3b2f1e';
+ x.fillText('Nuit de Forêt',S/2,296);
+ x.fillStyle='#c9a24f';x.fillRect(S/2-38,334,76,1.5);
+ x.fillStyle='#14161a';
+ x.font='500 20px "JetBrains Mono",monospace';
+ x.fillText('50 ML · PARIS',S/2,404);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
 
-  <script>setTimeout(function(){var g=document.getElementById("grade");if(g)g.classList.remove("intro");},1800);</script>
-  <script src="../vendor/three.min.js" defer></script>
-  <script src="perfume.js?v=1251" defer></script>
-  <script src="env.js?v=final1" defer></script>
+// ---------- BUILD FOREST ----------
+const GT=makeGroundTextures(),BT=makeBarkTextures(),FT=makeFoliageTexture();
+
+function groundHeightAt(x,z){
+ const r=Math.hypot(x,z);
+ const clearing=Math.exp(-r*r*.16)*.22;
+ const und=Math.sin(x*.35)*Math.cos(z*.32)*.24+Math.sin(x*.82+z*.67)*.1;
+ const outer=Math.min(1,Math.max(0,(r-2.5)/8));
+ return clearing+und*outer;
+}
+
+const groundGeo=new THREE.PlaneGeometry(52,52,128,128);
+groundGeo.rotateX(-Math.PI/2);
+const gp=groundGeo.attributes.position;
+for(let i=0;i<gp.count;i++){
+ const x=gp.getX(i),z=gp.getZ(i);
+ gp.setY(i,groundHeightAt(x,z));
+}
+groundGeo.computeVertexNormals();
+const groundMat=new THREE.MeshStandardMaterial({
+ map:GT.albedo,normalMap:GT.normal,normalScale:new THREE.Vector2(1.25,1.25),
+ roughnessMap:GT.rough,roughness:.92,metalness:.02,envMapIntensity:.28
+});
+const ground=new THREE.Mesh(groundGeo,groundMat);
+ground.receiveShadow=true;scene.add(ground);
+
+// Natural mossy forest stone & root plinth under flacon
+const stoneGeo=new THREE.CylinderGeometry(.82,1.08,.26,24,4);
+const stp=stoneGeo.attributes.position;
+for(let i=0;i<stp.count;i++){
+ const x=stp.getX(i),y=stp.getY(i),z=stp.getZ(i),a=Math.atan2(z,x);
+ const n=1+Math.sin(a*5+y*4)*.08+Math.cos(a*9-y*6)*.05;
+ stp.setXYZ(i,x*n,y+Math.sin(x*5+z*5)*.018,z*n);
+}
+stoneGeo.computeVertexNormals();
+const stone=new THREE.Mesh(stoneGeo,groundMat);
+stone.position.set(0,.28,0);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
+
+// Trees: 40 desktop / 20 mobile, radius 8-18 around flacon, 8-sided displaced trunks + 2-3 icosahedron crowns
+const barkMat=new THREE.MeshStandardMaterial({map:BT.albedo,normalMap:BT.normal,normalScale:new THREE.Vector2(1.4,1.4),roughness:.9,metalness:.02,envMapIntensity:.22});
+const crownMats=[
+ new THREE.MeshStandardMaterial({map:FT,color:0x8fb08a,roughness:.86,metalness:.02,envMapIntensity:.25}),
+ new THREE.MeshStandardMaterial({map:FT,color:0x72966e,roughness:.88,metalness:.02,envMapIntensity:.25}),
+ new THREE.MeshStandardMaterial({map:FT,color:0xb88b4a,roughness:.85,metalness:.02,envMapIntensity:.25})
+];
+
+function displaceCrown(geo,amt){
+ const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  const f=1+amt*(Math.sin(x*2.7+y*2.1)*Math.cos(z*2.5)+.5*Math.sin(x*5.3-z*4.7));
+  p.setXYZ(i,x*f,y*(.76+(f-1)*.5),z*f);
+ }
+ geo.computeVertexNormals();return geo;
+}
+
+const treeCount=mobile?20:40;
+const treeColliders=[];
+for(let i=0;i<treeCount;i++){
+ const ang=i/treeCount*Math.PI*2+(rnd()-.5)*.14;
+ const dist=8+rnd()*10;
+ const tx=Math.cos(ang)*dist,tz=Math.sin(ang)*dist;
+ const h=8+rnd()*6,rad=.15+rnd()*.2;
+ const tGeo=new THREE.CylinderGeometry(rad*.66,rad*1.14,h,8,14);
+ const tp=tGeo.attributes.position;
+ const bendX=(rnd()-.5)*.55,bendZ=(rnd()-.5)*.55,ph=rnd()*6.28;
+ for(let k=0;k<tp.count;k++){
+  const vx=tp.getX(k),vy=tp.getY(k),vz=tp.getZ(k);
+  const yn=(vy+h/2)/h;
+  const flare=yn<.14?(1+(.14-yn)*2.2):1;
+  const gnarl=1+Math.sin(vy*2.6+ph)*.07+Math.cos(Math.atan2(vz,vx)*3+vy*1.8)*.06;
+  tp.setXYZ(k,vx*flare*gnarl+bendX*yn*yn,vy,vz*flare*gnarl+bendZ*yn*yn);
+ }
+ tGeo.computeVertexNormals();
+ const baseY=groundHeightAt(tx,tz)-.15;
+ const trunk=new THREE.Mesh(tGeo,barkMat);
+ trunk.position.set(tx,baseY+h/2,tz);
+ trunk.castShadow=true;trunk.receiveShadow=true;
+ scene.add(trunk);
+ treeColliders.push({x:tx,z:tz,r:rad*1.25});
+
+ const crowns=2+(i%3===0?1:0);
+ for(let c=0;c<crowns;c++){
+  const cr=1.45+rnd()*1.25;
+  const cm=crownMats[(i+c)%7===0?2:(c%2)];
+  const crown=new THREE.Mesh(displaceCrown(new THREE.IcosahedronGeometry(cr,2),.2),cm);
+  crown.position.set(
+   tx+bendX+(rnd()-.5)*1.2,
+   baseY+h-.8-c*.95+rnd()*.4,
+   tz+bendZ+(rnd()-.5)*1.2
+  );
+  crown.castShadow=true;crown.receiveShadow=true;
+  scene.add(crown);
+ }
+}
+
+// Ferns / Forest Grass: InstancedMesh (320 desktop / 160 mobile) with vertex wind shader driven by scroll-velocity
+const fernCount=mobile?160:320;
+function makeBladeGeometry(){
+ const segs=5,pos=[],nor=[],uvs=[],idx=[];
+ for(let i=0;i<=segs;i++){
+  const t=i/segs,w=(1-t*.88)*.085,y=t*.72,arch=t*t*.18;
+  pos.push(-w,y,arch, w,y,arch);
+  nor.push(0,.35,1, 0,.35,1);
+  uvs.push(0,t, 1,t);
+  if(i<segs){const b=i*2;idx.push(b,b+1,b+2, b+1,b+3,b+2);}
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ g.setIndex(idx);g.computeVertexNormals();return g;
+}
+const windUniforms={uTime:{value:0},uWind:{value:0}};
+const fernMat=new THREE.MeshStandardMaterial({color:0x2d5434,roughness:.74,metalness:.02,side:THREE.DoubleSide,envMapIntensity:.3});
+fernMat.onBeforeCompile=sh=>{
+ sh.uniforms.uTime=windUniforms.uTime;
+ sh.uniforms.uWind=windUniforms.uWind;
+ sh.vertexShader='uniform float uTime;\nuniform float uWind;\n'+sh.vertexShader.replace(
+  '#include <begin_vertex>',
+  `#include <begin_vertex>
+   float hFactor=clamp(position.y/0.72,0.0,1.0);
+   float instPhase=instanceMatrix[3][0]*1.7+instanceMatrix[3][2]*2.1;
+   float gust=sin(uTime*1.8+instPhase)*0.07+uWind*0.32;
+   transformed.x+=gust*hFactor*hFactor;
+   transformed.z+=cos(uTime*1.4+instPhase)*0.05*hFactor*hFactor+uWind*0.18*hFactor*hFactor;`
+ );
+};
+const ferns=new THREE.InstancedMesh(makeBladeGeometry(),fernMat,fernCount);
+ferns.castShadow=false;ferns.receiveShadow=true;
+const dummy=new THREE.Object3D(),fernCol=new THREE.Color();
+for(let i=0;i<fernCount;i++){
+ const a=rnd()*Math.PI*2,r=1.25+Math.pow(rnd(),.75)*12.5;
+ const fx=Math.cos(a)*r,fz=Math.sin(a)*r;
+ dummy.position.set(fx,groundHeightAt(fx,fz)-.02,fz);
+ dummy.rotation.set((rnd()-.5)*.35,rnd()*Math.PI*2,(rnd()-.5)*.25);
+ const sc=.65+rnd()*.95;
+ dummy.scale.set(sc*(.9+rnd()*.4),sc,sc);
+ dummy.updateMatrix();
+ ferns.setMatrixAt(i,dummy.matrix);
+ fernCol.setHSL(.31+(rnd()-.5)*.06,.38+rnd()*.18,.16+rnd()*.12);
+ ferns.setColorAt(i,fernCol);
+}
+ferns.instanceMatrix.needsUpdate=true;
+if(ferns.instanceColor)ferns.instanceColor.needsUpdate=true;
+scene.add(ferns);
+
+// Fog billboard planes (4 FBM planes, opacity <= 0.15)
+const mistTex=makeFbmMistTexture();
+const mistPlanes=[];
+const mistSpecs=[[-3.4,1.9,-3.8,9,4.4,.12],[3.8,2.2,-4.4,10,4.8,.13],[-4.2,2.5,3.2,9.5,4.5,.11],[3.6,1.8,3.6,8.5,4.2,.12]];
+for(const [mx,my,mz,mw,mh,mo] of mistSpecs){
+ const m=new THREE.Mesh(
+  new THREE.PlaneGeometry(mw,mh),
+  new THREE.MeshBasicMaterial({map:mistTex,color:0x9fc2ab,transparent:true,opacity:mo,depthWrite:false,blending:THREE.NormalBlending})
+ );
+ m.position.set(mx,my,mz);scene.add(m);mistPlanes.push(m);
+}
+
+// Light shafts: 6 cones with soft-fresnel shader (alpha = pow(1-|dot(N,V)|,2) * vGrad * noise * .08)
+const shaftUniforms={uTime:{value:0}};
+const shaftMat=new THREE.ShaderMaterial({
+ uniforms:{uTime:shaftUniforms.uTime,uColor:{value:new THREE.Color(0xe6cf96)}},
+ vertexShader:`
+  varying vec3 vN;varying vec3 vV;varying vec2 vUv;
+  void main(){
+   vUv=uv;
+   vec4 mv=modelViewMatrix*vec4(position,1.0);
+   vN=normalize(normalMatrix*normal);
+   vV=normalize(-mv.xyz);
+   gl_Position=projectionMatrix*mv;
+  }`,
+ fragmentShader:`
+  uniform float uTime;uniform vec3 uColor;
+  varying vec3 vN;varying vec3 vV;varying vec2 vUv;
+  void main(){
+   float fres=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.0);
+   float vGrad=smoothstep(0.0,0.26,vUv.y)*(1.0-smoothstep(0.55,1.0,vUv.y));
+   float n=0.78+0.22*sin(vUv.y*10.0-uTime*0.6+vUv.x*6.28318)*cos(vUv.x*12.566+uTime*0.4);
+   float alpha=fres*vGrad*n*0.08;
+   gl_FragColor=vec4(uColor,alpha);
+  }`,
+ transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide
+});
+const shaftSpecs=[
+ [0,5.2,0,1.45,10.5,.09,-.05],
+ [-3.2,5.4,-2.8,1.7,11,.14,.06],
+ [3.4,5.3,-2.4,1.6,10.8,-.11,.05],
+ [-2.6,5.5,2.9,1.5,10.8,.1,-.08],
+ [2.9,5.4,2.5,1.65,11,-.09,-.06],
+ [.4,5.6,-4.6,1.8,11.2,.05,.09]
+];
+for(const [sx,sy,sz,sr,sh,rz,rx] of shaftSpecs){
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(sr,sh,36,1,true),shaftMat);
+ cone.position.set(sx,sy,sz);cone.rotation.set(rx,0,rz);
+ scene.add(cone);
+}
+
+// Pollen: Points <=200 desktop / 80 mobile, round radial-gradient sprite, size .02-.05
+const pollenSprite=makeRadialSprite('rgba(245,230,200,1)','rgba(212,160,23,0.65)');
+const pollenCount=mobile?80:180;
+const pollenGeo=new THREE.BufferGeometry();
+const pollenPos=new Float32Array(pollenCount*3),pollenSeed=new Float32Array(pollenCount);
+for(let i=0;i<pollenCount;i++){
+ const a=rnd()*Math.PI*2,r=.6+rnd()*11;
+ pollenPos[i*3]=Math.cos(a)*r;
+ pollenPos[i*3+1]=.4+rnd()*5.2;
+ pollenPos[i*3+2]=Math.sin(a)*r;
+ pollenSeed[i]=rnd()*6.283;
+}
+pollenGeo.setAttribute('position',new THREE.BufferAttribute(pollenPos,3));
+const pollenMat=new THREE.PointsMaterial({
+ map:pollenSprite,color:0xf5e6c8,size:.042,transparent:true,opacity:.68,
+ blending:THREE.AdditiveBlending,depthWrite:false
+});
+const pollen=new THREE.Points(pollenGeo,pollenMat);
+scene.add(pollen);
+
+// ---------- 2. REALISTIC PERFUME FLACON ----------
+const flacon=new THREE.Group();
+const FLACON_BASE_Y=.41;
+flacon.position.set(0,FLACON_BASE_Y,0);
+scene.add(flacon);
+
+// LatheGeometry glass body (64 segments, computeVertexNormals)
+const glassPts=[
+ new THREE.Vector2(0,0),
+ new THREE.Vector2(.49,0),
+ new THREE.Vector2(.52,.03),
+ new THREE.Vector2(.52,1.04),
+ new THREE.Vector2(.49,1.11),
+ new THREE.Vector2(.18,1.21),
+ new THREE.Vector2(.17,1.42),
+ new THREE.Vector2(.20,1.45),
+ new THREE.Vector2(.20,1.49),
+ new THREE.Vector2(.135,1.49),
+ new THREE.Vector2(.135,1.20),
+ new THREE.Vector2(.438,1.06),
+ new THREE.Vector2(.438,.13),
+ new THREE.Vector2(0,.13)
+];
+const glassGeo=new THREE.LatheGeometry(glassPts,64);
+glassGeo.computeVertexNormals();
+const glassMat=new THREE.MeshPhysicalMaterial({
+ color:0xffffff,
+ transmission:1,
+ ior:1.5,
+ roughness:.05,
+ thickness:1.2,
+ attenuationColor:new THREE.Color(0xf5e6c8),
+ attenuationDistance:1.0,
+ envMapIntensity:1.2,
+ clearcoat:1,
+ clearcoatRoughness:.04,
+ transparent:true,
+ depthWrite:false
+});
+const glassMesh=new THREE.Mesh(glassGeo,glassMat);
+glassMesh.castShadow=true;
+glassMesh.renderOrder=2;
+flacon.add(glassMesh);
+
+// Brass collar & atomizer + dip tube
+const brassMat=new THREE.MeshStandardMaterial({color:0xd8b25a,metalness:1,roughness:.2,envMapIntensity:1.35});
+const collarPts=[
+ new THREE.Vector2(.14,1.47),
+ new THREE.Vector2(.215,1.47),
+ new THREE.Vector2(.215,1.61),
+ new THREE.Vector2(.13,1.61),
+ new THREE.Vector2(.13,1.72),
+ new THREE.Vector2(0,1.72)
+];
+const collarGeo=new THREE.LatheGeometry(collarPts,64);
+collarGeo.computeVertexNormals();
+const collarMesh=new THREE.Mesh(collarGeo,brassMat);
+collarMesh.castShadow=true;
+flacon.add(collarMesh);
+
+const nozzleDot=new THREE.Mesh(
+ new THREE.CylinderGeometry(.018,.018,.03,16),
+ new THREE.MeshStandardMaterial({color:0x14161a,metalness:.6,roughness:.4})
+);
+nozzleDot.rotation.x=Math.PI/2;
+nozzleDot.position.set(0,1.665,.13);
+flacon.add(nozzleDot);
+
+const dipTube=new THREE.Mesh(
+ new THREE.CylinderGeometry(.014,.014,1.32,12),
+ new THREE.MeshPhysicalMaterial({color:0xf5e6c8,transparent:true,opacity:.32,roughness:.15})
+);
+dipTube.position.y=.81;
+dipTube.renderOrder=3;
+flacon.add(dipTube);
+
+// Separate Brass Cap (LatheGeometry, 64 segments, metalness 1 roughness .2)
+const capPts=[
+ new THREE.Vector2(.224,0),
+ new THREE.Vector2(.248,.012),
+ new THREE.Vector2(.248,.42),
+ new THREE.Vector2(.234,.445),
+ new THREE.Vector2(0,.445)
+];
+const capGeo=new THREE.LatheGeometry(capPts,64);
+capGeo.computeVertexNormals();
+const capMesh=new THREE.Mesh(capGeo,brassMat);
+const CAP_REST_Y=1.46;
+capMesh.position.y=CAP_REST_Y;
+capMesh.castShadow=true;
+flacon.add(capMesh);
+
+// Label: PlaneGeometry curved gently onto front glass surface with runtime canvas texture
+const labelTex=makeLabelTexture();
+const labelGeo=new THREE.PlaneGeometry(.54,.52,28,1);
+const lp=labelGeo.attributes.position;
+const labelR=.5235;
+for(let i=0;i<lp.count;i++){
+ const lx=lp.getX(i),ly=lp.getY(i),th=lx/labelR;
+ lp.setXYZ(i,Math.sin(th)*labelR,ly,Math.cos(th)*labelR);
+}
+labelGeo.computeVertexNormals();
+const labelMat=new THREE.MeshStandardMaterial({map:labelTex,roughness:.58,metalness:.05,envMapIntensity:.45});
+const labelMesh=new THREE.Mesh(labelGeo,labelMat);
+labelMesh.position.y=.59;
+labelMesh.renderOrder=5;
+flacon.add(labelMesh);
+
+// ---------- 3. AMBER LIQUID WITH VERLET SPRING-DAMPER SLOSH + WAVE SHADER + BUBBLES + SPRAY ----------
+const LIQ_R=.426,LIQ_H=.74,LIQ_CENTER_Y=.52;
+const liquidGeo=new THREE.CylinderGeometry(LIQ_R,LIQ_R,LIQ_H,48,14,false);
+const liqPosAttr=liquidGeo.attributes.position;
+const liqCount=liqPosAttr.count;
+const liqX0=new Float32Array(liqCount),liqY0=new Float32Array(liqCount),liqZ0=new Float32Array(liqCount),liqW=new Float32Array(liqCount);
+for(let i=0;i<liqCount;i++){
+ liqX0[i]=liqPosAttr.getX(i);
+ liqY0[i]=liqPosAttr.getY(i);
+ liqZ0[i]=liqPosAttr.getZ(i);
+ const t=Math.min(1,Math.max(0,(liqY0[i]+LIQ_H/2)/LIQ_H));
+ liqW[i]=t*t;
+}
+const liqDisp=new Float32Array(liqCount),liqVel=new Float32Array(liqCount);
+const K_SPRING=40,C_DAMP=3;
+
+const liqWaveUniforms={uTime:{value:0},uWaveAmp:{value:.003}};
+const liquidMat=new THREE.MeshPhysicalMaterial({
+ color:0xf5b82e,
+ transmission:.95,
+ ior:1.33,
+ roughness:.02,
+ thickness:.8,
+ attenuationColor:new THREE.Color(0xd4a017),
+ attenuationDistance:.5,
+ envMapIntensity:1.5,
+ emissive:new THREE.Color(0x9a6206),
+ emissiveIntensity:.14,
+ side:THREE.DoubleSide
+});
+liquidMat.onBeforeCompile=sh=>{
+ sh.uniforms.uTime=liqWaveUniforms.uTime;
+ sh.uniforms.uWaveAmp=liqWaveUniforms.uWaveAmp;
+ sh.vertexShader='uniform float uTime;\nuniform float uWaveAmp;\n'+sh.vertexShader.replace(
+  '#include <begin_vertex>',
+  `#include <begin_vertex>
+   float topMask=smoothstep(0.0,${(LIQ_H*.5).toFixed(3)},position.y);
+   transformed.y+=topMask*uWaveAmp*(sin(position.x*18.0+uTime*3.6)*cos(position.z*18.0-uTime*3.1));`
+ );
+};
+const liquidMesh=new THREE.Mesh(liquidGeo,liquidMat);
+liquidMesh.position.y=LIQ_CENTER_Y;
+liquidMesh.renderOrder=3;
+flacon.add(liquidMesh);
+
+// Bubbles inside liquid (Points <= 50, rise along y, respawn at bottom, size .01-.03, additive)
+const bubbleCount=mobile?24:48;
+const bubbleGeo=new THREE.BufferGeometry();
+const bubblePos=new Float32Array(bubbleCount*3),bubbleSpd=new Float32Array(bubbleCount);
+function respawnBubble(i,randomY){
+ const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*(LIQ_R*.84);
+ bubblePos[i*3]=Math.cos(a)*r;
+ bubblePos[i*3+1]=randomY?(-LIQ_H/2+rnd()*LIQ_H*.9):(-LIQ_H/2+.02+rnd()*.05);
+ bubblePos[i*3+2]=Math.sin(a)*r;
+ bubbleSpd[i]=.08+rnd()*.16;
+}
+for(let i=0;i<bubbleCount;i++)respawnBubble(i,true);
+bubbleGeo.setAttribute('position',new THREE.BufferAttribute(bubblePos,3));
+const bubbleMat=new THREE.PointsMaterial({
+ map:pollenSprite,color:0xffe49c,size:.022,transparent:true,opacity:.78,
+ blending:THREE.AdditiveBlending,depthWrite:false
+});
+const bubbles=new THREE.Points(bubbleGeo,bubbleMat);
+bubbles.position.y=LIQ_CENTER_Y;
+bubbles.renderOrder=4;
+flacon.add(bubbles);
+
+// Spray ("Пшик") particles at section 03
+const sprayCount=mobile?64:128;
+const sprayGeo=new THREE.BufferGeometry();
+const sprayPos=new Float32Array(sprayCount*3),sprayVel=new Float32Array(sprayCount*3),sprayLife=new Float32Array(sprayCount),sprayMax=new Float32Array(sprayCount);
+sprayGeo.setAttribute('position',new THREE.BufferAttribute(sprayPos,3));
+sprayGeo.setAttribute('aLife',new THREE.BufferAttribute(sprayLife,1));
+const spraySprite=makeRadialSprite('rgba(245,230,200,0.95)','rgba(245,230,200,0.4)');
+const sprayMat=new THREE.ShaderMaterial({
+ uniforms:{uMap:{value:spraySprite},uScale:{value:innerHeight*.5}},
+ vertexShader:`
+  attribute float aLife;varying float vLife;uniform float uScale;
+  void main(){
+   vLife=aLife;
+   vec4 mv=modelViewMatrix*vec4(position,1.0);
+   gl_PointSize=clamp((0.032+0.026*(1.0-aLife))*uScale/max(0.4,-mv.z),1.5,24.0);
+   gl_Position=projectionMatrix*mv;
+  }`,
+ fragmentShader:`
+  uniform sampler2D uMap;varying float vLife;
+  void main(){
+   vec4 t=texture2D(uMap,gl_PointCoord);
+   float a=t.a*smoothstep(0.0,0.2,vLife)*smoothstep(1.0,0.25,1.0-vLife)*0.72;
+   gl_FragColor=vec4(vec3(0.96,0.90,0.78),a);
+  }`,
+ transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+});
+const sprayPoints=new THREE.Points(sprayGeo,sprayMat);
+sprayPoints.frustumCulled=false;
+scene.add(sprayPoints);
+
+const nozzleWorld=new THREE.Vector3();
+let sprayCursor=0;
+function emitSprayBurst(n){
+ nozzleDot.getWorldPosition(nozzleWorld);
+ for(let k=0;k<n;k++){
+  const i=(sprayCursor++)%sprayCount;
+  sprayPos[i*3]=nozzleWorld.x+(rnd()-.5)*.02;
+  sprayPos[i*3+1]=nozzleWorld.y+(rnd()-.5)*.02;
+  sprayPos[i*3+2]=nozzleWorld.z+.02;
+  const spread=.55+rnd()*.85,ang=rnd()*Math.PI*2;
+  sprayVel[i*3]=Math.cos(ang)*spread*.55+(rnd()-.5)*.2;
+  sprayVel[i*3+1]=.65+rnd()*1.05;
+  sprayVel[i*3+2]=.95+rnd()*1.35+Math.sin(ang)*spread*.35;
+  sprayMax[i]=.65+rnd()*.65;
+  sprayLife[i]=1;
+ }
+}
+
+// ---------- LIGHTING ----------
+scene.add(new THREE.HemisphereLight(0x4b6e58,0x0b130e,.85));
+
+const moonKey=new THREE.SpotLight(0xf5e6c8,52,28,Math.PI/5,.65,1.4);
+moonKey.position.set(3.2,8.4,3.4);
+moonKey.target.position.set(0,1.1,0);
+moonKey.castShadow=true;
+moonKey.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
+moonKey.shadow.bias=-.0002;
+scene.add(moonKey,moonKey.target);
+
+const amberBack=new THREE.SpotLight(0xd4a017,28,14,Math.PI/4,.8,1.5);
+amberBack.position.set(-2.4,2.8,-2.8);
+amberBack.target.position.set(0,1.0,0);
+scene.add(amberBack,amberBack.target);
+
+const forestRim=new THREE.DirectionalLight(0x7aa889,.65);
+forestRim.position.set(-5,6,2);
+scene.add(forestRim);
+
+const liquidGlow=new THREE.PointLight(0xd4a017,2.2,4.2,2);
+liquidGlow.position.set(0,1.05,-.2);
+scene.add(liquidGlow);
+
+// ---------- 7. POST-PROCESSING ----------
+const gradeShader={
+ uniforms:{tDiffuse:{value:null},uTime:{value:0}},
+ vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+ fragmentShader:`
+  uniform sampler2D tDiffuse;uniform float uTime;varying vec2 vUv;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+  void main(){
+   vec3 c=texture2D(tDiffuse,vUv).rgb;
+   float l=dot(c,vec3(0.2126,0.7152,0.0722));
+   c=mix(vec3(l),c,0.9);
+   c+=vec3(0.004,0.015,0.009)*(1.0-smoothstep(0.0,0.34,l));
+   c=mix(c,c*vec3(1.07,1.01,0.90),smoothstep(0.35,0.95,l)*0.42);
+   vec2 d=vUv-0.5;
+   c*=1.0-0.30*smoothstep(0.18,0.82,length(d)*1.22);
+   float gr=(hash(vUv*vec2(1280.0,720.0)+fract(uTime)*97.0)-0.5)*0.03;
+   c=clamp(c+gr,0.0,1.0);
+   gl_FragColor=vec4(c,1.0);
+  }`
+};
+
+let composer=null,bloomPass=null,gradePass=null;
+if(!mobile){
+ composer=new EffectComposer(renderer);
+ composer.addPass(new RenderPass(scene,camera));
+ bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.4,.6,1.1);
+ composer.addPass(bloomPass);
+ gradePass=new ShaderPass(gradeShader);
+ composer.addPass(gradePass);
+ composer.addPass(new OutputPass());
+}
+
+// ---------- 4. CAMERA PATH & SCROLL ----------
+const curve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(.45,3.15,4.85),
+ new THREE.Vector3(2.25,1.72,2.45),
+ new THREE.Vector3(-1.85,1.82,2.35),
+ new THREE.Vector3(-2.45,2.10,2.85),
+ new THREE.Vector3(1.25,2.32,4.65)
+]);
+
+const clamp01=x=>Math.min(1,Math.max(0,x));
+const ss6=(a,b,x)=>{const t=clamp01((x-a)/(b-a));return t*t*t*(t*(t*6-15)+10);};
+
+function safeCameraPos(pos){
+ for(let i=0;i<treeColliders.length;i++){
+  const tc=treeColliders[i],dx=pos.x-tc.x,dz=pos.z-tc.z,d=Math.hypot(dx,dz),minD=tc.r+.65;
+  if(d<minD&&d>1e-4){pos.x=tc.x+dx/d*minD;pos.z=tc.z+dz/d*minD;}
+ }
+ const minY=Math.max(.5,groundHeightAt(pos.x,pos.z)+.5);
+ if(pos.y<minY)pos.y=minY;
+ return pos;
+}
+
+const paneDefs=[
+ [document.getElementById('p-hero'),0,.18,true,false],
+ [document.getElementById('p-s1'),.18,.38,false,false],
+ [document.getElementById('p-s2'),.38,.60,false,false],
+ [document.getElementById('p-s3'),.60,.80,false,false],
+ [document.getElementById('p-s4'),.80,1,false,true]
+];
+
+let target=0,p=0,prevP=0,scrollVel=0,sloshEnergy=0,wasInSpray=false;
+function syncTarget(){
+ const max=document.documentElement.scrollHeight-innerHeight;
+ target=max>0?clamp01(scrollY/max):0;
+}
+addEventListener('scroll',syncTarget,{passive:true});
+syncTarget();
+
+// ---------- FOREST AUDIO (WIND + DISTANT BIRDS + WATER DROPS, ZERO TIMERS) ----------
+let actx=null,master=null,muted=true,nextBirdFrame=180,nextDropFrame=120,lastSection=0;
+function initAudio(){
+ if(actx)return;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ actx=new AC();
+ master=actx.createGain();master.gain.value=0;master.connect(actx.destination);
+
+ const len=actx.sampleRate*3,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);
+ let last=0;
+ for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.03*w)/1.03;d[i]=last*2.6;}
+
+ const windSrc=actx.createBufferSource();windSrc.buffer=buf;windSrc.loop=true;
+ const windBp=actx.createBiquadFilter();windBp.type='bandpass';windBp.frequency.value=340;windBp.Q.value=1.6;
+ const lfo=actx.createOscillator();lfo.frequency.value=.13;
+ const lfoGain=actx.createGain();lfoGain.gain.value=130;
+ lfo.connect(lfoGain).connect(windBp.frequency);lfo.start();
+ const windGain=actx.createGain();windGain.gain.value=.55;
+ windSrc.connect(windBp).connect(windGain).connect(master);windSrc.start();
+
+ const lowSrc=actx.createBufferSource();lowSrc.buffer=buf;lowSrc.loop=true;
+ const lowLp=actx.createBiquadFilter();lowLp.type='lowpass';lowLp.frequency.value=150;
+ const lowGain=actx.createGain();lowGain.gain.value=.35;
+ lowSrc.connect(lowLp).connect(lowGain).connect(master);lowSrc.start();
+}
+function playWaterDrop(){
+ if(!actx||muted)return;
+ const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+ o.type='sine';
+ o.frequency.setValueAtTime(860+Math.random()*220,t);
+ o.frequency.exponentialRampToValueAtTime(1380+Math.random()*260,t+.09);
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.linearRampToValueAtTime(.07,t+.012);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+ o.connect(g).connect(master);o.start(t);o.stop(t+.24);
+}
+function playDistantBird(){
+ if(!actx||muted)return;
+ const t=actx.currentTime;
+ for(let n=0;n<2;n++){
+  const t0=t+n*.18,o=actx.createOscillator(),g=actx.createGain();
+  o.type='sine';
+  const f0=2300+Math.random()*450;
+  o.frequency.setValueAtTime(f0,t0);
+  o.frequency.exponentialRampToValueAtTime(f0*1.24,t0+.06);
+  o.frequency.exponentialRampToValueAtTime(f0*.92,t0+.15);
+  g.gain.setValueAtTime(.0001,t0);
+  g.gain.linearRampToValueAtTime(.022,t0+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+.16);
+  o.connect(g).connect(master);o.start(t0);o.stop(t0+.17);
+ }
+}
+const muteBtn=document.getElementById('mute');
+muteBtn.addEventListener('click',()=>{
+ initAudio();
+ if(!actx)return;
+ if(actx.state==='suspended')actx.resume();
+ muted=!muted;
+ master.gain.cancelScheduledValues(actx.currentTime);
+ master.gain.setTargetAtTime(muted?0:.08,actx.currentTime,.18);
+ muteBtn.textContent=muted?'звук: выкл':'звук: вкл';
+ muteBtn.setAttribute('aria-pressed',String(!muted));
+});
+addEventListener('pointerdown',()=>{initAudio();if(actx&&!muted&&actx.state==='suspended')actx.resume();},{once:true});
+
+// ---------- SIMULATION & RENDER LOOP (SINGLE rAF, LERP .08) ----------
+let lastTime=performance.now(),elapsed=0,frameCount=0;
+const lookTarget=new THREE.Vector3();
+
+function stepSlosh(dt,scrollAccel,tiltAngle){
+ const driveX=scrollAccel*26+Math.sin(tiltAngle)*5.5;
+ const driveZ=scrollAccel*14;
+ const rippleDrive=Math.abs(scrollAccel)*18;
+ let energySum=0;
+ for(let i=0;i<liqCount;i++){
+  const w=liqW[i];
+  if(w<.001)continue;
+  const nx=liqX0[i]/LIQ_R,nz=liqZ0[i]/LIQ_R,rr=Math.min(1,Math.hypot(nx,nz));
+  const input=(driveX*nx+driveZ*nz+rippleDrive*Math.cos(rr*7-elapsed*7))*w;
+  const x=liqDisp[i],v=liqVel[i];
+  const a=-K_SPRING*x-C_DAMP*v+input;
+  // Verlet integration with wall boundary collision
+  const nextX=x+v*dt+.5*a*dt*dt;
+  const nextA=-K_SPRING*nextX-C_DAMP*v+input;
+  let nextV=v+.5*(a+nextA)*dt;
+  const maxWall=.135*(1-.2*rr)*w;
+  let clampedX=nextX;
+  if(clampedX>maxWall){clampedX=maxWall;nextV*=-.42;}
+  else if(clampedX<-maxWall){clampedX=-maxWall;nextV*=-.42;}
+  liqDisp[i]=clampedX;
+  liqVel[i]=nextV;
+  const meniscus=rr>.85?Math.pow((rr-.85)/.15,2)*.012*w:0;
+  let px=liqX0[i]+clampedX*.08*nx;
+  let pz=liqZ0[i]+clampedX*.08*nz;
+  const pr=Math.hypot(px,pz);
+  if(pr>LIQ_R*1.005){const s=(LIQ_R*1.005)/pr;px*=s;pz*=s;}
+  liqPosAttr.setXYZ(i,px,liqY0[i]+clampedX+meniscus,pz);
+  energySum+=clampedX*clampedX+nextV*nextV*.01;
+ }
+ sloshEnergy=Math.sqrt(energySum/liqCount);
+ liqWaveUniforms.uWaveAmp.value=.0025+Math.min(.018,sloshEnergy*.35);
+ liqPosAttr.needsUpdate=true;
+ if(sloshEnergy>.00015||frameCount<4)liquidGeo.computeVertexNormals();
+}
+
+function stepBubblesAndSpray(dt){
+ for(let i=0;i<bubbleCount;i++){
+  bubblePos[i*3+1]+=bubbleSpd[i]*dt*(1+sloshEnergy*8);
+  bubblePos[i*3]+=Math.sin(elapsed*2.4+i)*.0006;
+  if(bubblePos[i*3+1]>LIQ_H/2-.03)respawnBubble(i,false);
+ }
+ bubbleGeo.attributes.position.needsUpdate=true;
+
+ let liveSpray=0;
+ for(let i=0;i<sprayCount;i++){
+  if(sprayLife[i]<=0)continue;
+  liveSpray++;
+  sprayLife[i]=Math.max(0,sprayLife[i]-dt/sprayMax[i]);
+  sprayPos[i*3]+=sprayVel[i*3]*dt;
+  sprayPos[i*3+1]+=sprayVel[i*3+1]*dt;
+  sprayPos[i*3+2]+=sprayVel[i*3+2]*dt;
+  sprayVel[i*3]*=.95;
+  sprayVel[i*3+1]=sprayVel[i*3+1]*.95-.28*dt;
+  sprayVel[i*3+2]*=.95;
+ }
+ sprayGeo.attributes.position.needsUpdate=true;
+ sprayGeo.attributes.aLife.needsUpdate=true;
+ sprayPoints.visible=liveSpray>0;
+ return liveSpray;
+}
+
+let activeSprayCount=0,currentCapLift=0;
+
+function updateScene(dt){
+ p+=(target-p)*.08;
+ const dp=p-prevP;
+ prevP=p;
+ const rawVel=dp/Math.max(.008,dt);
+ scrollVel+=(rawVel-scrollVel)*.22;
+
+ // Camera along CatmullRomCurve3 with terrain & tree safety checks
+ const camPos=safeCameraPos(curve.getPoint(clamp01(p)));
+ camera.position.copy(camPos);
+
+ const entryLift=(1-ss6(.02,.24,p))*.65;
+ lookTarget.set(0,1.22+entryLift,0);
+ camera.lookAt(lookTarget);
+
+ // Bottle disassembly (section 02 & 03)
+ const dis=ss6(.36,.48,p)*(1-ss6(.74,.86,p));
+ const tilt=ss6(.38,.50,p)*(1-ss6(.62,.74,p));
+ currentCapLift=dis*.66;
+ capMesh.position.y=CAP_REST_Y+currentCapLift;
+ capMesh.rotation.y=dis*.85;
+ flacon.rotation.z=-.15*tilt;
+ flacon.rotation.x=.05*tilt;
+ flacon.rotation.y=Math.sin(p*Math.PI*1.6)*.28;
+
+ // Spray trigger in section 03 (p in [0.60, 0.78])
+ const inSpray=p>.60&&p<.79;
+ if(inSpray&&!wasInSpray)emitSprayBurst(mobile?40:80);
+ if(inSpray&&Math.abs(dp)>.0006)emitSprayBurst(mobile?6:12);
+ wasInSpray=inSpray;
+
+ // Physics & particles
+ stepSlosh(dt,scrollVel,flacon.rotation.z);
+ activeSprayCount=stepBubblesAndSpray(dt);
+
+ windUniforms.uTime.value=elapsed;
+ windUniforms.uWind.value=Math.max(-1.2,Math.min(1.2,scrollVel*1.4));
+ shaftUniforms.uTime.value=elapsed;
+ liqWaveUniforms.uTime.value=elapsed;
+ if(gradePass)gradePass.uniforms.uTime.value=elapsed;
+
+ const imp=1+Math.min(3,Math.abs(scrollVel)*3.5);
+ for(let i=0;i<pollenCount;i++){
+  pollenPos[i*3+1]+=.0016*imp;
+  if(pollenPos[i*3+1]>5.6)pollenPos[i*3+1]=.35;
+  pollenPos[i*3]+=Math.sin(elapsed*.7+pollenSeed[i])*.0012*imp;
+  pollenPos[i*3+2]+=Math.cos(elapsed*.6+pollenSeed[i])*.0012*imp;
+ }
+ pollenGeo.attributes.position.needsUpdate=true;
+
+ for(let i=0;i<mistPlanes.length;i++){
+  mistPlanes[i].quaternion.copy(camera.quaternion);
+ }
+
+ // DOM panes: smootherstep fades, translateY <= 12px
+ let sec=0;
+ for(let i=0;i<paneDefs.length;i++){
+  const [el,a,b,isFirst,isLast]=paneDefs[i];
+  const fadeIn=isFirst?1:ss6(a,a+.05,p);
+  const fadeOut=isLast?1:(1-ss6(b-.05,b,p));
+  const o=fadeIn*fadeOut;
+  el.style.opacity=o.toFixed(3);
+  el.style.transform='translateY('+((1-o)*10).toFixed(1)+'px)';
+  el.style.pointerEvents=o>.5?'auto':'none';
+  if(o>.5)sec=i;
+ }
+ if(sec!==lastSection){lastSection=sec;playWaterDrop();}
+ if(!muted&&actx){
+  if(frameCount>=nextBirdFrame){playDistantBird();nextBirdFrame=frameCount+260+Math.floor(Math.random()*220);}
+  if(frameCount>=nextDropFrame){playWaterDrop();nextDropFrame=frameCount+190+Math.floor(Math.random()*180);}
+ }
+}
+
+function renderNow(){
+ if(composer)composer.render();
+ else renderer.render(scene,camera);
+}
+
+function loop(now){
+ requestAnimationFrame(loop);
+ if(document.hidden){lastTime=now;return;}
+ const dt=Math.min(.033,Math.max(.004,(now-lastTime)/1000));
+ lastTime=now;elapsed+=dt;frameCount++;
+ updateScene(dt);
+ renderNow();
+}
+
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+ if(composer)composer.setSize(innerWidth,innerHeight);
+ sprayMat.uniforms.uScale.value=innerHeight*.5;
+});
+
+window.__nocturneDebug=()=>{
+ let minCamY=99,minTreeClearance=99;
+ for(let i=0;i<240;i++){
+  const pt=safeCameraPos(curve.getPoint(i/239));
+  if(pt.y<minCamY)minCamY=pt.y;
+  for(const tc of treeColliders){
+   const cl=Math.hypot(pt.x-tc.x,pt.z-tc.z)-tc.r;
+   if(cl<minTreeClearance)minTreeClearance=cl;
+  }
+ }
+ const res=performance.getEntriesByType('resource').filter(r=>!r.name.includes('cdn.jsdelivr.net')&&!r.name.includes('fonts.googleapis.com')&&!r.name.includes('fonts.gstatic.com'));
+ return {
+  inFrameP:+p.toFixed(3),
+  trees:treeCount,
+  ferns:fernCount,
+  shafts:shaftSpecs.length,
+  mistPlanes:mistPlanes.length,
+  pollen:pollenCount,
+  bubbles:bubbleCount,
+  minCamY:+minCamY.toFixed(2),
+  minTreeClearance:+minTreeClearance.toFixed(2),
+  sloshEnergy:+sloshEnergy.toFixed(5),
+  capLift:+currentCapLift.toFixed(3),
+  sprayActive:activeSprayCount,
+  networkAssets:res.length,
+  customCursor:getComputedStyle(document.body).cursor==='none',
+  settingsPanel:document.querySelectorAll('aside,select,input[type=range]').length>0
+ };
+};
+
+if(reduce){
+ document.body.classList.add('static');
+}else{
+ updateScene(.016);
+ renderNow();
+ requestAnimationFrame(loop);
+}
+</script>
 </body>
 </html>
