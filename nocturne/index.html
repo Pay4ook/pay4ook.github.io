@@ -533,6 +533,38 @@ for(let r=0;r<5;r++){
  root.castShadow=true;root.receiveShadow=true;scene.add(root);
 }
 
+// NOCTURNE packaging: dark boxes with gold foil print standing in the grass behind the flacon
+function makeBoxTexture(){
+ const W=512,H=800,c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d');
+ x.fillStyle='#14161a';x.fillRect(0,0,W,H);
+ x.strokeStyle='#c9a24f';x.lineWidth=3;x.strokeRect(28,28,W-56,H-56);
+ x.textAlign='center';
+ x.fillStyle='#c9a24f';x.font='500 22px "JetBrains Mono",monospace';x.fillText('EXTRAIT DE PARFUM',W/2,128);
+ x.fillStyle='#f5e6c8';x.font='800 92px "Inter Tight",sans-serif';x.fillText('NOCTURNE',W/2,392);
+ x.fillStyle='#c9a24f';x.font='italic 600 56px "Cormorant Garamond",Georgia,serif';x.fillText('Nuit de Forêt',W/2,472);
+ x.fillRect(W/2-60,530,120,2);
+ x.fillStyle='#c9a24f';x.font='500 24px "JetBrains Mono",monospace';x.fillText('50 ML · PARIS',W/2,700);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+const boxSideMat=new THREE.MeshStandardMaterial({color:0x17191d,roughness:.5,metalness:.08,envMapIntensity:.5});
+const boxFrontMat=new THREE.MeshStandardMaterial({map:makeBoxTexture(),roughness:.45,metalness:.1,envMapIntensity:.5});
+const boxMats=[boxSideMat,boxSideMat,boxSideMat,boxSideMat,boxFrontMat,boxSideMat];
+// [x, z, width, height, depth, rotationY, lying] — two upright, one lying on its side
+const boxSpecs=[[-1.35,-1.45,.6,.94,.22,.35,false],[1.45,-1.7,.66,1.0,.24,-.55,false],[.55,-1.25,.6,.94,.22,.9,true]];
+for(const [bx,bz,bw,bh,bd,ry,lying] of boxSpecs){
+ const box=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),boxMats);
+ const gy=groundHeightAt(bx,bz);
+ if(lying){
+  box.position.set(bx,gy+bw/2-.01,bz);
+  box.rotation.set(0,ry,Math.PI/2);
+ }else{
+  box.position.set(bx,gy+bh/2-.02,bz);
+  box.rotation.set((stumpRng()-.5)*.06,ry,(stumpRng()-.5)*.06);
+ }
+ box.castShadow=true;box.receiveShadow=true;scene.add(box);
+}
+
 function displaceCrown(geo,amt){
  // Weld vertices by position before computing normals: smooth shading gives soft foliage clouds instead of faceted blocks
  geo.deleteAttribute('normal');geo.deleteAttribute('uv');
@@ -613,23 +645,27 @@ for(let i=0;i<treeCount;i++){
  }
 }
 
-// Grass: volumetric blades (3 height segments, base width .06 -> tip .015, quadratic-bezier bend); 600 desktop / 300 mobile
-// instances within radius 1-5 of the stump; bend in the vertex shader by height (time*1.2 + scroll velocity)
-const fernCount=mobile?350:700;
+// Grass: lush volumetric blades; each blade = two crossed tapered quads (4 height segments, base .08 -> pointed tip, bezier bend);
+// 900 desktop / 400 mobile instances in clumps within radius 1-6 of the stump; darker root -> lighter tip; sway by time + scroll velocity
+const fernCount=mobile?400:900;
 const BLADE_H=.33;
 function makeBladeGeometry(){
  const rows=4,pos=[],nor=[],uvs=[],aT=[],idx=[];
- const y1=BLADE_H*.5,z1=.02,y2=BLADE_H,z2=.09;
- for(let r=0;r<=rows;r++){
-  const t=r/rows,s=1-t;
-  const y=2*s*t*y1+t*t*y2;
-  const z=2*s*t*z1+t*t*z2;
-  const w=.02+.06*s;
-  pos.push(-w/2,y,z, w/2,y,z);
-  nor.push(0,0,1, 0,0,1);
-  uvs.push(0,t, 1,t);
-  aT.push(t,t);
-  if(r<rows){const b=r*2;idx.push(b,b+1,b+2, b+1,b+3,b+2);}
+ const y1=BLADE_H*.5,z1=.03,y2=BLADE_H,z2=.14;
+ for(let pl=0;pl<2;pl++){
+  const ang=pl*Math.PI/2,ca=Math.cos(ang),sa=Math.sin(ang),base=pos.length/3;
+  for(let r=0;r<=rows;r++){
+   const t=r/rows,s=1-t;
+   const y=2*s*t*y1+t*t*y2;
+   const z=2*s*t*z1+t*t*z2;
+   const w=.08*Math.pow(1-Math.pow(t,1.6),.8);
+   const x0=-w/2,x1=w/2;
+   pos.push(x0*ca-z*sa,y,x0*sa+z*ca, x1*ca-z*sa,y,x1*sa+z*ca);
+   nor.push(0,0,1, 0,0,1);
+   uvs.push(0,t, 1,t);
+   aT.push(t,t);
+   if(r<rows){const b=base+r*2;idx.push(b,b+1,b+2, b+1,b+3,b+2);}
+  }
  }
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
@@ -639,27 +675,37 @@ function makeBladeGeometry(){
  g.setIndex(idx);g.computeVertexNormals();return g;
 }
 const windUniforms={uTime:{value:0},uWind:{value:0}};
-const fernMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,metalness:.02,side:THREE.DoubleSide,envMapIntensity:.5});
+const fernMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75,metalness:.02,side:THREE.DoubleSide,envMapIntensity:.3});
 fernMat.onBeforeCompile=sh=>{
  sh.uniforms.uTime=windUniforms.uTime;
  sh.uniforms.uWind=windUniforms.uWind;
- sh.vertexShader='attribute float aT;\nuniform float uTime;\nuniform float uWind;\n'+sh.vertexShader.replace(
+ sh.vertexShader='attribute float aT;\nuniform float uTime;\nuniform float uWind;\nvarying float vT;\n'+sh.vertexShader.replace(
   '#include <begin_vertex>',
   `#include <begin_vertex>
+   vT=aT;
    float t2=aT*aT;
    float instPhase=instanceMatrix[3][0]*2.5+instanceMatrix[3][2]*1.7;
    float sway=sin(uTime*1.3+instPhase)*0.05+sin(uTime*2.9+instPhase*1.3)*0.012;
    transformed.x+=(sway+uWind*0.22)*t2;
    transformed.z+=(cos(uTime*1.1+instPhase)*0.025+uWind*0.12)*t2;`
  );
+ sh.fragmentShader='varying float vT;\n'+sh.fragmentShader.replace(
+  '#include <color_fragment>',
+  '#include <color_fragment>\n diffuseColor.rgb*=mix(0.55,1.18,vT);'
+ );
 };
 const ferns=new THREE.InstancedMesh(makeBladeGeometry(),fernMat,fernCount);
 ferns.castShadow=false;ferns.receiveShadow=true;
 const bladePalette=[0x2a4a1f,0x5a6a2f,0x8b6914,0xa0522d,0x6b4423].map(hex=>new THREE.Color(hex));
 const dummy=new THREE.Object3D(),bladeCol=new THREE.Color();
-for(let i=0;i<fernCount;i++){
+// Clump centres: blades grow in tufts instead of an even scatter
+const clumpCount=Math.round(fernCount/5),clumpXZ=new Float32Array(clumpCount*2);
+for(let c=0;c<clumpCount;c++){
  const a=rnd()*Math.PI*2,r=1+Math.sqrt(rnd())*5;
- const fx=Math.cos(a)*r,fz=Math.sin(a)*r;
+ clumpXZ[c*2]=Math.cos(a)*r;clumpXZ[c*2+1]=Math.sin(a)*r;
+}
+for(let i=0;i<fernCount;i++){
+ const c=i%clumpCount,fx=clumpXZ[c*2]+(rnd()-.5)*.5,fz=clumpXZ[c*2+1]+(rnd()-.5)*.5;
  dummy.position.set(fx,groundHeightAt(fx,fz)-.01,fz);
  dummy.rotation.set((rnd()-.5)*.25,rnd()*Math.PI*2,(rnd()-.5)*.25);
  const sc=.6+rnd()*.9,hy=(.2+rnd()*.25)/BLADE_H;
