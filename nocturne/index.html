@@ -203,6 +203,7 @@ import {Pass} from 'three/addons/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile=innerWidth<900;
@@ -517,44 +518,49 @@ scene.add(stump);
 const rootMat=barkMat;
 for(let r=0;r<5;r++){
  const a=(r/5)*Math.PI*2+(stumpRng()-.5)*.6;
- const len=.6+stumpRng()*.3;
- const geo=new THREE.CylinderGeometry(.025,.07,len,8,3);
+ const len=.45+stumpRng()*.2;
+ const geo=new THREE.CylinderGeometry(.02,.065,len,8,3);
  const rp=geo.attributes.position;
  const rvc=new Float32Array(rp.count*3);
  for(let k=0;k<rp.count;k++){rvc[k*3]=.5;rvc[k*3+1]=.4;rvc[k*3+2]=.3;}
  geo.setAttribute('color',new THREE.BufferAttribute(rvc,3));
- const rootR=.8+len*.25;
+ const rootR=.8+len*.2;
  const rx=Math.cos(a)*rootR,rz=Math.sin(a)*rootR;
- const dir=new THREE.Vector3(Math.cos(a),-.18,Math.sin(a)).normalize();
+ const dir=new THREE.Vector3(Math.cos(a),-.32,Math.sin(a)).normalize();
  const root=new THREE.Mesh(geo,rootMat);
  root.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
- root.position.set(rx+dir.x*len*.5,groundHeightAt(rx,rz)+.07+dir.y*len*.5,rz+dir.z*len*.5);
+ root.position.set(rx+dir.x*len*.5,groundHeightAt(rx,rz)-.02+dir.y*len*.5,rz+dir.z*len*.5);
  root.castShadow=true;root.receiveShadow=true;scene.add(root);
 }
 
 function displaceCrown(geo,amt){
- const p=geo.attributes.position;
+ // Weld vertices by position before computing normals: smooth shading gives soft foliage clouds instead of faceted blocks
+ geo.deleteAttribute('normal');geo.deleteAttribute('uv');
+ geo=mergeVertices(geo);
+ const p=geo.attributes.position,uv=new Float32Array(p.count*2);
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
   const f=1+amt*(Math.sin(x*2.7+y*2.1)*Math.cos(z*2.5)+.5*Math.sin(x*5.3-z*4.7));
   p.setXYZ(i,x*f,y*(.76+(f-1)*.5),z*f);
  }
- geo.computeVertexNormals();return geo;
+ geo.computeVertexNormals();
+ for(let i=0;i<p.count;i++){
+  uv[i*2]=Math.atan2(p.getZ(i),p.getX(i))/6.28318+.5;
+  uv[i*2+1]=.5-p.getY(i);
+ }
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ return geo;
 }
 
-// Forest depth: 70 desktop / 30 mobile trunks, radius 6-25, height 10-16; 12-sided ridged-fbm trunks, 2-3 branches, 4-6 crowns each
+// Forest depth: 70 desktop / 30 mobile trunks, radius 7.2-25, height 10-16; 12-sided ridged-fbm trunks, 2-3 branches, 5-8 soft crowns each
 const treeCount=mobile?30:70;
 const treeColliders=[];
 const barkN=makeNoise2D(4242);
-// Autumn crown palette: dark green #3a5a2f -> amber #8b6914 -> orange-brown #a0522d
-const crownStops=[new THREE.Color(0x3a5a2f),new THREE.Color(0x8b6914),new THREE.Color(0xa0522d)];
-const crownPalette=Array.from({length:7},(_,k)=>{
- const t=k/6,c=new THREE.Color();
- return t<.5?c.copy(crownStops[0]).lerp(crownStops[1],t*2):c.copy(crownStops[1]).lerp(crownStops[2],(t-.5)*2);
-}).map(col=>new THREE.MeshStandardMaterial({map:FT,color:col,roughness:.86,metalness:.02,envMapIntensity:.25}));
+// Autumn crown palette: dark green #3a5a2f, olive #6a7a3f, orange #a0622d, brown #8b4513 (random per crown)
+const crownPalette=[0x3a5a2f,0x6a7a3f,0xa0622d,0x8b4513].map(hex=>new THREE.MeshStandardMaterial({map:FT,color:hex,roughness:.86,metalness:.02,envMapIntensity:.25}));
 for(let i=0;i<treeCount;i++){
  const ang=i/treeCount*Math.PI*2+(rnd()-.5)*.16;
- const dist=6+rnd()*19;
+ const dist=7.2+rnd()*17.8;
  const tx=Math.cos(ang)*dist,tz=Math.sin(ang)*dist;
  const h=10+rnd()*6,rad=.16+rnd()*.14;
  const tGeo=new THREE.CylinderGeometry(rad*.66,rad*1.14,h,12,16);
@@ -592,15 +598,15 @@ for(let i=0;i<treeCount;i++){
   bm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(Math.cos(ba),.6,Math.sin(ba)).normalize());
   bm.castShadow=true;scene.add(bm);
  }
- const crowns=4+Math.floor(rnd()*3);
+ const crowns=5+Math.floor(rnd()*4);
  for(let c=0;c<crowns;c++){
-  const cr=.6+rnd()*.6;
+  const cr=.5+rnd()*.8;
   const cm=crownPalette[Math.floor(rnd()*crownPalette.length)];
-  const crown=new THREE.Mesh(displaceCrown(new THREE.IcosahedronGeometry(cr,2),.26),cm);
+  const crown=new THREE.Mesh(displaceCrown(new THREE.IcosahedronGeometry(cr,3),.15),cm);
   crown.position.set(
-   tx+bendX+(rnd()-.5)*2.4,
-   baseY+h*(.74+rnd()*.28)-c*.22,
-   tz+bendZ+(rnd()-.5)*2.4
+   tx+bendX+(rnd()-.5)*1.6,
+   baseY+h*(.78+rnd()*.22)+(rnd()-.5)*1.2,
+   tz+bendZ+(rnd()-.5)*1.6
   );
   crown.castShadow=true;crown.receiveShadow=true;
   scene.add(crown);
@@ -609,16 +615,16 @@ for(let i=0;i<treeCount;i++){
 
 // Grass: volumetric blades (3 height segments, base width .06 -> tip .015, quadratic-bezier bend); 600 desktop / 300 mobile
 // instances within radius 1-5 of the stump; bend in the vertex shader by height (time*1.2 + scroll velocity)
-const fernCount=mobile?300:600;
+const fernCount=mobile?350:700;
 const BLADE_H=.33;
 function makeBladeGeometry(){
- const rows=3,pos=[],nor=[],uvs=[],aT=[],idx=[];
+ const rows=4,pos=[],nor=[],uvs=[],aT=[],idx=[];
  const y1=BLADE_H*.5,z1=.02,y2=BLADE_H,z2=.09;
  for(let r=0;r<=rows;r++){
   const t=r/rows,s=1-t;
   const y=2*s*t*y1+t*t*y2;
   const z=2*s*t*z1+t*t*z2;
-  const w=.015+.045*s;
+  const w=.02+.06*s;
   pos.push(-w/2,y,z, w/2,y,z);
   nor.push(0,0,1, 0,0,1);
   uvs.push(0,t, 1,t);
@@ -641,26 +647,26 @@ fernMat.onBeforeCompile=sh=>{
   '#include <begin_vertex>',
   `#include <begin_vertex>
    float t2=aT*aT;
-   float instPhase=instanceMatrix[3][0]*3.0+instanceMatrix[3][2]*1.7+position.x*3.0;
-   float sway=sin(uTime*1.2+instPhase)*0.04+sin(uTime*2.7+instPhase*1.3)*0.012;
+   float instPhase=instanceMatrix[3][0]*2.5+instanceMatrix[3][2]*1.7;
+   float sway=sin(uTime*1.3+instPhase)*0.05+sin(uTime*2.9+instPhase*1.3)*0.012;
    transformed.x+=(sway+uWind*0.22)*t2;
    transformed.z+=(cos(uTime*1.1+instPhase)*0.025+uWind*0.12)*t2;`
  );
 };
 const ferns=new THREE.InstancedMesh(makeBladeGeometry(),fernMat,fernCount);
 ferns.castShadow=false;ferns.receiveShadow=true;
-const bladePalette=[new THREE.Color(0x2a4a1f),new THREE.Color(0x8b6914),new THREE.Color(0xa0522d)];
+const bladePalette=[0x2a4a1f,0x5a6a2f,0x8b6914,0xa0522d,0x6b4423].map(hex=>new THREE.Color(hex));
 const dummy=new THREE.Object3D(),bladeCol=new THREE.Color();
 for(let i=0;i<fernCount;i++){
- const a=rnd()*Math.PI*2,r=1+Math.sqrt(rnd())*4;
+ const a=rnd()*Math.PI*2,r=1+Math.sqrt(rnd())*5;
  const fx=Math.cos(a)*r,fz=Math.sin(a)*r;
  dummy.position.set(fx,groundHeightAt(fx,fz)-.01,fz);
  dummy.rotation.set((rnd()-.5)*.25,rnd()*Math.PI*2,(rnd()-.5)*.25);
- const sc=.7+rnd()*.7,hy=(.25+rnd()*.15)/BLADE_H;
+ const sc=.6+rnd()*.9,hy=(.2+rnd()*.25)/BLADE_H;
  dummy.scale.set(sc,sc*hy,sc);
  dummy.updateMatrix();
  ferns.setMatrixAt(i,dummy.matrix);
- const u=rnd()*2,k=Math.min(1,Math.floor(u));
+ const u=rnd()*4,k=Math.min(3,Math.floor(u));
  bladeCol.copy(bladePalette[k]).lerp(bladePalette[k+1],u-k);
  ferns.setColorAt(i,bladeCol);
 }
@@ -807,9 +813,9 @@ const glassMat=new THREE.MeshPhysicalMaterial({
  attenuationColor:new THREE.Color(0xf0d8a8),
  attenuationDistance:1.2,
  specularIntensity:1,
- envMapIntensity:1.4,
+ envMapIntensity:1.8,
  clearcoat:1,
- clearcoatRoughness:.05,
+ clearcoatRoughness:.03,
  normalMap:dewNormal,
  normalScale:new THREE.Vector2(.35,.35),
  transparent:true,
@@ -821,7 +827,7 @@ glassMesh.renderOrder=2;
 flacon.add(glassMesh);
 
 // Brass collar & atomizer + dip tube
-const brassMat=new THREE.MeshPhysicalMaterial({color:0xb8863c,metalness:1,roughness:.28,anisotropy:.6,envMapIntensity:1.5});
+const brassMat=new THREE.MeshPhysicalMaterial({color:0xb8863c,metalness:1,roughness:.22,anisotropy:.6,envMapIntensity:1.5});
 const collarPts=[
  new THREE.Vector2(.14,1.47),
  new THREE.Vector2(.215,1.47),
@@ -1007,8 +1013,8 @@ const canopyFill=new THREE.DirectionalLight(0xe6cfae,4.5);
 canopyFill.position.set(3,8,5);
 scene.add(canopyFill);
 
-const moonKey=new THREE.SpotLight(0xffd9a0,170,28,.35,1,2);
-moonKey.position.set(3.2,8.4,3.4);
+const moonKey=new THREE.SpotLight(0xffd9a0,120,28,.35,.8,2);
+moonKey.position.set(3,7,3);
 moonKey.target.position.set(0,1.1,0);
 moonKey.castShadow=true;
 moonKey.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
@@ -1025,6 +1031,11 @@ dustUniforms.uLightDir.value.subVectors(moonKey.target.position,moonKey.position
 const liquidGlow=new THREE.PointLight(0xd4a017,2.2,4.2,2);
 liquidGlow.position.set(0,1.05,-.2);
 scene.add(liquidGlow);
+
+// Specular kick at the flacon: bright white highlights on the glass and a hot spot on the brass cap
+const flaconKick=new THREE.PointLight(0xfff0d0,7,7,2);
+flaconKick.position.set(0,2,2.5);
+scene.add(flaconKick);
 
 // ---------- 5. CAUSTICS, WET PUDDLE (REFLECTOR WITH RIPPLE) ----------
 let causticT=0;
