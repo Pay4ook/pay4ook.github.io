@@ -13,7 +13,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{
-  --forest:#0a1410;
+  --forest:#1a1410;
   --moss:#1a2e1f;
   --amber:#d4a017;
   --gold:#c9a24f;
@@ -248,8 +248,8 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x3c3b28);
-scene.fog=new THREE.FogExp2(0x3c3b28,.06);
+scene.background=new THREE.Color(0x1a1410);
+scene.fog=new THREE.FogExp2(0x1a1410,.05);
 
 const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,70);
 
@@ -314,9 +314,10 @@ function makeGroundTextures(){
   const damp=n.fbm(nx*.7+4,ny*.7+2,3);
   const hv=Math.min(1,Math.max(0,moss*.55+roots*.35+leaf*.1));
   h[y*S+xx]=hv;
-  let r=16+moss*24,g=32+moss*44,b=20+moss*22;
-  if(leaf>.78){const a=(leaf-.78)/.22;r+=a*58;g+=a*28;b-=a*4;}
-  if(roots>.58){const a=(roots-.58)/.42;r=r*(1-a)+48*a;g=g*(1-a)+35*a;b=b*(1-a)+22*a;}
+  // Autumn floor: moss #2a4a1f, fallen leaves #8b6914, needles #5a3d2b
+  let r=22+moss*22,g=38+moss*38,b=14+moss*18;
+  if(leaf>.78){const a=(leaf-.78)/.22;r=r*(1-a)+139*a;g=g*(1-a)+105*a;b=b*(1-a)+20*a;}
+  if(roots>.58){const a=(roots-.58)/.42;r=r*(1-a)+90*a;g=g*(1-a)+61*a;b=b*(1-a)+43*a;}
   const wet=Math.max(0,(damp-.46)*1.7);
   const pd=Math.abs(y/S-(.5+.12*Math.sin(xx/S*Math.PI*2)));
   if(pd<.04){const pm=(1-pd/.04)*(.65+.35*damp);r=r*(1-pm)+(86+moss*22)*pm;g=g*(1-pm)+(72+moss*18)*pm;b=b*(1-pm)+(46+moss*10)*pm;}
@@ -332,7 +333,7 @@ function makeGroundTextures(){
  const nr=makeRng(441);
  for(let i=0;i<1800;i++){
   const px=nr()*S,py=nr()*S,ang=nr()*Math.PI*2,len=4+nr()*11;
-  x.strokeStyle=i%5===0?'rgba(142,98,38,0.34)':'rgba(46,66,38,0.36)';
+  x.strokeStyle=i%5===0?'rgba(139,105,20,0.36)':'rgba(90,61,43,0.38)';
   x.lineWidth=i%17===0?2.1:.9;
   if(i===0)x.putImageData(im,0,0);
   x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(ang)*len,py+Math.sin(ang)*len);x.stroke();
@@ -372,9 +373,11 @@ function makeFoliageTexture(){
  const x=c.getContext('2d'),im=x.createImageData(S,S);
  for(let y=0;y<S;y++)for(let xx=0;xx<S;xx++){
   const f=n.fbm(xx/S*10,y/S*10,4),sp=n.vn(xx/S*22,y/S*22);
-  let r=18+f*26,g=38+f*52,b=22+f*26;
-  if(sp>.8){const a=(sp-.8)/.2;r+=a*72;g+=a*36;b-=a*4;}
-  const k=(y*S+xx)*4;im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=255;
+  // Neutral leafy detail map: the autumn colour comes from the material colour
+  let v=150+f*80;
+  if(sp>.8){v+=((sp-.8)/.2)*60;}
+  v=Math.min(255,v);
+  const k=(y*S+xx)*4;im.data[k]=v;im.data[k+1]=v*.97;im.data[k+2]=v*.9;im.data[k+3]=255;
  }
  x.putImageData(im,0,0);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.colorSpace=THREE.SRGBColorSpace;return t;
@@ -514,18 +517,18 @@ scene.add(stump);
 const rootMat=barkMat;
 for(let r=0;r<5;r++){
  const a=(r/5)*Math.PI*2+(stumpRng()-.5)*.6;
- const len=.8+stumpRng()*.4;
- const geo=new THREE.CylinderGeometry(.03,.085,len,8,3);
+ const len=.6+stumpRng()*.3;
+ const geo=new THREE.CylinderGeometry(.025,.07,len,8,3);
  const rp=geo.attributes.position;
  const rvc=new Float32Array(rp.count*3);
  for(let k=0;k<rp.count;k++){rvc[k*3]=.5;rvc[k*3+1]=.4;rvc[k*3+2]=.3;}
  geo.setAttribute('color',new THREE.BufferAttribute(rvc,3));
- const rootR=.82+len*.3;
+ const rootR=.8+len*.25;
  const rx=Math.cos(a)*rootR,rz=Math.sin(a)*rootR;
- const dir=new THREE.Vector3(Math.cos(a),.22,Math.sin(a)).normalize();
+ const dir=new THREE.Vector3(Math.cos(a),-.18,Math.sin(a)).normalize();
  const root=new THREE.Mesh(geo,rootMat);
  root.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
- root.position.set(rx+dir.x*len*.5,groundHeightAt(rx,rz)+.03+dir.y*len*.5,rz+dir.z*len*.5);
+ root.position.set(rx+dir.x*len*.5,groundHeightAt(rx,rz)+.07+dir.y*len*.5,rz+dir.z*len*.5);
  root.castShadow=true;root.receiveShadow=true;scene.add(root);
 }
 
@@ -539,11 +542,16 @@ function displaceCrown(geo,amt){
  geo.computeVertexNormals();return geo;
 }
 
-// Forest depth: 70 desktop / 30 mobile trunks, radius 6-25, height 10-16; 12-sided ridged-fbm trunks, 2-3 branches, 3-5 crowns each
+// Forest depth: 70 desktop / 30 mobile trunks, radius 6-25, height 10-16; 12-sided ridged-fbm trunks, 2-3 branches, 4-6 crowns each
 const treeCount=mobile?30:70;
 const treeColliders=[];
 const barkN=makeNoise2D(4242);
-const crownPalette=[0x162c1c,0x35521f,0x7a5712,0xa2652a,0x8f4a1c,0x4a3a1c].map(hex=>new THREE.MeshStandardMaterial({map:FT,color:hex,roughness:.86,metalness:.02,envMapIntensity:.25}));
+// Autumn crown palette: dark green #3a5a2f -> amber #8b6914 -> orange-brown #a0522d
+const crownStops=[new THREE.Color(0x3a5a2f),new THREE.Color(0x8b6914),new THREE.Color(0xa0522d)];
+const crownPalette=Array.from({length:7},(_,k)=>{
+ const t=k/6,c=new THREE.Color();
+ return t<.5?c.copy(crownStops[0]).lerp(crownStops[1],t*2):c.copy(crownStops[1]).lerp(crownStops[2],(t-.5)*2);
+}).map(col=>new THREE.MeshStandardMaterial({map:FT,color:col,roughness:.86,metalness:.02,envMapIntensity:.25}));
 for(let i=0;i<treeCount;i++){
  const ang=i/treeCount*Math.PI*2+(rnd()-.5)*.16;
  const dist=6+rnd()*19;
@@ -584,32 +592,33 @@ for(let i=0;i<treeCount;i++){
   bm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(Math.cos(ba),.6,Math.sin(ba)).normalize());
   bm.castShadow=true;scene.add(bm);
  }
- const crowns=3+Math.floor(rnd()*3);
+ const crowns=4+Math.floor(rnd()*3);
  for(let c=0;c<crowns;c++){
-  const cr=.8+rnd()*.7;
+  const cr=.6+rnd()*.6;
   const cm=crownPalette[Math.floor(rnd()*crownPalette.length)];
-  const crown=new THREE.Mesh(displaceCrown(new THREE.IcosahedronGeometry(cr,2),.2),cm);
+  const crown=new THREE.Mesh(displaceCrown(new THREE.IcosahedronGeometry(cr,2),.26),cm);
   crown.position.set(
-   tx+bendX+(rnd()-.5)*2.2,
-   baseY+h*(.78+rnd()*.2)-c*.35,
-   tz+bendZ+(rnd()-.5)*2.2
+   tx+bendX+(rnd()-.5)*2.4,
+   baseY+h*(.74+rnd()*.28)-c*.22,
+   tz+bendZ+(rnd()-.5)*2.4
   );
   crown.castShadow=true;crown.receiveShadow=true;
   scene.add(crown);
  }
 }
 
-// Grass: realistic blades, 6-row quad bent along a quadratic bezier (wide base, narrow tip); 600 desktop / 200 mobile; sway by time + scroll impulse
-const fernCount=mobile?200:600;
-const BLADE_H=.27;
+// Grass: volumetric blades (3 height segments, base width .06 -> tip .015, quadratic-bezier bend); 600 desktop / 300 mobile
+// instances within radius 1-5 of the stump; bend in the vertex shader by height (time*1.2 + scroll velocity)
+const fernCount=mobile?300:600;
+const BLADE_H=.33;
 function makeBladeGeometry(){
- const rows=6,pos=[],nor=[],uvs=[],aT=[],idx=[];
+ const rows=3,pos=[],nor=[],uvs=[],aT=[],idx=[];
  const y1=BLADE_H*.5,z1=.02,y2=BLADE_H,z2=.09;
  for(let r=0;r<=rows;r++){
   const t=r/rows,s=1-t;
   const y=2*s*t*y1+t*t*y2;
   const z=2*s*t*z1+t*t*z2;
-  const w=.06*Math.pow(s,.65)+.004;
+  const w=.015+.045*s;
   pos.push(-w/2,y,z, w/2,y,z);
   nor.push(0,0,1, 0,0,1);
   uvs.push(0,t, 1,t);
@@ -632,26 +641,26 @@ fernMat.onBeforeCompile=sh=>{
   '#include <begin_vertex>',
   `#include <begin_vertex>
    float t2=aT*aT;
-   float instPhase=instanceMatrix[3][0]*1.7+instanceMatrix[3][2]*2.1;
-   float sway=sin(uTime*1.7+instPhase)*0.045+sin(uTime*3.3+instPhase*1.3)*0.015;
+   float instPhase=instanceMatrix[3][0]*3.0+instanceMatrix[3][2]*1.7+position.x*3.0;
+   float sway=sin(uTime*1.2+instPhase)*0.04+sin(uTime*2.7+instPhase*1.3)*0.012;
    transformed.x+=(sway+uWind*0.22)*t2;
-   transformed.z+=(cos(uTime*1.3+instPhase)*0.03+uWind*0.12)*t2;`
+   transformed.z+=(cos(uTime*1.1+instPhase)*0.025+uWind*0.12)*t2;`
  );
 };
 const ferns=new THREE.InstancedMesh(makeBladeGeometry(),fernMat,fernCount);
 ferns.castShadow=false;ferns.receiveShadow=true;
-const bladePalette=[new THREE.Color(0x1a2e1f),new THREE.Color(0x8b6914),new THREE.Color(0xb5762a),new THREE.Color(0x3d2817)];
+const bladePalette=[new THREE.Color(0x2a4a1f),new THREE.Color(0x8b6914),new THREE.Color(0xa0522d)];
 const dummy=new THREE.Object3D(),bladeCol=new THREE.Color();
 for(let i=0;i<fernCount;i++){
- const a=rnd()*Math.PI*2,r=1.25+Math.pow(rnd(),1.6)*8.5;
+ const a=rnd()*Math.PI*2,r=1+Math.sqrt(rnd())*4;
  const fx=Math.cos(a)*r,fz=Math.sin(a)*r;
  dummy.position.set(fx,groundHeightAt(fx,fz)-.01,fz);
  dummy.rotation.set((rnd()-.5)*.25,rnd()*Math.PI*2,(rnd()-.5)*.25);
- const sc=.8+rnd()*.5;
- dummy.scale.set(sc*(.85+rnd()*.3),sc,sc);
+ const sc=.7+rnd()*.7,hy=(.25+rnd()*.15)/BLADE_H;
+ dummy.scale.set(sc,sc*hy,sc);
  dummy.updateMatrix();
  ferns.setMatrixAt(i,dummy.matrix);
- const u=rnd()*3,k=Math.min(2,Math.floor(u));
+ const u=rnd()*2,k=Math.min(1,Math.floor(u));
  bladeCol.copy(bladePalette[k]).lerp(bladePalette[k+1],u-k);
  ferns.setColorAt(i,bladeCol);
 }
@@ -666,7 +675,7 @@ const mistSpecs=[[-3.4,1.9,-3.8,9,4.4,.12],[3.8,2.2,-4.4,10,4.8,.13],[-4.2,2.5,3
 for(const [mx,my,mz,mw,mh,mo] of mistSpecs){
  const m=new THREE.Mesh(
   new THREE.PlaneGeometry(mw,mh),
-  new THREE.MeshBasicMaterial({map:mistTex,color:0x9fc2ab,transparent:true,opacity:mo,depthWrite:false,blending:THREE.NormalBlending})
+  new THREE.MeshBasicMaterial({map:mistTex,color:0x8a7358,transparent:true,opacity:mo,depthWrite:false,blending:THREE.NormalBlending})
  );
  m.position.set(mx,my,mz);scene.add(m);mistPlanes.push(m);
 }
@@ -674,7 +683,7 @@ for(const [mx,my,mz,mw,mh,mo] of mistSpecs){
 // Mobile fallback only (desktop uses the volumetric raymarch pass): 4 soft cones, alpha <= .06
 const shaftUniforms={uTime:{value:0}};
 const shaftMat=new THREE.ShaderMaterial({
- uniforms:{uTime:shaftUniforms.uTime,uColor:{value:new THREE.Color(0xe6cf96)}},
+ uniforms:{uTime:shaftUniforms.uTime,uColor:{value:new THREE.Color(0xffd9a0)}},
  vertexShader:`
   varying vec3 vN;varying vec3 vV;varying vec2 vUv;
   void main(){
@@ -991,7 +1000,12 @@ function emitSprayBurst(n){
 }
 
 // ---------- LIGHTING ----------
-scene.add(new THREE.HemisphereLight(0x1e3a2c,0x0a1410,.5));
+scene.add(new THREE.HemisphereLight(0x3a4a3f,0x1a1410,.9));
+
+// Canopy fill: soft warm-neutral directional from the moon side so crowns, trunks and grass read their autumn colours against the dark fog
+const canopyFill=new THREE.DirectionalLight(0xe6cfae,4.5);
+canopyFill.position.set(3,8,5);
+scene.add(canopyFill);
 
 const moonKey=new THREE.SpotLight(0xffd9a0,170,28,.35,1,2);
 moonKey.position.set(3.2,8.4,3.4);
@@ -1070,7 +1084,7 @@ const volShader={
   uLightPosV:{value:new THREE.Vector3()},uLightDirV:{value:new THREE.Vector3(0,-1,0)},
   uLightColor:{value:new THREE.Color(0xffd9a0)},uLightI:{value:170},
   uCosOuter:{value:Math.cos(.35)},uCosInner:{value:1},
-  uDensity:{value:.05},uScatter:{value:14},uG:{value:.7},uTime:{value:0},
+  uDensity:{value:.05},uScatter:{value:11},uG:{value:.7},uTime:{value:0},
   uDof:{value:0},uFocus:{value:4}
  },
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
@@ -1163,7 +1177,7 @@ const gradeShader={
    float lum=dot(c,vec3(0.2126,0.7152,0.0722));
    float ws=1.0-smoothstep(0.0,0.45,lum);
    float wh=smoothstep(0.55,1.0,lum);
-   c+=vec3(0.078,0.188,0.165)*0.22*ws;
+   c+=vec3(0.165,0.120,0.078)*0.22*ws;
    c=mix(c,c*vec3(0.910,0.753,0.478)*1.12,wh*0.35);
    c*=1.0-0.35*smoothstep(0.2,0.85,r);
    float gr=(hash(vUv*vec2(1280.0,720.0)+fract(uTime)*97.0)-0.5)*0.025;
