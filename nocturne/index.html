@@ -129,6 +129,7 @@ header .brand{
   color:rgba(245,230,200,.72);
 }
 
+#p-s1{justify-content:flex-end;padding-bottom:11vh}
 #space{height:500vh}
 
 body.static #space,body.static #gl{display:none}
@@ -248,8 +249,8 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x0a1410);
-scene.fog=new THREE.FogExp2(0x0a1410,.055);
+scene.background=new THREE.Color(0x143329);
+scene.fog=new THREE.FogExp2(0x143329,.06);
 
 const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,70);
 
@@ -470,11 +471,6 @@ stone.position.set(0,.28,0);stone.castShadow=true;stone.receiveShadow=true;scene
 
 // Trees: 40 desktop / 20 mobile, radius 8-18 around flacon, 8-sided displaced trunks + 2-3 icosahedron crowns
 const barkMat=new THREE.MeshStandardMaterial({map:BT.albedo,normalMap:BT.normal,normalScale:new THREE.Vector2(1.4,1.4),roughness:.9,metalness:.02,envMapIntensity:.22,vertexColors:true});
-const crownMats=[
- new THREE.MeshStandardMaterial({map:FT,color:0x8fb08a,roughness:.86,metalness:.02,envMapIntensity:.25}),
- new THREE.MeshStandardMaterial({map:FT,color:0x72966e,roughness:.88,metalness:.02,envMapIntensity:.25}),
- new THREE.MeshStandardMaterial({map:FT,color:0xb88b4a,roughness:.85,metalness:.02,envMapIntensity:.25})
-];
 
 function displaceCrown(geo,amt){
  const p=geo.attributes.position;
@@ -486,21 +482,25 @@ function displaceCrown(geo,amt){
  geo.computeVertexNormals();return geo;
 }
 
-const treeCount=mobile?20:40;
+// Forest depth: 70 desktop / 30 mobile trunks, radius 6-25, height 10-16; 12-sided ridged-fbm trunks, 2-3 branches, 3-5 crowns each
+const treeCount=mobile?30:70;
 const treeColliders=[];
+const barkN=makeNoise2D(4242);
+const crownPalette=[0x07130d,0x0c1c13,0x12271a,0x2e2a12,0x5c4514,0x7e5016].map(hex=>new THREE.MeshStandardMaterial({map:FT,color:hex,roughness:.92,metalness:.02,envMapIntensity:.1}));
 for(let i=0;i<treeCount;i++){
- const ang=i/treeCount*Math.PI*2+(rnd()-.5)*.14;
- const dist=8+rnd()*10;
+ const ang=i/treeCount*Math.PI*2+(rnd()-.5)*.16;
+ const dist=6+rnd()*19;
  const tx=Math.cos(ang)*dist,tz=Math.sin(ang)*dist;
- const h=8+rnd()*6,rad=.15+rnd()*.2;
- const tGeo=new THREE.CylinderGeometry(rad*.66,rad*1.14,h,8,14);
+ const h=10+rnd()*6,rad=.16+rnd()*.14;
+ const tGeo=new THREE.CylinderGeometry(rad*.66,rad*1.14,h,12,16);
  const tp=tGeo.attributes.position;
  const bendX=(rnd()-.5)*.55,bendZ=(rnd()-.5)*.55,ph=rnd()*6.28;
  for(let k=0;k<tp.count;k++){
   const vx=tp.getX(k),vy=tp.getY(k),vz=tp.getZ(k);
   const yn=(vy+h/2)/h;
   const flare=yn<.14?(1+(.14-yn)*2.2):1;
-  const gnarl=1+Math.sin(vy*2.6+ph)*.07+Math.cos(Math.atan2(vz,vx)*3+vy*1.8)*.06;
+  const rv=barkN.ridged(yn*h*.35+ph,Math.atan2(vz,vx)*.9+ph,4);
+  const gnarl=1+(rv-.5)*.22;
   tp.setXYZ(k,vx*flare*gnarl+bendX*yn*yn,vy,vz*flare*gnarl+bendZ*yn*yn);
  }
  tGeo.computeVertexNormals();
@@ -516,78 +516,110 @@ for(let i=0;i<treeCount;i++){
  trunk.castShadow=true;trunk.receiveShadow=true;
  scene.add(trunk);
  treeColliders.push({x:tx,z:tz,r:rad*1.25});
- for(let b=0;b<2;b++){
-  const bl=1.3+rnd()*1.1,br=rad*.42;
+ const branches=2+Math.floor(rnd()*2);
+ for(let b=0;b<branches;b++){
+  const bl=1+rnd(),br=.03+rnd()*.03;
   const bg=new THREE.CylinderGeometry(br*.5,br,bl,6,1);
   bg.translate(0,bl/2,0);
   const ba=rnd()*Math.PI*2;
   const bm=new THREE.Mesh(bg,barkMat);
-  bm.position.set(tx+Math.cos(ba)*rad*.6,baseY+h*(.55+rnd()*.25),tz+Math.sin(ba)*rad*.6);
-  bm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(Math.cos(ba)*.9,.55,Math.sin(ba)*.9).normalize());
+  bm.position.set(tx+Math.cos(ba)*rad*.6,baseY+h*(.6+rnd()*.25),tz+Math.sin(ba)*rad*.6);
+  bm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(Math.cos(ba),.6,Math.sin(ba)).normalize());
   bm.castShadow=true;scene.add(bm);
  }
-
- const crowns=2+(i%3===0?1:0);
+ const crowns=3+Math.floor(rnd()*3);
  for(let c=0;c<crowns;c++){
-  const cr=1.45+rnd()*1.25;
-  const cm=crownMats[(i+c)%7===0?2:(c%2)];
+  const cr=.8+rnd()*.7;
+  const cm=crownPalette[Math.floor(rnd()*crownPalette.length)];
   const crown=new THREE.Mesh(displaceCrown(new THREE.IcosahedronGeometry(cr,2),.2),cm);
   crown.position.set(
-   tx+bendX+(rnd()-.5)*1.2,
-   baseY+h-.8-c*.95+rnd()*.4,
-   tz+bendZ+(rnd()-.5)*1.2
+   tx+bendX+(rnd()-.5)*2.2,
+   baseY+h*(.78+rnd()*.2)-c*.35,
+   tz+bendZ+(rnd()-.5)*2.2
   );
   crown.castShadow=true;crown.receiveShadow=true;
   scene.add(crown);
  }
+ // Low hanging boughs on the inner-ring trees: dark canopy masses leaning into the clearing
+ if(dist<10.2){
+  const boughs=dist<8?2:1;
+  for(let b=0;b<boughs;b++){
+   const cr=1.05+rnd()*.5;
+   const cm=crownPalette[Math.floor(rnd()*3)];
+   const bough=new THREE.Mesh(displaceCrown(new THREE.IcosahedronGeometry(cr,2),.24),cm);
+   const inb=.2+rnd()*.14,sa=(b?1:-1)*(.25+rnd()*.35);
+   const cr2=dist*(1-inb);
+   bough.position.set(
+    Math.cos(ang+sa)*cr2,
+    baseY+Math.max(4.7,h*(.43+rnd()*.09))+b*.55,
+    Math.sin(ang+sa)*cr2
+   );
+   bough.castShadow=true;bough.receiveShadow=true;
+   scene.add(bough);
+  }
+ }
 }
+// Wide framing canopy: dark boughs hanging into the top-right of the wide shots (as in the night-forest reference)
+[[1.85,4.55,-3.0,1.55,0], [3.35,5.15,-2.5,1.4,1], [0.8,5.35,-3.6,1.3,2], [-4.1,5.15,-2.5,1.35,1]].forEach(([cx,cy,cz,cr,ci])=>{
+ const bc=new THREE.Mesh(displaceCrown(new THREE.IcosahedronGeometry(cr,2),.24),crownPalette[ci]);
+ bc.position.set(cx,cy,cz);bc.castShadow=true;bc.receiveShadow=true;scene.add(bc);
+});
 
-// Ferns / Forest Grass: InstancedMesh (320 desktop / 160 mobile) with vertex wind shader driven by scroll-velocity
-const fernCount=mobile?160:320;
+// Grass: realistic blades, 6-row quad bent along a quadratic bezier (wide base, narrow tip); 600 desktop / 200 mobile; sway by time + scroll impulse
+const fernCount=mobile?200:600;
+const BLADE_H=.30;
 function makeBladeGeometry(){
- const segs=5,pos=[],nor=[],uvs=[],idx=[];
- for(let i=0;i<=segs;i++){
-  const t=i/segs,w=(1-t*.88)*.085,y=t*.72,arch=t*t*.18;
-  pos.push(-w,y,arch, w,y,arch);
-  nor.push(0,.35,1, 0,.35,1);
+ const rows=6,pos=[],nor=[],uvs=[],aT=[],idx=[];
+ const y1=BLADE_H*.5,z1=.02,y2=BLADE_H,z2=.09;
+ for(let r=0;r<=rows;r++){
+  const t=r/rows,s=1-t;
+  const y=2*s*t*y1+t*t*y2;
+  const z=2*s*t*z1+t*t*z2;
+  const w=.06*Math.pow(s,.65)+.004;
+  pos.push(-w/2,y,z, w/2,y,z);
+  nor.push(0,0,1, 0,0,1);
   uvs.push(0,t, 1,t);
-  if(i<segs){const b=i*2;idx.push(b,b+1,b+2, b+1,b+3,b+2);}
+  aT.push(t,t);
+  if(r<rows){const b=r*2;idx.push(b,b+1,b+2, b+1,b+3,b+2);}
  }
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
  g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ g.setAttribute('aT',new THREE.Float32BufferAttribute(aT,1));
  g.setIndex(idx);g.computeVertexNormals();return g;
 }
 const windUniforms={uTime:{value:0},uWind:{value:0}};
-const fernMat=new THREE.MeshStandardMaterial({color:0x2d5434,roughness:.74,metalness:.02,side:THREE.DoubleSide,envMapIntensity:.3});
+const fernMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,metalness:.02,side:THREE.DoubleSide,envMapIntensity:.5});
 fernMat.onBeforeCompile=sh=>{
  sh.uniforms.uTime=windUniforms.uTime;
  sh.uniforms.uWind=windUniforms.uWind;
- sh.vertexShader='uniform float uTime;\nuniform float uWind;\n'+sh.vertexShader.replace(
+ sh.vertexShader='attribute float aT;\nuniform float uTime;\nuniform float uWind;\n'+sh.vertexShader.replace(
   '#include <begin_vertex>',
   `#include <begin_vertex>
-   float hFactor=clamp(position.y/0.72,0.0,1.0);
+   float t2=aT*aT;
    float instPhase=instanceMatrix[3][0]*1.7+instanceMatrix[3][2]*2.1;
-   float gust=sin(uTime*1.8+instPhase)*0.07+uWind*0.32;
-   transformed.x+=gust*hFactor*hFactor;
-   transformed.z+=cos(uTime*1.4+instPhase)*0.05*hFactor*hFactor+uWind*0.18*hFactor*hFactor;`
+   float sway=sin(uTime*1.7+instPhase)*0.045+sin(uTime*3.3+instPhase*1.3)*0.015;
+   transformed.x+=(sway+uWind*0.22)*t2;
+   transformed.z+=(cos(uTime*1.3+instPhase)*0.03+uWind*0.12)*t2;`
  );
 };
 const ferns=new THREE.InstancedMesh(makeBladeGeometry(),fernMat,fernCount);
 ferns.castShadow=false;ferns.receiveShadow=true;
-const dummy=new THREE.Object3D(),fernCol=new THREE.Color();
+const bladePalette=[new THREE.Color(0x13271b),new THREE.Color(0x2a4a2c),new THREE.Color(0x7a5c16),new THREE.Color(0xb5762a),new THREE.Color(0x3d2817)];
+const dummy=new THREE.Object3D(),bladeCol=new THREE.Color();
 for(let i=0;i<fernCount;i++){
- const a=rnd()*Math.PI*2,r=1.25+Math.pow(rnd(),.75)*12.5;
+ const a=rnd()*Math.PI*2,r=1.15+Math.pow(rnd(),1.75)*9.9;
  const fx=Math.cos(a)*r,fz=Math.sin(a)*r;
- dummy.position.set(fx,groundHeightAt(fx,fz)-.02,fz);
- dummy.rotation.set((rnd()-.5)*.35,rnd()*Math.PI*2,(rnd()-.5)*.25);
- const sc=.65+rnd()*.95;
- dummy.scale.set(sc*(.9+rnd()*.4),sc,sc);
+ dummy.position.set(fx,groundHeightAt(fx,fz)-.01,fz);
+ dummy.rotation.set((rnd()-.5)*.25,rnd()*Math.PI*2,(rnd()-.5)*.25);
+ const sc=.8+rnd()*.5;
+ dummy.scale.set(sc*(.85+rnd()*.3),sc,sc);
  dummy.updateMatrix();
  ferns.setMatrixAt(i,dummy.matrix);
- fernCol.setHSL(.31+(rnd()-.5)*.06,.38+rnd()*.18,.16+rnd()*.12);
- ferns.setColorAt(i,fernCol);
+ const u=rnd()*4,k=Math.min(3,Math.floor(u));
+ bladeCol.copy(bladePalette[k]).lerp(bladePalette[k+1],u-k);
+ ferns.setColorAt(i,bladeCol);
 }
 ferns.instanceMatrix.needsUpdate=true;
 if(ferns.instanceColor)ferns.instanceColor.needsUpdate=true;
@@ -600,7 +632,7 @@ const mistSpecs=[[-3.4,1.9,-3.8,9,4.4,.12],[3.8,2.2,-4.4,10,4.8,.13],[-4.2,2.5,3
 for(const [mx,my,mz,mw,mh,mo] of mistSpecs){
  const m=new THREE.Mesh(
   new THREE.PlaneGeometry(mw,mh),
-  new THREE.MeshBasicMaterial({map:mistTex,color:0x9fc2ab,transparent:true,opacity:mo,depthWrite:false,blending:THREE.NormalBlending})
+  new THREE.MeshBasicMaterial({map:mistTex,color:0x5f8f7c,transparent:true,opacity:mo*.6,depthWrite:false,blending:THREE.NormalBlending})
  );
  m.position.set(mx,my,mz);scene.add(m);mistPlanes.push(m);
 }
@@ -827,12 +859,12 @@ const K_SPRING=40,C_DAMP=3;
 
 const liqWaveUniforms={uTime:{value:0},uWaveAmp:{value:.003}};
 const liquidMat=new THREE.MeshPhysicalMaterial({
- color:0xffc060,
+ color:0xffb650,
  transmission:.96,
  ior:1.33,
  roughness:.02,
  thickness:.9,
- attenuationColor:new THREE.Color(0xe6aa45),
+ attenuationColor:new THREE.Color(0xd98a2a),
  attenuationDistance:1.6,
  iridescence:.1,
  envMapIntensity:1.3,
@@ -841,7 +873,7 @@ const liquidMat=new THREE.MeshPhysicalMaterial({
 liquidMat.onBeforeCompile=sh=>{
  sh.uniforms.uTime=liqWaveUniforms.uTime;
  sh.uniforms.uWaveAmp=liqWaveUniforms.uWaveAmp;
- sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n  float sssF=pow(1.0-abs(dot(normal,normalize(vViewPosition))),2.0);\n  totalEmissiveRadiance+=vec3(0.95,0.72,0.28)*sssF*0.42;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n  float sssF=pow(1.0-abs(dot(normal,normalize(vViewPosition))),2.0);\n  totalEmissiveRadiance+=vec3(1.0,0.64,0.2)*sssF*0.42;');
  sh.vertexShader='uniform float uTime;\nuniform float uWaveAmp;\n'+sh.vertexShader.replace(
   '#include <begin_vertex>',
   `#include <begin_vertex>
@@ -925,17 +957,17 @@ function emitSprayBurst(n){
 }
 
 // ---------- LIGHTING ----------
-scene.add(new THREE.HemisphereLight(0x1e3a2c,0x0a1410,.5));
+scene.add(new THREE.HemisphereLight(0x1c4034,0x08110d,.5));
 
-const moonKey=new THREE.SpotLight(0xffd9a0,170,28,.35,1,2);
-moonKey.position.set(3.2,8.4,3.4);
-moonKey.target.position.set(0,1.1,0);
+const moonKey=new THREE.SpotLight(0xffd29a,340,28,.34,.9,1.8);
+moonKey.position.set(3.4,8.6,3.6);
+moonKey.target.position.set(0,.9,0);
 moonKey.castShadow=true;
 moonKey.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
 moonKey.shadow.bias=-.0002;
 scene.add(moonKey,moonKey.target);
 
-const forestRim=new THREE.DirectionalLight(0x8fb8c8,.4);
+const forestRim=new THREE.DirectionalLight(0x7fa8c0,.34);
 forestRim.position.set(-2,4,-6);
 scene.add(forestRim);
 const flaconCenter=new THREE.Vector3(0,1.1,0);
@@ -945,6 +977,10 @@ dustUniforms.uLightDir.value.subVectors(moonKey.target.position,moonKey.position
 const liquidGlow=new THREE.PointLight(0xd4a017,2.2,4.2,2);
 liquidGlow.position.set(0,1.05,-.2);
 scene.add(liquidGlow);
+
+// Warm amber pools on the forest floor around the clearing (autumn-night mood)
+const groundGlowA=new THREE.PointLight(0xff9a3a,9,8.5,2);groundGlowA.position.set(1.35,.85,1.1);scene.add(groundGlowA);
+const groundGlowB=new THREE.PointLight(0xff8a2e,7,7.5,2);groundGlowB.position.set(-1.7,.8,.5);scene.add(groundGlowB);
 
 // ---------- 5. CAUSTICS, WET PUDDLE (REFLECTOR WITH RIPPLE) ----------
 let causticT=0;
@@ -1004,7 +1040,7 @@ const volShader={
   uLightPosV:{value:new THREE.Vector3()},uLightDirV:{value:new THREE.Vector3(0,-1,0)},
   uLightColor:{value:new THREE.Color(0xffd9a0)},uLightI:{value:170},
   uCosOuter:{value:Math.cos(.35)},uCosInner:{value:1},
-  uDensity:{value:.05},uScatter:{value:14},uG:{value:.7},uTime:{value:0},
+  uDensity:{value:.04},uScatter:{value:5},uG:{value:.72},uTime:{value:0},
   uDof:{value:0},uFocus:{value:4}
  },
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
@@ -1135,11 +1171,11 @@ if(!mobile){
 
 // ---------- 4. CAMERA PATH & SCROLL ----------
 const curve=new THREE.CatmullRomCurve3([
- new THREE.Vector3(.45,3.15,4.85),
- new THREE.Vector3(2.25,1.72,2.45),
+ new THREE.Vector3(.45,3.35,6.6),
+ new THREE.Vector3(2.25,2.75,3.6),
  new THREE.Vector3(-1.85,1.82,2.35),
  new THREE.Vector3(-2.45,2.10,2.85),
- new THREE.Vector3(1.25,2.32,4.65)
+ new THREE.Vector3(1.25,2.85,5.6)
 ]);
 
 const clamp01=x=>Math.min(1,Math.max(0,x));
@@ -1317,18 +1353,11 @@ function updateScene(dt){
  camera.position.copy(camPos);
 
  const entryLift=(1-ss6(.02,.24,p))*.65;
- lookTarget.set(0,1.22+entryLift,0);
+ const wideUp=1-ss6(.30,.40,p)*(1-ss6(.80,.92,p));
+ lookTarget.set(0,1.22+.62*wideUp+entryLift,0);
  camera.lookAt(lookTarget);
 
- // Bottle disassembly (section 02 & 03)
- const dis=ss6(.36,.48,p)*(1-ss6(.74,.86,p));
- const tilt=ss6(.38,.50,p)*(1-ss6(.62,.74,p));
- currentCapLift=dis*.66;
- capMesh.position.y=CAP_REST_Y+currentCapLift;
- capMesh.rotation.y=dis*.85;
- flacon.rotation.z=-.15*tilt;
- flacon.rotation.x=.05*tilt;
- flacon.rotation.y=Math.sin(p*Math.PI*1.6)*.28;
+ currentCapLift=0;
 
  // Spray trigger in section 03 (p in [0.60, 0.78])
  const inSpray=p>.60&&p<.79;
